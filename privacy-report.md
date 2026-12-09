@@ -9,7 +9,7 @@ Scanned `dist`: 103 files, 96.9 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
-| `assets/doraemon-_97nCz1H.js` | site build product | 592 KB |
+| `assets/doraemon-BiWPTlX1.js` | site build product | 592 KB |
 | `assets/doraemon-fZzrSvtF.css` | site build product | 38 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
@@ -48,7 +48,7 @@ Scanned `dist`: 103 files, 96.9 MB.
 | `data/concepts.json` | site build product | 24 KB |
 | `data/embeddings.bin` | site build product | 406 KB |
 | `data/embeddings.json` | site build product | 0 KB |
-| `data/figure-doraemon.png` | site build product | 26 KB |
+| `data/figure-doraemon.png` | site build product | 46 KB |
 | `data/figure-prof.png` | site build product | 49 KB |
 | `doraemon/index.html` | site build product | 6 KB |
 | `exams/DSC102_Practice_Final_A.pdf` | agent-generated practice exam (showcase) | 144 KB |

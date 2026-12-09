@@ -35,5 +35,5 @@ npm run build && npm run privacy
 
 - Course materials under `public/materials/` belong to their authors and are mirrored unmodified from the public DSC102 course site. The practice finals are agent-generated and unofficial. Not affiliated with UC San Diego.
 - The word-map rendering follows the teardown kit's live-page rules and reuses its shader warm-up (`src/wordmap/kit/warm.js`, from [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion), MIT).
-- Doraemon is a character © Fujiko Pro; the figure here is a simple fan drawing made from circles and lines, used for a non-commercial student project.
+- Doraemon is a character © Fujiko Pro. The word map traces a piece of Doraemon artwork as a non-commercial fan tribute in a student project; no rights are claimed.
 - Code in this repository (outside `public/materials/` and `public/exams/`) is MIT licensed.

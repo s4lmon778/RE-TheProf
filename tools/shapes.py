@@ -2,11 +2,12 @@
 
 prof:      the professor's portrait, background removed (flood fill of the pale,
            unsaturated backdrop from the border), upscaled to 256 px.
-doraemon:  an original geometric drawing (circles, ellipses, lines) of a round
-           blue robot-cat head, made here from primitives.
+doraemon:  the Doraemon reference image, cut out the same way (the pale ground
+           shadow under him is removed with the backdrop). If no reference is given,
+           falls back to a simple geometric drawing.
 
 The alpha channel is the mask the words fill; the RGB is the colour each letter
-samples. Usage: python tools/shapes.py <portrait.png>
+samples. Usage: python tools/shapes.py <portrait.png> [<doraemon.png>]
 """
 from __future__ import annotations
 
@@ -22,14 +23,14 @@ OUT = ROOT / "public" / "data"
 S = 256
 
 
-def portrait(src: Path) -> Image.Image:
+def portrait(src: Path, sat_max: int = 28) -> Image.Image:
     im = Image.open(src).convert("RGBA")
     a = np.array(im).astype(np.int32)
     h, w, _ = a.shape
     rgb = a[..., :3]
     lum = rgb.mean(-1)
     sat = rgb.max(-1) - rgb.min(-1)
-    bgish = ((lum > 170) & (sat < 28)) | (a[..., 3] < 40)
+    bgish = ((lum > 170) & (sat < sat_max)) | (a[..., 3] < 40)
     bg = np.zeros((h, w), bool)
     q = deque([(y, x) for y in range(h) for x in (0, w - 1)] + [(y, x) for x in range(w) for y in (0, h - 1)])
     while q:
@@ -89,7 +90,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) > 1:
         portrait(Path(sys.argv[1])).save(OUT / "figure-prof.png", optimize=True)
-    doraemon().save(OUT / "figure-doraemon.png", optimize=True)
+    dora = portrait(Path(sys.argv[2]), sat_max=60) if len(sys.argv) > 2 else doraemon()
+    dora.save(OUT / "figure-doraemon.png", optimize=True)
     for f in ("figure-prof.png", "figure-doraemon.png"):
         p = OUT / f
         print(f, Image.open(p).size, f"{p.stat().st_size / 1e3:.0f} KB")

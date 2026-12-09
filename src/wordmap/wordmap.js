@@ -118,6 +118,8 @@ void main() {
   float a = g * mix(0.26, 1.0, inside);
   a *= mix(1.0, 0.72 + 0.28 * max(vHi, vLens), uHiOn);
   a = max(a, g * vHi);
+  // near-white blows out under bloom (teardown rule): keep the paper-white areas below the threshold
+  col = mix(col, col * 0.84, smoothstep(0.7, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
   gl_FragColor = vec4(min(col, vec3(0.98)), a);
 }`;
 
@@ -133,7 +135,7 @@ void main() {
   // faint, so the type carries the image; strongest at rest, gone mid-flight
   float rest = 1.0 - sin(3.14159 * clamp(uMix, 0.0, 1.0));
   float scan = 0.85 + 0.15 * sin(vUv.y * 420.0 + uTime * 2.0);
-  gl_FragColor = vec4(c.rgb * scan, c.a * 0.3 * rest);
+  gl_FragColor = vec4(min(c.rgb, vec3(0.8)) * scan, c.a * 0.26 * rest);
 }`;
 
 const BG_FRAG = /* glsl */ `
@@ -293,7 +295,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
   const target = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4});
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.5, 0.74);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.45, 0.82);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -316,12 +318,12 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
     view.h = h;
     view.shift = wide ? -w * 0.21 : 0;
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fillH = wide ? 0.92 : 0.7;
+    const fillH = wide ? 0.8 : 0.7;
     const distH = 1 / fillH / t;
     const visW = wide ? 0.6 : 0.94;
     const distW = 1 / visW / (t * camera.aspect);
     view.dist = Math.max(distH, distW);
-    camera.setViewOffset(w, h, view.shift, wide ? h * 0.01 : -h * 0.04, w, h);
+    camera.setViewOffset(w, h, view.shift, wide ? h * 0.02 : -h * 0.04, w, h);
     camera.updateProjectionMatrix();
   };
   resize();
