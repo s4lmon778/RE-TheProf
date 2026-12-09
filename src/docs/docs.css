@@ -302,8 +302,9 @@ h4 {
   gap: 0 48px;
 }
 .phases li {
+  min-width: 0;
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 44px minmax(0, 1fr);
   padding: 22px 0;
   border-top: 1px solid var(--rule);
 }
@@ -351,10 +352,12 @@ h4 {
   list-style: none;
   counter-reset: s;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: 760px;
 }
 .steps li {
+  min-width: 0;
   counter-increment: s;
   position: relative;
   padding: 18px 20px 18px 64px;
