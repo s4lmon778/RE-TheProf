@@ -1,0 +1,29 @@
+{
+  "course": "COURSE-CODE Term Year",
+  "site": "https://example.edu/course/",
+  "checked_on": "YYYY-MM-DD",
+  "files": [
+    {
+      "path": "Lectures/L1-topic.pdf",
+      "url": "https://example.edu/course/slides/L1-topic.pdf",
+      "sha256": "<hex>",
+      "category": "lecture",
+      "code": "L1",
+      "title": "Topic of lecture 1"
+    },
+    {
+      "path": "Exams/final-prep.pdf",
+      "url": "https://example.edu/course/exams/final-prep.pdf",
+      "sha256": "<hex>",
+      "category": "exam-signal",
+      "notes": "Announces 9 problems / 51 questions / 92 points"
+    },
+    {
+      "path": "Private/graded-midterm.pdf",
+      "url": null,
+      "sha256": "<hex>",
+      "category": "private",
+      "notes": "Student's own graded exam. Never quote, never publish."
+    }
+  ]
+}

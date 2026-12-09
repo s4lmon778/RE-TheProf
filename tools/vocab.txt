@@ -1,0 +1,219 @@
+# Curated DSC102 vocabulary. One term per line; aliases after "|". Terms that never occur in the published text are dropped automatically.
+[memory]
+memory hierarchy
+cache|caches
+cache miss|cache misses|miss rate
+cache hit|hit rate
+cache line|cache block
+locality
+spatial locality
+temporal locality
+stride|strided
+access pattern
+registers|register
+L1 cache
+L2 cache
+L3 cache
+DRAM
+SRAM
+SSD|SSDs|flash
+disk|disks|HDD|hard disk
+bandwidth
+latency
+memory bandwidth
+byte|bytes
+row-major|row major
+column-major|column major
+copyij
+copyji
+prefetching|prefetch
+working set
+CPU|CPUs
+clock cycle|cycles
+throughput
+binary
+[aimem]
+KV cache
+prompt caching|prompt cache
+token|tokens
+context window
+input tokens
+output tokens
+BF16
+FP32
+FP16
+FP8
+FP4
+exponent
+mantissa|fraction bits
+precision
+quantization|quantized
+weights|model weights
+parameters
+GPU|GPUs
+HBM
+GPU memory
+VRAM
+inference
+training
+transformer
+attention
+LLM|LLMs
+H200
+batch size
+activations
+[os]
+operating system|OS
+process|processes
+thread|threads
+context switch|context switching
+scheduler|scheduling
+interrupt|timer interrupt
+system call|syscall
+virtual memory
+page table
+page|pages
+page fault
+address space
+file system|filesystem
+kernel
+running
+blocked
+ready queue
+fork
+multiprocessing
+multithreading
+[parallel]
+parallelism
+task parallelism
+task graph
+critical path
+degree of parallelism
+speedup
+Amdahl's law|Amdahl
+makespan
+scale-up|scale up
+scale-out|scale out
+SIMD
+multicore|multi-core
+cores|core
+workers|worker
+idle
+load balancing
+synchronization
+pipeline parallelism
+dependency|dependencies
+[access]
+scalable data access
+relational
+SQL
+query|queries
+scan|file scan|filescan
+index|indexes
+hash table
+B-tree|B+ tree
+sorting|sort
+join|joins
+row store|row-store
+column store|column-store|columnar
+Parquet
+compression
+sharding|shard|sharded
+partitioning|partition|partitions
+replication|replica
+data layout
+selection
+projection
+aggregates|aggregation|aggregate
+[dataparallel]
+data parallelism|data-parallel
+shared-nothing
+shared-memory|shared memory
+shared-disk
+BSP
+global stats
+tuple-level function
+map
+reduce
+group by
+algebraic
+holistic
+combiner
+straggler|stragglers
+[agents]
+agent|agents
+agentic
+tool use|tools|tool
+workflow|workflows
+Claude Code
+MCP
+context engineering
+harness
+prompt|prompts
+system prompt
+orchestration
+autonomy
+skills
+evaluation|eval
+[dataflow]
+dataflow|dataflow systems
+MapReduce
+Hadoop
+HDFS
+mapper
+reducer
+shuffle
+Spark
+RDD|RDDs
+lineage
+lazy evaluation|lazy
+transformation|transformations
+action|actions
+DataFrame|DataFrames
+Dask
+task scheduler
+fault tolerance
+in-memory
+key-value
+cluster
+driver
+executor|executors
+YARN
+[model]
+model building
+feature engineering
+feature extraction
+model selection
+hyperparameter|hyperparameters
+hyperparameter tuning
+cross-validation|cross validation
+train and test
+validation set
+overfitting
+PCA
+gradient descent|gradient
+accuracy
+loss
+deep learning
+ML systems|ML system
+data science
+feature selection
+grid search
+[cloud]
+cloud|cloud computing
+AWS
+EC2
+S3
+egress
+IaaS
+PaaS
+SaaS
+serverless
+spot instance|spot instances
+elasticity
+open source
+pay-as-you-go
+virtual machine|VM|VMs
+storage
+object store
+data center|datacenter

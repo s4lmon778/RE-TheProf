@@ -1,0 +1,34 @@
+% Minimal bubble-exam template. Match the real exam: paper, font, margins, cover, bubbles.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem,tikz,fancyhdr,lastpage}
+\pagestyle{fancy}\fancyhf{}
+\lhead{COURSE-CODE Practice Final}\rhead{Version \VERSION}\cfoot{Page \thepage\ of \pageref{LastPage}}
+\newcommand{\VERSION}{A}
+\newcommand{\bubble}{\tikz[baseline=-0.6ex]\draw (0,0) circle (1.1ex);}
+\newcommand{\option}[1]{\item[\bubble] #1}
+\newenvironment{choices}{\begin{itemize}[leftmargin=2.2em,itemsep=2pt]}{\end{itemize}}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}{\LARGE COURSE-CODE --- Practice Final Exam}\[4pt]Term Year\end{center}
+\vspace{1em}
+Name: \rule{6cm}{0.4pt}\qquad ID: \rule{4cm}{0.4pt}\qquad Version: \textbf{\VERSION}
+\vspace{1em}
+
+\noindent\textbf{Instructions.} 1. You have 3 hours. 2. No partial credit; fill in the single best answer. 3. Use 1 GB = $10^9$ bytes.
+\newpage
+
+\section*{Problem 1. (3pts) True or False}
+\begin{enumerate}[label=\alph*)]
+  \item (1pt) A statement generated from \texttt{exams.json}.
+  \begin{choices}\option{True}\option{False}\end{choices}
+\end{enumerate}
+
+\section*{Problem 2. (7pts) Memory layout}
+\emph{Shared scenario text goes here.}
+\begin{enumerate}[label=\alph*)]
+  \item (2pts) A linked calculation.
+  \begin{choices}\option{8 bytes}\option{64 bytes}\option{512 bytes}\option{None of the rest}\end{choices}
+\end{enumerate}
+\end{document}

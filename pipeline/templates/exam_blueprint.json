@@ -1,0 +1,75 @@
+{
+ "exam": "Practice Final",
+ "versions": [
+  "A",
+  "B",
+  "C"
+ ],
+ "base_seed": 10200,
+ "time_minutes": 180,
+ "rules": [
+  "single best answer",
+  "no partial credit",
+  "1 GB = 10^9 bytes"
+ ],
+ "totals": {
+  "problems": 3,
+  "questions": 8,
+  "points": 14
+ },
+ "problems": [
+  {
+   "n": 1,
+   "title": "True or False",
+   "areas": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "points": [
+    1,
+    1,
+    1
+   ],
+   "patterns": [
+    "absolute-word trap",
+    "adjacent-concept swap"
+   ],
+   "family": "(write a true/false family)"
+  },
+  {
+   "n": 2,
+   "title": "Memory layout",
+   "areas": [
+    "L1"
+   ],
+   "scenario": "one shared array-traversal scenario, linked calculations",
+   "points": [
+    2,
+    2,
+    3
+   ],
+   "patterns": [
+    "byte vs element stride",
+    "row-major vs column-major"
+   ],
+   "family": "stride"
+  },
+  {
+   "n": 3,
+   "title": "Aggregates over shards",
+   "areas": [
+    "L6"
+   ],
+   "points": [
+    1,
+    3
+   ],
+   "patterns": [
+    "averaging averages",
+    "forgetting the count"
+   ],
+   "family": "shard_average"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/01_pa0
+Checked: 2026-12-04
+
+Assignment #0 - AI Environment Setup and Bug-Fix Challenge - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Assignment #0 - AI Environment Setup and Bug-Fix Challenge
+Released on Monday 09/28/2026
+Due Date: 10/09/2026 23:59
+Download
+Late Policy
+There are no late days for the programming assignments. So, plan your work accordingly!
+Overview
+Select one problem from the
+Human-SWE-Bench Editor’s Picks list on AI Coding Gym
+to complete for this assignment.
+In this challenge, you will set up a local AI-assisted coding environment and use AI agents to solve a real software bug-fix problem from AI Coding Gym. Your goal is to produce a correct, well-tested fix while learning how to inspect, direct, and improve an AI agent’s work.
+Frontier AI agents often get close without fully resolving a bug. Careful diagnosis, targeted prompting, code inspection, and regression testing can make the difference.
+If you do not have access to AI tools, see the
+AI resources for students
+for student offers and setup instructions.
+Learning Loop
+Inspect the AI agent’s work.
+Download the agent’s code and reasoning trace from the platform. Study how it diagnosed the bug, which files it changed, what tests it ran, and what it overlooked.
+Attempt the challenge using AI as a tool.
+Work in your local coding environment with AI coding assistants. Use your own judgment to redirect the agent, revise its changes, and strengthen its tests. You may use any AI tools you like.
+Submit and compare results.
+Submit your solution through AI Coding Gym and compare its result with the AI baseline and your peers.
+Verify your solution against the golden result.
+Use the platform’s comparison feature to compare your solution with the ground-truth solution. Review the differences and confirm why your fix is correct.
+Write a reflection.
+Submit the structured reflection described below.
+Optional presentations:
+You may volunteer to share your experience during discussion for extra credit, which applies only to the presenter(s). See
+Student presentations
+for topics, talk categories, and sign-up details.
+Deliverables
+1. Screenshot of Passed Results
+Submit a screenshot showing that your selected AI Coding Gym challenge passed. Your screenshot must clearly include:
+Your name (open the profile menu if needed).
+The challenge
+problem_id
+.
+The
+Passed
+status.
+Example:
+2. AI Conversation History
+Submit the complete conversation history from the AI tools you used, including your prompts, the AI’s responses, and the meaningful iterations that led to your final solution. See
+Export AI conversation history
+for download and submission instructions.
+3. Reflection Statement
+Submit a reflection statement that includes:
+The challenge
+problem_id
+.
+The names of all team members.
+The AI Coding Gym user ID, GitHub handle, and email address for the account used to submit the solution.
+A short description of how your team worked with AI (typically 2–3 paragraphs, no more than one page). For example, you may discuss challenges or failures the AI encountered and how your team diagnosed and fixed them.
+Your reflection should demonstrate what you learned through the process. For example, you might discuss how AI helped you understand a large codebase or an unfamiliar framework or language. You might also describe how you located a bug, guided AI toward a fix, or verified its solution. If you encountered AI limitations or failures, you can discuss how you identified the root cause and addressed it. Simply saying that you asked AI to solve the issue and it succeeded is generally not enough. The reflection is otherwise open-ended.
+Grading
+Component
+Weight
+Passing result with a correct submission and valid AI conversation logs
+75%
+Reflection write-up
+25%
+Timeline
+Released:
+September 28, 2026
+Optional discussion sharing:
+Tentatively October 7 or 14, 2026; see
+Student presentations
+for sign-up and scheduling details.
+Due Date:
+October 9, 2026 at 11:59 p.m. UTC
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

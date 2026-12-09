@@ -1,0 +1,118 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/
+Checked: 2026-12-04
+
+Assignments - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Assignments
+Instructions and Caveats
+Submit PA3 and PA4 predictions through AI Coding Gym. Submit all other assignment deliverables through Canvas.
+Assignment #0 - AI Environment Setup and Bug-Fix Challenge
+Assignment #1 - Setting Up AWS and Dask
+Assignment #2 - Data Exploration with Dask
+Assignment #3 - Machine Learning Competition Challenge 1
+Assignment #4 - Machine Learning Competition Challenge 2
+Assignment #5 - Feature Engineering and Model Selection with Spark
+Team composition
+You can work on the PAs in teams of between 1-3 individuals.
+Submit your team decision via a Google Form that we will provide before PA0’s release. One submission suffices per team.
+Team decisions cannot be changed.
+The TAs will then confirm your team memberships and team IDs.
+Academic integrity
+It is okay to discuss about the assignment with your peers at a conceptual level. It is also okay to post conceptual or high-level questions, logistical questions, and useful references on Piazza. But do not share any code across teams and do not post any of your solution code for discussion on the public channels. A team’s code submission must be entirely their own.
+Please post conceptual questions on the public Piazza for the benefit of all students.
+Do not go searching for any code posted online by other students or prior editions. We will use advanced program analysis tools to compare your code submissions. These go well beyond basic string or syntactic comparisons to catch plagiarism.
+If plagiarism is detected in your code or if any other form of academic integrity violation is identified, you will get zero for that component of your score and get downgraded substantially. I will also notify the University authorities for appropriate disciplinary action to be taken, up to and including expulsion from the University.
+There are no late days for the programming assignments. So, plan your work accordingly!
+AI interaction history
+PA3 and PA4 both require a local AI coding agent and its complete, original session logs. For any other programming assignment in which your team uses AI, submit the complete interaction history from the AI tools you used. The history should include your prompts, the AI’s responses, and the iterations that influenced your final solution. See the export instructions below.
+Export AI conversation history
+CLIcodeLog
+is an open-source tool for browsing conversations from Codex, Claude Code, Gemini CLI, Github Copilot and Cursor in one interface. It organizes your locally saved sessions by project or working directory. Follow these steps to export and submit your session logs:
+Follow the repository’s installation and setup instructions to install the latest source version.
+Select your AI tool and search for your assignment’s project.
+Open the sessions and inspect their logs to identify those relevant to the assignment.
+Use the
+Raw
+button (not Export!) to download each relevant session in JSON or JSONL format.
+Submit the downloaded file. If there are multiple files, compress all relevant session files from your team into
+session_log.zip
+for submission.
+Student presentations
+You may volunteer to present your experience with the AI Coding Gym assignments during discussion and earn extra credit. Participation is completely optional, and extra credit applies only to the presenter(s). You can share what you tried, where the AI helped or struggled, and what you learned through the process.
+We tentatively plan to discuss bug fixes (
+PA0
+) on
+October 7 and 14
+, using the remaining discussion time after the other PA tutorials. Presentations on the MLE challenges (
+PA3/PA4
+) are tentatively planned for
+November 4 and 18
+. If you have an AI workflow or personal experience to share beyond the assignments, you may volunteer to present it as well. Scheduling is flexible and depends on the time available in discussion.
+Each presentation should focus on a small, coherent topic. We aim to cover diverse perspectives on how people work with AI and effective strategies for collaboration.
+You can sign up to present through the
+form
+. Please indicate your topic and mark your available and preferred presentation times. Please choose a presentation option based on the scope of your topic and the time you need:
+Lightning Talk:
+5 minutes.
+Standard Talk:
+10 minutes.
+Extended Talk:
+15 minutes or more, approved on a case-by-case basis.
+Each presentation will be followed by 1–2 minutes of Q&A with the TA and audience. Slides are strongly encouraged but not required. Longer presentations should have enough substance to justify the time. These are especially encouraged for multiple presenters or an in-depth discussion of complex challenges. However, presentations are judged by quality, not length.
+We will regularly review sign-ups, subject to available discussion time, and notify selected presenters
+by 4 p.m. Pacific Time the day before the discussion
+.
+Preparing your talk
+Practice your talk in advance and stay within your time slot. Make your main takeaway clear. One clear lesson is better than five competing points. Consider what your classmates already know and explain any background they need. Start with concrete examples to make your main point easier to understand.
+For practical advice on preparing and giving a talk, see Jonathan Shewchuk’s
+Giving an Academic Talk (UC Berkeley)
+and Geoffrey Gordon’s
+Advice for Technical Speaking (Carnegie Mellon)
+.
+AI resources for students
+You may use the following links and promotional offers to access AI tools for the programming assignments. Register with a personal account and use your
+.edu
+email address when prompted to verify your student status.
+OpenAI
+Student offers:
+ChatGPT student offer
+$100 in Codex credits for students
+: Available to verified university students in the United States and Canada. The credits are applied to your ChatGPT account for use in Codex and expire 12 months after they are granted.
+Choose either of the following coding interfaces:
+Codex CLI:
+Follow the
+official installation guide
+, open your project directory, and run
+codex
+.
+Codex app:
+Download and install the ChatGPT desktop app
+, sign in, and select Codex when starting a new chat.
+Google
+Claim the Google AI student offer
+, then choose either of the following coding interfaces:
+Gemini CLI:
+Install Node.js 20 or later, run
+npm install -g @google/gemini-cli
+, and then run
+gemini
+. See the
+official installation guide
+for other installation methods.
+Antigravity IDE:
+Download and install Antigravity IDE
+for a graphical coding environment with an editor, terminal, and AI agent.
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

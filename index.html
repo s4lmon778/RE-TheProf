@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RE-TheProf · reverse-engineer the professor</title>
+    <meta name="description" content="An agent pipeline that learns how a professor writes exams from the course's own materials, then writes realistic practice exams with every answer tied to a slide. AGENTS.md included." />
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="docs">
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="logo" href="./"><span class="dot"></span>RE-TheProf</a>
+        <nav>
+          <a href="#pipeline">Pipeline</a>
+          <a href="#run">Run it</a>
+          <a href="#agents">AGENTS.md</a>
+          <a href="https://github.com/s4lmon778/RE-TheProf">GitHub</a>
+          <a class="nav-cta" href="doraemon/">The showcase →</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <p class="kicker">An agent workflow for exam prep</p>
+        <h1>Reverse-engineer<br />the professor.</h1>
+        <p class="lede">
+          Every professor writes exams with habits: a fixed blueprint, favourite scenarios, the same few traps in the wrong answers.
+          An agent can learn those habits from the course's own materials and write new practice exams that feel like the real thing,
+          with every answer tied to the slide it comes from.
+        </p>
+        <div class="cta">
+          <button class="btn dark" type="button" id="dl-agents">Download AGENTS.md</button>
+          <a class="btn" href="doraemon/">See it on a real course →</a>
+        </div>
+        <dl class="facts">
+          <div><dt>8</dt><dd>phases, each with a gate</dd></div>
+          <div><dt>3</dt><dd>exam versions per run</dd></div>
+          <div><dt>0</dt><dd>answers without a source page</dd></div>
+        </dl>
+      </section>
+
+      <section class="idea wrap">
+        <article>
+          <h3>Evidence, not vibes</h3>
+          <p>The professor model is built from the exam blueprint, released practice, past answer keys and the real exam's layout. "He likes tricky questions" doesn't count; "three distractors confused bytes with elements" does.</p>
+        </article>
+        <article>
+          <h3>Parametric, not copied</h3>
+          <p>Questions come from generators: seeded numbers, exact arithmetic, and wrong options built from named misconceptions. Three versions share a blueprint and differ in scenario, numbers and assumptions.</p>
+        </article>
+        <article>
+          <h3>Audited, not trusted</h3>
+          <p>Before anything is printed, a script re-derives every answer independently, checks each citation against the slide text, and confirms the totals match the announced exam.</p>
+        </article>
+      </section>
+
+      <section class="pipeline" id="pipeline">
+        <div class="wrap">
+          <p class="kicker">The pipeline</p>
+          <h2>Eight phases. Each ends in a gate.</h2>
+          <p class="sub">A gate is a check that must pass before the next phase starts. The gates are what make the output trustworthy enough to study from.</p>
+
+          <figure class="flow" aria-label="Pipeline diagram">
+            <svg viewBox="0 0 1040 250" role="img" aria-labelledby="flow-t">
+              <title id="flow-t">Gather, extract, model the professor, blueprint, generate, typeset, audit, practise; the practice results feed back into generation.</title>
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9488" /></marker>
+                <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0e7c86" /></marker>
+              </defs>
+              <g class="lane-label"><text x="20" y="22">SOURCES</text><text x="290" y="22">THE MODEL</text><text x="560" y="22">THE EXAMS</text><text x="830" y="22">TRUST + USE</text></g>
+              <g class="nodes">
+                <g transform="translate(20,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">01</text><text x="14" y="52">Gather</text></g>
+                <g transform="translate(155,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">02</text><text x="14" y="52">Extract</text></g>
+                <g transform="translate(290,40)" class="key"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">03</text><text x="14" y="52">Model prof</text></g>
+                <g transform="translate(425,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">04</text><text x="14" y="52">Blueprint</text></g>
+                <g transform="translate(560,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">05</text><text x="14" y="52">Generate</text></g>
+                <g transform="translate(695,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">06</text><text x="14" y="52">Typeset</text></g>
+                <g transform="translate(830,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">07</text><text x="14" y="52">Audit</text></g>
+                <g transform="translate(830,160)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">08</text><text x="14" y="52">Practise</text></g>
+              </g>
+              <g class="edges" marker-end="url(#ah)">
+                <path d="M130,77 H151" /><path d="M265,77 H286" /><path d="M400,77 H421" /><path d="M535,77 H556" /><path d="M670,77 H691" /><path d="M805,77 H826" />
+                <path d="M885,114 V156" />
+              </g>
+              <path class="loop" d="M830,197 H615 V118" marker-end="url(#ah2)" />
+              <text class="loop-t" x="640" y="214">weak spots re-weight the next run (kept private)</text>
+              <g class="gates">
+                <circle cx="140.5" cy="77" r="4" /><circle cx="275.5" cy="77" r="4" /><circle cx="410.5" cy="77" r="4" /><circle cx="545.5" cy="77" r="4" /><circle cx="680.5" cy="77" r="4" /><circle cx="815.5" cy="77" r="4" /><circle cx="885" cy="135" r="4" />
+              </g>
+              <g class="legend" transform="translate(20,200)"><circle cx="5" cy="-4" r="4" /><text x="16" y="0">gate: must pass to continue</text></g>
+            </svg>
+          </figure>
+
+          <ol class="phases">
+            <li><span class="pn">01</span><div><h4>Gather</h4><p>Mirror the public course site, slides, assignment specs and every exam signal you're allowed to use. Record URL, SHA-256 and a category for each file.</p><p class="gate">Gate: every file hashes to its record; private files are flagged and never quoted.</p></div></li>
+            <li><span class="pn">02</span><div><h4>Extract</h4><p>Text per slide, with page numbers, so every later claim can cite <code>L4|22-28</code>. Split released practice into a question bank.</p><p class="gate">Gate: random pages' extracted text matches what the rendered page shows.</p></div></li>
+            <li class="key"><span class="pn">03</span><div><h4>Model the professor</h4><p>Blueprint, formats, scenario style, conventions, scope, weighting, layout, and above all the <b>distractor catalogue</b>: the specific confusions his wrong answers are built from.</p><p class="gate">Gate: every row cites a document and page; at least six named distractor patterns.</p></div></li>
+            <li><span class="pn">04</span><div><h4>Blueprint</h4><p>Problems, point weights in order, lecture areas and the distractor patterns each problem uses.</p><p class="gate">Gate: totals match the announced exam exactly.</p></div></li>
+            <li><span class="pn">05</span><div><h4>Generate</h4><p>Parametric generators with seeded RNGs and exact fractions. Each wrong option comes from a named misconception. Three versions, frozen to <code>exams.json</code>.</p><p class="gate">Gate: schema valid, unique options, correct option present, weights match.</p></div></li>
+            <li><span class="pn">06</span><div><h4>Typeset</h4><p>Match the real exam's paper, font, margins, cover and bubbles. Worked solutions link each answer to its lecture page.</p><p class="gate">Gate: every page rendered and inspected; nothing clipped.</p></div></li>
+            <li><span class="pn">07</span><div><h4>Audit</h4><p>Independent recomputation and simulation, citation grounding, key consistency, answer-free student copies, and a privacy sweep.</p><p class="gate">Gate: <code>verification.json</code> says passed, with file hashes.</p></div></li>
+            <li><span class="pn">08</span><div><h4>Practise</h4><p>Take a version timed, grade it, and note which traps caught you. The next run leans on those patterns.</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="why wrap">
+        <div>
+          <p class="kicker">Why it works</p>
+          <h2>Agent-made courses leave patterns an agent can learn.</h2>
+        </div>
+        <div class="why-body">
+          <p>The course this was built on teaches with agents: it has a lecture on agent usage, and its assignments ask students to work with a local AI coding agent. The student who built this also noticed that much of the course material appeared to be agent-assisted, the exams included.</p>
+          <p>Material produced that way tends to be regular. Stems follow templates, the same scenario types recur, and wrong answers come from a small set of misconceptions. Those regularities are exactly what phase 3 measures, so the generated exams land close to the real ones.</p>
+          <p>The pipeline doesn't depend on that, though. It works for any course with a published syllabus and a few past exams; the less evidence you have, the more the profile says so.</p>
+        </div>
+      </section>
+
+      <section class="run" id="run">
+        <div class="wrap">
+          <p class="kicker">Run it yourself</p>
+          <h2>Four steps.</h2>
+          <ol class="steps">
+            <li><b>Get the pipeline.</b><pre><code>git clone https://github.com/s4lmon778/RE-TheProf
+cd RE-TheProf</code></pre></li>
+            <li><b>Add your course.</b> Put the slides, specs, practice exams and exam announcements you're allowed to use in a <code>course/</code> folder. Keep your own graded work in <code>course/private/</code>.</li>
+            <li><b>Start your agent there.</b> Claude Code, Codex, Cursor: anything that reads <code>AGENTS.md</code>.<pre><code>Read AGENTS.md. Run phases 1–3 on ./course and show me the professor profile before generating anything.</code></pre></li>
+            <li><b>Review the profile, then let it finish.</b> The profile is the one thing worth checking by hand. After that, phases 4–7 run on their gates, and you get three answer-free finals plus worked solutions.</li>
+          </ol>
+          <p class="templates">Templates for every phase are in <a href="https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline"><code>pipeline/templates</code></a>: catalog, professor profile, blueprint, a runnable question generator, a LaTeX exam layout and the audit checklist.</p>
+        </div>
+      </section>
+
+      <section class="agents" id="agents">
+        <div class="wrap">
+          <div class="agents-head">
+            <div>
+              <p class="kicker">The file</p>
+              <h2>AGENTS.md</h2>
+            </div>
+            <div class="agents-acts">
+              <button class="btn" type="button" id="copy-agents">Copy</button>
+              <button class="btn dark" type="button" id="dl-agents-2">Download</button>
+            </div>
+          </div>
+          <article class="md" id="agents-md"></article>
+        </div>
+      </section>
+
+      <section class="result wrap">
+        <div>
+          <p class="kicker">One real run</p>
+          <h2>DSC102, Fall 2026.</h2>
+          <p>Systems for Scalable Analytics at UC San Diego. The agent built a profile of the professor (nicknamed <em>the Doraemon Man</em>), then wrote three finals against the announced blueprint.</p>
+          <a class="btn dark" href="doraemon/">Open RE-TheDoraemonMan →</a>
+        </div>
+        <dl class="facts big">
+          <div><dt>153</dt><dd>generated questions</dd></div>
+          <div><dt>272</dt><dd>answers grounded in a lecture page</dd></div>
+          <div><dt>95</dt><dd>exact numeric checks, all passing</dd></div>
+          <div><dt>9 · 51 · 92</dt><dd>problems · questions · points per final</dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p>RE-TheProf is a student's study experiment, shared so others can build their own. Use it only with materials you're allowed to use. Not affiliated with any university.</p>
+    </footer>
+
+    <script type="module" src="/src/docs/docs.js"></script>
+  </body>
+</html>

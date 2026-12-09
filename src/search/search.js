@@ -1,0 +1,123 @@
+// Course search: keyword (MiniSearch, fuzzy + prefix, concept aliases expanded) by default,
+// semantic (MiniLM in the browser, cosine over precomputed chunk vectors) on demand.
+import MiniSearch from 'minisearch';
+
+const BASE = import.meta.env.BASE_URL;
+
+export async function createSearch({concepts}) {
+  const chunks = await fetch(`${BASE}data/chunks.json`).then((r) => r.json());
+  const mini = new MiniSearch({
+    fields: ['title', 'text', 'doc'],
+    storeFields: [],
+    searchOptions: {boost: {title: 2.5, doc: 1.2}, fuzzy: 0.18, prefix: true, combineWith: 'OR'},
+  });
+  mini.addAll(chunks);
+
+  // alias expansion: "KV cache" also finds "kv-cache", "RDDs" finds "RDD", etc.
+  const aliasOf = new Map();
+  for (const t of concepts.terms) {
+    const names = [t.t, ...(t.aka || [])];
+    for (const n of names) aliasOf.set(n.toLowerCase(), names);
+  }
+
+  let sem = null; // {embed, vecs, dim}
+  let semLoading = null;
+  const loadSemantic = (onProgress) => {
+    if (sem) return Promise.resolve(sem);
+    if (semLoading) return semLoading;
+    semLoading = (async () => {
+      const [{pipeline, env}, meta, buf] = await Promise.all([
+        import('@huggingface/transformers'),
+        fetch(`${BASE}data/embeddings.json`).then((r) => r.json()),
+        fetch(`${BASE}data/embeddings.bin`).then((r) => r.arrayBuffer()),
+      ]);
+      env.allowLocalModels = false;
+      const embed = await pipeline('feature-extraction', meta.model, {
+        dtype: meta.dtype,
+        progress_callback: (p) => p.status === 'progress' && onProgress?.(p.progress / 100),
+      });
+      sem = {embed, vecs: new Int8Array(buf), dim: meta.dim};
+      return sem;
+    })();
+    return semLoading;
+  };
+
+  const keyword = (q) => {
+    const ql = q.trim().toLowerCase();
+    const names = aliasOf.get(ql);
+    const res = names ? mini.search({combineWith: 'OR', queries: names}) : mini.search(q);
+    const phrases = (names || [ql]).filter((n) => n.includes(' ')).map((n) => n.toLowerCase());
+    return res
+      .map((r) => {
+        const body = (chunks[r.id].title + ' ' + chunks[r.id].text).toLowerCase().replace(/\s+/g, ' ');
+        const bonus = (phrases.some((p) => body.includes(p)) ? 4 : 1) * (chunks[r.id].kind === 'lecture' ? 1.25 : 1);
+        return {id: r.id, score: r.score * bonus};
+      })
+      .sort((a, b) => b.score - a.score);
+  };
+
+  const semantic = async (q) => {
+    const {embed, vecs, dim} = sem;
+    const t = await embed(q, {pooling: 'mean', normalize: true});
+    const v = t.data;
+    const out = [];
+    for (let i = 0; i < chunks.length; i++) {
+      let s = 0;
+      const o = i * dim;
+      for (let k = 0; k < dim; k++) s += v[k] * vecs[o + k];
+      out.push({id: i, score: s / 127});
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, 60);
+  };
+
+  /** Concepts mentioned by the query or by its top results (for the word map). */
+  const conceptsFor = (q, results) => {
+    const hits = new Set();
+    const ql = q.toLowerCase();
+    const texts = [ql, ...results.slice(0, 8).map((r) => (chunks[r.id].title + ' ' + chunks[r.id].text).toLowerCase())];
+    concepts.terms.forEach((t, i) => {
+      const names = [t.t, ...(t.aka || [])].map((n) => n.toLowerCase());
+      if (names.some((n) => ql.includes(n) || n.includes(ql))) hits.add(i);
+    });
+    if (hits.size < 3)
+      concepts.terms.forEach((t, i) => {
+        if (texts.slice(1, 4).some((tx) => tx.includes(t.t.toLowerCase())) && t.w > 0.35) hits.add(i);
+      });
+    return [...hits].slice(0, 24);
+  };
+
+  return {
+    chunks,
+    keyword,
+    semantic,
+    loadSemantic,
+    conceptsFor,
+    get semanticReady() {
+      return !!sem;
+    },
+  };
+}
+
+/** A snippet around the first matching query word, with matches wrapped in <mark>. */
+export function snippet(text, q, len = 260) {
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const words = q
+    .toLowerCase()
+    .split(/[^a-z0-9+#'\-]+/)
+    .filter((w) => w.length > 1);
+  const flat = text.replace(/\s+/g, ' ');
+  const low = flat.toLowerCase();
+  let at = -1;
+  for (const w of [q.toLowerCase(), ...words]) {
+    at = low.indexOf(w);
+    if (at >= 0) break;
+  }
+  const start = Math.max(0, (at < 0 ? 0 : at) - len / 3);
+  let s = flat.slice(start, start + len);
+  s = (start > 0 ? '… ' : '') + esc(s) + (start + len < flat.length ? ' …' : '');
+  if (words.length) {
+    const rx = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    s = s.replace(rx, '<mark>$1</mark>');
+  }
+  return s;
+}

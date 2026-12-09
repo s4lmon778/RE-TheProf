@@ -1,0 +1,94 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/04_pa3
+Checked: 2026-12-04
+
+Assignment #3 - Machine Learning Competition Challenge 1 - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+PA3 updated (November 9)
+We have updated the Problem Statement. Please double-check it to see the detailed grading rubric and local AI agent setup. We have also extended the deadline to
+November 16, 2026 at 11:59 p.m. PST
+.
+Assignment #3 - Machine Learning Competition Challenge 1
+Released on Monday 10/26/2026
+Due Date: 11/16/2026 23:59
+Download
+      
+      [
+Problem Statement
+]
+      
+      
+      
+      
+      
+      [
+Discussion Slides
+]
+Late Policy
+There are no late days for the programming assignments. So, plan your work accordingly!
+Please refer to the
+Problem Statement (PDF)
+linked above for assignment requirements, setup instructions, deliverables, and rules. For the dataset and prediction submission, open the
+Ventilator Pressure Prediction challenge
+on AI Coding Gym. See the
+Discussion Slides (PDF)
+for an overview and walkthrough.
+Deadline:
+November 16, 2026 at 11:59 p.m. PST.
+Use a local AI coding agent
+Complete PA3 with a
+local AI coding agent
+, such as
+Codex
+or
+Claude Code
+. A local agent runs on your computer, reads and edits your files, and runs terminal commands for you. Chat-based assistants such as the ChatGPT or Claude websites are
+not
+suitable: they cannot run your experiments and do not produce the session logs you must submit.
+AI interaction history
+The AI interaction history is worth
+3 points
+, and the file format is part of the grade. Please upload the
+complete, original
+PA3 session logs to Canvas:
+Export your sessions with
+CLIcodeLog
+using the
+Raw
+button,
+not Export
+.
+Submit a single
+.json
+or
+.jsonl
+file. If you have several sessions, put the original files in
+session_log.zip
+.
+Do not edit, summarize, or copy and paste the logs, and do not convert them to PDF, Markdown, or screenshots.
+You earn 1 point each for completeness, original logs, and correct format.
+See the step-by-step
+AI conversation history export instructions
+.
+Student presentations (extra credit)
+You may volunteer to present your PA3 work during discussion for
+extra credit
+. Share what you tried, where the AI helped or struggled, and what you learned. Presentations are selected for the variety of their approaches, not for top scores.
+Sign up through the
+presentation form
+. See the
+student presentation guidelines
+for talk formats and tips.
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

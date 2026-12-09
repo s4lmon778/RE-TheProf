@@ -1,0 +1,55 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/06_pa5
+Checked: 2026-12-04
+
+Assignment #5 - Feature Engineering and Model Selection with Spark - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Assignment #5 - Feature Engineering and Model Selection with Spark
+Released on Monday 11/23/2026
+Due Date: 12/04/2026 23:59
+Download
+      
+      [
+Problem Statement
+]
+      
+      
+      
+      
+      [
+Grading Rubric
+]
+      
+      
+      [
+Discussion Slides
+]
+      
+      
+      
+      [
+Assignment Resources
+]
+Late Policy
+There are no late days for the programming assignments. So, plan your work accordingly!
+Follow the
+Problem Statement
+and
+Grading Rubric
+linked above for assignment requirements, deliverables, and grading.
+If you use AI, remember to also upload your complete conversation history. Follow the
+AI conversation history export instructions
+.
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RE-TheDoraemonMan · a course, reverse-engineered</title>
+    <meta name="description" content="195 DSC102 concepts set in the shape of the professor, a search engine over the whole course, and three agent-generated practice finals written in his style." />
+    <meta name="theme-color" content="#04060c" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="showcase">
+    <a class="skip" href="#search">Skip to search</a>
+
+    <header class="topbar">
+      <a class="brand" href="../">RE-TheProf</a>
+      <nav>
+        <a href="#search">Search</a>
+        <a href="#finals">Finals</a>
+        <a href="../#pipeline">How it was built</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="hero" aria-label="Word map">
+      <canvas id="wordmap" aria-label="Course concepts arranged as a portrait; hover to read, click a word to search it"></canvas>
+      <div class="hero-copy">
+        <p class="eyebrow">DSC102 · UCSD · Fall 2026 · case file</p>
+        <h1>RE&#8209;The<br />DoraemonMan</h1>
+        <p class="lede">
+          An agent read one professor's entire course, learned how he writes exam questions, and wrote three new finals in his voice.
+          This is what it read: <strong id="stat-terms">195</strong> course concepts, set in the shape of the man himself.
+        </p>
+
+        <div class="morph" role="group" aria-label="Shape">
+          <button class="morph-end" data-snap="0" type="button">The Prof</button>
+          <input id="morph" type="range" min="0" max="1" step="0.001" value="0" aria-label="Morph between the professor and Doraemon" />
+          <button class="morph-end" data-snap="1" type="button">Doraemon</button>
+        </div>
+
+        <dl class="stats">
+          <div><dt>concepts</dt><dd id="stat-concepts">–</dd></div>
+          <div><dt>indexed passages</dt><dd id="stat-chunks">–</dd></div>
+          <div><dt>generated questions</dt><dd>153</dd></div>
+        </dl>
+        <p class="hint">Hover to magnify · click a word to search it · drag the slider to morph</p>
+      </div>
+
+      <div class="topics" id="topics" aria-label="Highlight a lecture topic"></div>
+      <button class="tourchip" id="tourchip" type="button"></button>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cursor" id="tourcursor" aria-hidden="true"></div>
+      <div class="loading" id="loading">Setting the type…</div>
+    </section>
+
+    <section class="search" id="search">
+      <div class="wrap">
+        <p class="eyebrow">Search engine</p>
+        <h2>Ask the course anything.</h2>
+        <p class="sub">A word, a phrase or a whole concept. Results come from the lecture slides, the assignment specs, the course site and the three generated finals, and open at the right page.</p>
+        <form class="searchbar" id="searchform" role="search">
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try “KV cache”, “why is copyji slower”, “shuffle”…" aria-label="Search the course" />
+          <div class="mode" role="radiogroup" aria-label="Search mode">
+            <button type="button" role="radio" aria-checked="true" data-mode="keyword">Keyword</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="semantic">Semantic</button>
+          </div>
+        </form>
+        <div class="filters" id="filters" role="group" aria-label="Filter results">
+          <button type="button" data-kind="all" class="on">All</button>
+          <button type="button" data-kind="lecture">Lectures</button>
+          <button type="button" data-kind="assignment">Assignments</button>
+          <button type="button" data-kind="course-page">Course site</button>
+          <button type="button" data-kind="exam">Practice finals</button>
+        </div>
+        <div class="suggest" id="suggest"></div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <ol class="results" id="results"></ol>
+      </div>
+    </section>
+
+    <section class="finals" id="finals">
+      <div class="wrap">
+        <p class="eyebrow">The output</p>
+        <h2>Three finals, written in his voice.</h2>
+        <p class="sub">
+          Built against the blueprint announced for the real final (9 problems, 51 questions, 92 points), with his distractor habits and the real exam's layout.
+          Every answer cites the lecture page it comes from and was checked by script before it shipped.
+        </p>
+        <p class="sub areas">Each final covers the same nine areas with new numbers and scenarios: true/false · hardware, memory layout &amp; processes · task graphs, speedup &amp; Dask · scalable data access · BSP, aggregates &amp; HDFS · task-parallel vs BSP execution · MapReduce &amp; Spark · feature engineering &amp; model selection · cloud costs.</p>
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p>A student's study experiment. Course materials belong to their authors and are mirrored unmodified from the public course site; the practice finals are agent-generated and unofficial. Not affiliated with UC San Diego.</p>
+        <p><a href="../">RE-TheProf: build this pipeline for your own course →</a></p>
+      </div>
+    </footer>
+
+    <dialog class="viewer" id="viewer">
+      <div class="viewer-bar">
+        <span id="viewer-title"></span>
+        <a id="viewer-dl" download>Download</a>
+        <button type="button" id="viewer-close" aria-label="Close">Close</button>
+      </div>
+      <iframe id="viewer-frame" title="PDF viewer"></iframe>
+    </dialog>
+
+    <script type="module" src="../src/showcase.js"></script>
+  </body>
+</html>

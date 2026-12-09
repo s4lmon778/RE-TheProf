@@ -1,0 +1,510 @@
+// The RE-TheDoraemonMan word map: every course concept, set as rows of type inside a figure.
+// Each letter takes its colour from the figure image under it, so from a distance you see the
+// portrait and up close you read the course. One input drives the shape: mix 0 = professor,
+// 1 = Doraemon. Words travel between the two in a left-to-right wave with a curl of turbulence.
+// Built on teardown kit rules: shader warm-up, bloom post stack, quality tiers that step down
+// on slow frames, nothing dead-still, one accent that means something (the highlighted concept).
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {warmComposer} from './kit/warm.js';
+import {buildAtlas} from './atlas.js';
+import {layoutFigure, loadMask, rng} from './layout.js';
+
+const SPAN = 0.42; // fraction of the slider each word spends travelling
+const LENS_R = 0.2; // magnifier radius in figure units
+const TIERS = [
+  {pr: 2, bloom: true},
+  {pr: 1.5, bloom: true},
+  {pr: 1, bloom: false},
+];
+
+const VERT = /* glsl */ `
+attribute vec3 aA;      // figure A: x, y, glyph height   | dust: angle, radius, z
+attribute vec3 aB;
+attribute vec4 aUvA;    // atlas rect u0 v0 u1 v1
+attribute vec4 aUvB;
+attribute vec2 aWA;     // width, inFigure (1) or dust (0)
+attribute vec2 aWB;
+attribute vec4 aRnd;
+attribute vec2 aTerm;   // term index in A, in B
+uniform float uMix, uTime, uLens;
+uniform vec2 uMouse;
+uniform sampler2D uHi;
+varying vec2 vUvA, vUvB, vFigA, vFigB;
+varying float vE, vInA, vInB, vHi, vLens;
+
+vec3 dust(vec3 d, float r) {
+  float a = d.x + uTime * (0.018 + 0.03 * r);
+  return vec3(cos(a) * d.y * 1.05, sin(a) * d.y * 0.9, d.z);
+}
+
+void main() {
+  float d = (1.0 - ${SPAN.toFixed(3)}) * clamp(0.72 * (aA.x * 0.5 + 0.5) * aWA.y + 0.28 * aRnd.x, 0.0, 1.0);
+  float local = clamp((uMix - d) / ${SPAN.toFixed(3)}, 0.0, 1.0);
+  float e = local * local * (3.0 - 2.0 * local);
+  vE = e;
+  vec3 pa = aWA.y > 0.5 ? vec3(aA.xy, 0.0) : dust(aA, aRnd.y);
+  vec3 pb = aWB.y > 0.5 ? vec3(aB.xy, 0.0) : dust(aB, aRnd.z);
+  vec3 p = mix(pa, pb, e);
+  float hA = aWA.y > 0.5 ? aA.z : 0.022;
+  float hB = aWB.y > 0.5 ? aB.z : 0.022;
+  float h = mix(hA, hB, e);
+  float w = mix(aWA.x, aWB.x, e);
+
+  // turbulence while travelling: strongest mid-flight
+  float s = sin(3.14159 * local);
+  vec2 curl = vec2(sin(p.y * 3.1 + aRnd.y * 6.283 + uTime * 0.7), cos(p.x * 2.7 + aRnd.z * 6.283 - uTime * 0.6));
+  p.xy += curl * s * 0.32;
+  p.z += s * (aRnd.w - 0.5) * 1.4;
+
+  // always alive: a slow drift
+  p.xy += vec2(sin(uTime * 0.9 + aRnd.x * 31.0), cos(uTime * 0.7 + aRnd.y * 29.0)) * 0.0022;
+
+  // magnifier lens under the cursor: words grow and part to stay readable
+  vec2 dv = p.xy - uMouse;
+  float r = length(dv);
+  float lens = uLens * (1.0 - smoothstep(0.0, ${LENS_R.toFixed(3)}, r));
+  lens *= lens;
+  p.xy += (r > 1e-4 ? dv / r : vec2(0.0)) * lens * ${(LENS_R * 0.55).toFixed(3)};
+  p.z += lens * 0.35;
+  float grow = 1.0 + lens * 1.25;
+  vLens = lens;
+
+  vec2 corner = position.xy;
+  vec3 v = p + vec3(corner.x * w * grow, corner.y * h * grow, 0.0);
+  vUvA = mix(aUvA.xy, aUvA.zw, corner + 0.5);
+  vUvB = mix(aUvB.xy, aUvB.zw, corner + 0.5);
+  vFigA = (pa.xy + vec2(corner.x * aWA.x, corner.y * hA)) * 0.5 + 0.5;
+  vFigB = (pb.xy + vec2(corner.x * aWB.x, corner.y * hB)) * 0.5 + 0.5;
+  vInA = aWA.y;
+  vInB = aWB.y;
+  float hiA = texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r;
+  float hiB = texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r;
+  vHi = mix(hiA, hiB, e);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(v, 1.0);
+}`;
+
+const FRAG = /* glsl */ `
+uniform sampler2D uAtlas, uFigA, uFigB;
+uniform float uTime, uHiOn;
+uniform vec3 uAccent;
+varying vec2 vUvA, vUvB, vFigA, vFigB;
+varying float vE, vInA, vInB, vHi, vLens;
+
+void main() {
+  float g = mix(texture2D(uAtlas, vUvA).a, texture2D(uAtlas, vUvB).a, vE);
+  if (g < 0.02) discard;
+  g = smoothstep(0.0, 0.55, g); // thicken strokes once mipmaps thin them out
+  vec4 fa = texture2D(uFigA, clamp(vFigA, 0.001, 0.999));
+  vec4 fb = texture2D(uFigB, clamp(vFigB, 0.001, 0.999));
+  float inA = vInA * fa.a;
+  float inB = vInB * fb.a;
+  float inside = mix(inA, inB, vE);
+  vec3 c = mix(fa.rgb, fb.rgb, vE);
+  float lum = dot(c, vec3(0.299, 0.587, 0.114));
+  c = clamp(mix(vec3(lum), c, 1.35), 0.0, 1.0);
+  // lift the shadows into a cool blue so dark hair and outlines still read on the night background
+  vec3 tone = c * 0.9 + vec3(0.06, 0.2, 0.34) * pow(clamp(1.0 - lum, 0.0, 1.0), 1.5) * 0.5;
+  // a slow scan band sweeping down the figure
+  float yy = mix(vFigA.y, vFigB.y, vE);
+  float band = exp(-pow((yy - (1.0 - fract(uTime * 0.075)) * 1.3 + 0.15) * 9.0, 2.0));
+  tone += band * 0.1 * inside;
+  vec3 dustCol = vec3(0.32, 0.6, 0.78);
+  vec3 col = mix(dustCol * 0.6, tone, inside);
+  col = mix(col, uAccent, vHi * 0.85);
+  float a = g * mix(0.26, 1.0, inside);
+  a *= mix(1.0, 0.72 + 0.28 * max(vHi, vLens), uHiOn);
+  a = max(a, g * vHi);
+  gl_FragColor = vec4(min(col, vec3(0.98)), a);
+}`;
+
+const UNDER_FRAG = /* glsl */ `
+uniform sampler2D uFigA, uFigB;
+uniform float uMix, uTime;
+varying vec2 vUv;
+void main() {
+  vec4 a = texture2D(uFigA, vUv);
+  vec4 b = texture2D(uFigB, vUv);
+  float k = smoothstep(0.15, 0.85, uMix);
+  vec4 c = mix(a, b, k);
+  // faint, so the type carries the image; strongest at rest, gone mid-flight
+  float rest = 1.0 - sin(3.14159 * clamp(uMix, 0.0, 1.0));
+  float scan = 0.85 + 0.15 * sin(vUv.y * 420.0 + uTime * 2.0);
+  gl_FragColor = vec4(c.rgb * scan, c.a * 0.3 * rest);
+}`;
+
+const BG_FRAG = /* glsl */ `
+uniform float uTime;
+uniform vec2 uRes;
+varying vec2 vUv;
+void main() {
+  vec2 p = vUv * 2.0 - 1.0;
+  p.x *= uRes.x / uRes.y;
+  float glow = exp(-dot(p - vec2(0.35, 0.05), p - vec2(0.35, 0.05)) * 1.1);
+  vec3 col = vec3(0.012, 0.018, 0.035) + vec3(0.02, 0.07, 0.11) * glow;
+  // dot grid that breathes
+  vec2 q = vUv * uRes / 26.0;
+  vec2 f = abs(fract(q) - 0.5);
+  float dotm = 1.0 - smoothstep(0.0, 0.06, length(f));
+  float pulse = 0.5 + 0.5 * sin(uTime * 0.6 + (vUv.x + vUv.y) * 6.0);
+  col += vec3(0.08, 0.2, 0.28) * dotm * (0.25 + 0.35 * pulse) * (0.35 + glow);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+export async function createWordMap({canvas, concepts, figureA, figureB, rows = 54, accent = '#5ee7ff'}) {
+  const terms = concepts.terms;
+  const atlas = await buildAtlas(terms.map((t) => t.t));
+  const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w}));
+
+  const [ma, mb] = await Promise.all([loadMask(figureA), loadMask(figureB)]);
+  const slotsA = layoutFigure(ma.mask, tinfo, {rows, seed: 11});
+  const slotsB = layoutFigure(mb.mask, tinfo, {rows, seed: 23});
+  const DUST = 420;
+  const N = Math.max(slotsA.length, slotsB.length) + DUST;
+
+  // ---------------------------------------------------------------- instance data
+  const R = rng(5);
+  const aA = new Float32Array(N * 3);
+  const aB = new Float32Array(N * 3);
+  const aUvA = new Float32Array(N * 4);
+  const aUvB = new Float32Array(N * 4);
+  const aWA = new Float32Array(N * 2);
+  const aWB = new Float32Array(N * 2);
+  const aRnd = new Float32Array(N * 4);
+  const aTerm = new Float32Array(N * 2);
+  const dustTerm = () => {
+    // dust prefers heavier concepts
+    let t;
+    do t = Math.floor(R() * terms.length);
+    while (R() > 0.25 + terms[t].w);
+    return t;
+  };
+  const fill = (slots, i, A, UV, W, T, ti) => {
+    const s = slots[i];
+    let term;
+    if (s) {
+      term = s.term;
+      A.set([s.x, s.y, s.h], i * 3);
+      W.set([s.w, 1], i * 2);
+    } else {
+      term = dustTerm();
+      const h = 0.022;
+      const ang = R() * Math.PI * 2;
+      const rad = 1.25 + R() * 0.75;
+      A.set([ang, rad, -1.6 + R() * 2.0], i * 3);
+      W.set([atlas.entries[term].aspect * h, 0], i * 2);
+    }
+    const e = atlas.entries[term];
+    UV.set([e.u0, e.v0, e.u1, e.v1], i * 4);
+    T[i * 2 + ti] = term;
+  };
+  for (let i = 0; i < N; i++) {
+    fill(slotsA, i, aA, aUvA, aWA, aTerm, 0);
+    fill(slotsB, i, aB, aUvB, aWB, aTerm, 1);
+    aRnd.set([R(), R(), R(), R()], i * 4);
+  }
+
+  const geo = new THREE.InstancedBufferGeometry();
+  const quad = new THREE.PlaneGeometry(1, 1);
+  geo.index = quad.index;
+  geo.setAttribute('position', quad.getAttribute('position'));
+  const attr = (name, arr, n) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(arr, n));
+  attr('aA', aA, 3);
+  attr('aB', aB, 3);
+  attr('aUvA', aUvA, 4);
+  attr('aUvB', aUvB, 4);
+  attr('aWA', aWA, 2);
+  attr('aWB', aWB, 2);
+  attr('aRnd', aRnd, 4);
+  attr('aTerm', aTerm, 2);
+  geo.instanceCount = N;
+
+  const hiData = new Uint8Array(256 * 4);
+  const hiTex = new THREE.DataTexture(hiData, 256, 1, THREE.RGBAFormat);
+  hiTex.needsUpdate = true;
+  const figTex = (img) => {
+    const t = new THREE.Texture(img);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  };
+
+  const uniforms = {
+    uMix: {value: 0},
+    uTime: {value: 0},
+    uLens: {value: 0},
+    uMouse: {value: new THREE.Vector2(9, 9)},
+    uHi: {value: hiTex},
+    uHiOn: {value: 0},
+    uAtlas: {value: atlas.texture},
+    uFigA: {value: figTex(ma.image)},
+    uFigB: {value: figTex(mb.image)},
+    uAccent: {value: new THREE.Color(accent).convertSRGBToLinear()},
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+  });
+  const words = new THREE.Mesh(geo, mat);
+  words.frustumCulled = false;
+
+  // ---------------------------------------------------------------- stage (teardown stage3d pattern)
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'high-performance'});
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  const bgMat = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }',
+    fragmentShader: BG_FRAG,
+    uniforms: {uTime: uniforms.uTime, uRes: {value: new THREE.Vector2(1, 1)}},
+    depthWrite: false,
+    depthTest: false,
+  });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+  bg.frustumCulled = false;
+  bg.renderOrder = -1;
+  scene.add(bg);
+  const rig = new THREE.Group();
+  const under = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: UNDER_FRAG,
+      uniforms: {uFigA: uniforms.uFigA, uFigB: uniforms.uFigB, uMix: uniforms.uMix, uTime: uniforms.uTime},
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  );
+  under.position.z = -0.02;
+  rig.add(under);
+  rig.add(words);
+  scene.add(rig);
+
+  const target = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4});
+  const composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.5, 0.74);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  let tier = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700 ? 1 : 0;
+  const view = {w: 1, h: 1, shift: 0};
+  const resize = () => {
+    const w = canvas.clientWidth || innerWidth;
+    const h = canvas.clientHeight || innerHeight;
+    const pr = Math.min(devicePixelRatio || 1, TIERS[tier].pr);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(pr);
+    composer.setSize(w, h);
+    bloom.enabled = TIERS[tier].bloom;
+    bgMat.uniforms.uRes.value.set(w, h);
+    camera.aspect = w / h;
+    // wide screens: the figure sits right of the headline; narrow: centred
+    const wide = w / h > 1.15 && w > 900;
+    view.w = w;
+    view.h = h;
+    view.shift = wide ? -w * 0.21 : 0;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fillH = wide ? 0.92 : 0.7;
+    const distH = 1 / fillH / t;
+    const visW = wide ? 0.6 : 0.94;
+    const distW = 1 / visW / (t * camera.aspect);
+    view.dist = Math.max(distH, distW);
+    camera.setViewOffset(w, h, view.shift, wide ? h * 0.01 : -h * 0.04, w, h);
+    camera.updateProjectionMatrix();
+  };
+  resize();
+  addEventListener('resize', resize);
+
+  // ---------------------------------------------------------------- pointer -> figure plane
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const hit = new THREE.Vector3();
+  const ndc = new THREE.Vector2();
+  const pointer = {x: 9, y: 9, on: 0, target: 0, sx: 0, sy: 0};
+  const toFigure = (cx, cy) => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    if (!ray.ray.intersectPlane(plane, hit)) return null;
+    return {x: hit.x, y: hit.y, nx: ndc.x, ny: ndc.y};
+  };
+
+  /** CPU copy of the shader's travel so hover picks the word you see. */
+  const progressOf = (i, mix) => {
+    const ax = aWA[i * 2 + 1] > 0.5 ? aA[i * 3] : 0;
+    const d = (1 - SPAN) * Math.min(1, Math.max(0, 0.72 * (ax * 0.5 + 0.5) * aWA[i * 2 + 1] + 0.28 * aRnd[i * 4]));
+    const l = Math.min(1, Math.max(0, (mix - d) / SPAN));
+    return l * l * (3 - 2 * l);
+  };
+  const pick = (fx, fy) => {
+    const mix = uniforms.uMix.value;
+    let best = -1;
+    let bd = 1e9;
+    for (let i = 0; i < N; i++) {
+      const e = progressOf(i, mix);
+      const inFig = e < 0.5 ? aWA[i * 2 + 1] : aWB[i * 2 + 1];
+      if (inFig < 0.5 || (e > 0.05 && e < 0.95)) continue;
+      const src = e < 0.5 ? aA : aB;
+      const W = e < 0.5 ? aWA : aWB;
+      const dx = Math.abs(fx - src[i * 3]) - W[i * 2] / 2;
+      const dy = Math.abs(fy - src[i * 3 + 1]) - src[i * 3 + 2] / 2;
+      const dd = Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2;
+      if (dd < bd) {
+        bd = dd;
+        best = i;
+      }
+    }
+    if (best < 0 || bd > 0.0004) return null;
+    const e = progressOf(best, mix);
+    return aTerm[best * 2 + (e < 0.5 ? 0 : 1)];
+  };
+
+  // ---------------------------------------------------------------- highlights
+  const hiLevel = new Float32Array(256);
+  const hiTarget = new Float32Array(256);
+  const setHighlights = (indices) => {
+    hiTarget.fill(0);
+    for (const i of indices) if (i >= 0 && i < 256) hiTarget[i] = 1;
+  };
+
+  // ---------------------------------------------------------------- frame loop
+  const state = {mix: 0, mixTarget: 0, running: true, time: 0, tween: null};
+  let last = performance.now();
+  const perf = {n: 0, sum: 0, slow: 0, age: 0};
+  let warmed = false;
+  warmComposer(renderer, composer, scene, camera)
+    .catch(() => {})
+    .finally(() => (warmed = true));
+
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (!state.running || !warmed) return;
+    state.time += dt;
+    // quality steps down after windows slower than ~45 fps (teardown live.js rule)
+    if (tier < TIERS.length - 1) {
+      perf.age += dt;
+      if (perf.age > 0.4) {
+        perf.sum += dt;
+        perf.n++;
+        if (perf.sum >= 0.5 && perf.n >= 6) {
+          perf.slow = perf.sum / perf.n > 0.022 ? perf.slow + 1 : 0;
+          perf.sum = 0;
+          perf.n = 0;
+          if (perf.slow >= (perf.age < 6 ? 1 : 2)) {
+            tier++;
+            resize();
+            Object.assign(perf, {age: 0, slow: 0});
+          }
+        }
+      }
+    }
+    const k = 1 - Math.exp(-dt / 0.12);
+    if (state.tween) {
+      const tw = state.tween;
+      tw.t += dt;
+      const x = Math.min(1, tw.t / tw.dur);
+      const ez = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; // state-to-state easing
+      state.mix = tw.from + (tw.to - tw.from) * ez;
+      if (x >= 1) state.tween = null;
+    } else {
+      state.mix += (state.mixTarget - state.mix) * (1 - Math.exp(-dt / 0.18));
+    }
+    uniforms.uMix.value = state.mix;
+    uniforms.uTime.value = state.time;
+    pointer.on += (pointer.target - pointer.on) * k;
+    uniforms.uLens.value = pointer.on;
+    uniforms.uMouse.value.set(pointer.x, pointer.y);
+    let any = 0;
+    for (let i = 0; i < 256; i++) {
+      hiLevel[i] += (hiTarget[i] - hiLevel[i]) * k;
+      hiData[i * 4] = Math.round(hiLevel[i] * 255);
+      any = Math.max(any, hiLevel[i]);
+    }
+    hiTex.needsUpdate = true;
+    uniforms.uHiOn.value = any;
+    // gentle parallax toward the pointer
+    pointer.sx += ((pointer.target ? pointer.nx || 0 : Math.sin(state.time * 0.13) * 0.4) - pointer.sx) * (1 - Math.exp(-dt / 0.8));
+    pointer.sy += ((pointer.target ? pointer.ny || 0 : Math.cos(state.time * 0.11) * 0.25) - pointer.sy) * (1 - Math.exp(-dt / 0.8));
+    const yaw = pointer.sx * 0.16;
+    const pitch = pointer.sy * 0.09;
+    camera.position.set(Math.sin(yaw) * view.dist, Math.sin(pitch) * view.dist, Math.cos(yaw) * view.dist);
+    camera.lookAt(0, 0, 0);
+    composer.render();
+  };
+  requestAnimationFrame(frame);
+
+  return {
+    terms,
+    count: N,
+    get mix() {
+      return state.mix;
+    },
+    get target() {
+      return state.mixTarget;
+    },
+    get animating() {
+      return !!state.tween;
+    },
+    /** Follow v closely (slider drag); immediate jumps there. */
+    setMix(v, immediate = false) {
+      state.tween = null;
+      state.mixTarget = Math.min(1, Math.max(0, v));
+      if (immediate) state.mix = state.mixTarget;
+    },
+    /** Glide to v as one eased wave (button snaps). */
+    glideTo(v, dur = 2.6) {
+      const to = Math.min(1, Math.max(0, v));
+      state.mixTarget = to;
+      state.tween = {from: state.mix, to, t: 0, dur: dur * Math.max(0.35, Math.abs(to - state.mix))};
+    },
+    /** Pointer in client coords; returns the hovered term index or null. */
+    pointerAt(cx, cy) {
+      const f = toFigure(cx, cy);
+      if (!f) return null;
+      pointer.x = f.x;
+      pointer.y = f.y;
+      pointer.nx = f.nx;
+      pointer.ny = f.ny;
+      pointer.target = 1;
+      return pick(f.x, f.y);
+    },
+    pointerLeave() {
+      pointer.target = 0;
+    },
+    /** Screen position of a figure-space point (for the tour cursor). */
+    toScreen(x, y) {
+      const v = new THREE.Vector3(x, y, 0).project(camera);
+      const r = canvas.getBoundingClientRect();
+      return {x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height};
+    },
+    /** Figure-space centre of one placement of a term in the current shape. */
+    locate(term) {
+      const useB = state.mixTarget > 0.5;
+      const slots = useB ? slotsB : slotsA;
+      const cands = slots.filter((s) => s.term === term);
+      if (!cands.length) return null;
+      cands.sort((a, b) => Math.abs(a.x) + Math.abs(a.y) - (Math.abs(b.x) + Math.abs(b.y)));
+      return cands[0];
+    },
+    setHighlights,
+    setRunning(v) {
+      state.running = v;
+      last = performance.now();
+    },
+    tier: () => tier,
+  };
+}

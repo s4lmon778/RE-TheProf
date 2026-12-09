@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+  
+
+
+
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title> Assignment #0 - AI Environment Setup and Bug-Fix Challenge - DSC 102 - Systems for Scalable Analytics / Fall 2026 </title>
+  <meta name="description" content="OverviewSelect one problem from the Human-SWE-Bench Editor’s Picks list on AI Coding Gym to complete for this assignment.In this challenge, you will set up a...">
+  
+  <link rel="icon" type="image/svg+xml" href="/DSC102FA26/favicon.svg">
+  <link rel="stylesheet" href="/DSC102FA26/_css/main.css">
+  <link rel="canonical" href="http://haojian.github.io/DSC102FA26/assignments/01_pa0">
+  <link rel="alternate" type="application/rss+xml" title="DSC 102 - Systems for Scalable Analytics / Fall 2026 - University of California San Diego" href="http://haojian.github.io/DSC102FA26/feed.xml" />
+<link rel='stylesheet' id='open-sans-css'  href='//fonts.googleapis.com/css?family=Open+Sans%3A300italic%2C400italic%2C600italic%2C300%2C400%2C600&#038;subset=latin%2Clatin-ext&#038;ver=4.2.4' type='text/css' media='all' />
+<link href='https://fonts.googleapis.com/css?family=Titillium+Web:600italic,600,400,400italic' rel='stylesheet' type='text/css'>
+
+
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.2.0/css/all.css" integrity="sha384-hWVjflwFxL6sNzntih27bfxkr27PmbbK/iSvJ+a4+0owXq79v+lsFkW54bOGbiDQ" crossorigin="anonymous">
+</head>
+
+
+  <body>
+
+    <header class="site-header">
+
+  <div class="wrapper" style="z-index: 100;">
+      <table><tr>
+          <td><img width="75" src="/DSC102FA26/_images/logo.png" valign="middle"></td>
+          <td style="padding-left:10px;"><a class="schoolname" style="font-size: 15px;" class="site-title" href="https://ucsd.edu/">University of California San Diego</a>
+          <br/>
+          <span style="margin-top: -2px;margin-bottom: -10px;" class="site-title"><a href="/DSC102FA26/" title="DSC 102 - Systems for Scalable Analytics / Fall 2026 - University of California San Diego"><b>DSC 102 - Systems for Scalable Analytics</a></b></span>
+          <br/>
+          <span class="coursesemeter" style="font-size: 12px;font-weight: bold;margin-top: 10px;display: block;">Fall 2026</span>
+          </td>
+        </tr></table>
+
+    <nav class="site-nav">
+
+      <a href="#" class="menu-icon menu.open">
+        <svg viewBox="0 0 18 15">
+          <path fill="#424242" d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.031C17.335,0,18,0.665,18,1.484L18,1.484z"/>
+          <path fill="#424242" d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484 h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z"/>
+          <path fill="#424242" d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z"/>
+        </svg>
+      </a>  
+
+    <div class="trigger"><h1>Main Navigation</h1>
+
+ <ul class="menu">
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/">
+            <i class="fa fa-home fa-lg"></i> Home
+        </a>
+    </li>
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/schedule/">
+            <i class="fas fa-calendar-alt"></i> Schedule
+        </a>
+    </li>
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/lectures/">
+            <i class="fas fa-book-reader"></i> Lectures
+        </a>
+    </li>
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/assignments/">
+            <i class="fas fa-user-graduate"></i> Assignments
+        </a>
+    </li>
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/taohs/">
+            <i class="fas fa-user-graduate"></i> TA OHs
+        </a>
+    </li>
+    
+    <li>
+        <a class="page-link" href="/DSC102FA26/materials/">
+            <i class="fas fa-book"></i> Materials
+        </a>
+    </li>
+    
+</ul>
+
+     </div>  
+    </nav>
+
+  </div>
+
+  <div class="header-texture" style="height:100%; z-index: 0; position: absolute; top:0; right: 0; left: 0; 
+  background-image: url('/DSC102FA26/_images/pattern.png');" />
+
+</header>
+
+
+    <div class="page-content">
+      <div class="wrapper">
+        <div class="post">
+
+  
+
+  <header class="post-header">
+    <h1 class="post-title">Assignment #0 - AI Environment Setup and Bug-Fix Challenge</h1>
+    <p class="post-meta">Released on Monday 09/28/2026</p>
+  </header>
+
+  <div>
+    
+    <span style="font-weight: bold">Due Date: 10/09/2026 23:59</span>
+    
+    <p style="font-weight: bold">Download
+      
+      
+      
+      
+      
+      
+      
+      
+    </p>
+
+    <div style="color: gray;">
+      <h3>Late Policy</h3>
+      <ul>
+    
+    <li>There are no late days for the programming assignments. So, plan your work accordingly!</li>
+    
+</ul>
+    </div>
+  </div>
+
+  <br />
+  <article class="post-content assignment-content">
+    <h2 id="overview">Overview</h2>
+
+<p>Select one problem from the <a href="https://aicodinggym.com/challenges/?view=picks&amp;type=Human-SWE-Bench">Human-SWE-Bench Editor’s Picks list on AI Coding Gym</a> to complete for this assignment.</p>
+
+<p>In this challenge, you will set up a local AI-assisted coding environment and use AI agents to solve a real software bug-fix problem from AI Coding Gym. Your goal is to produce a correct, well-tested fix while learning how to inspect, direct, and improve an AI agent’s work.</p>
+
+<p>Frontier AI agents often get close without fully resolving a bug. Careful diagnosis, targeted prompting, code inspection, and regression testing can make the difference.</p>
+
+<p>If you do not have access to AI tools, see the <a href="/DSC102FA26/assignments/#ai-resources">AI resources for students</a> for student offers and setup instructions.</p>
+
+<h2 id="learning-loop">Learning Loop</h2>
+
+<ol>
+  <li><strong>Inspect the AI agent’s work.</strong> Download the agent’s code and reasoning trace from the platform. Study how it diagnosed the bug, which files it changed, what tests it ran, and what it overlooked.</li>
+  <li><strong>Attempt the challenge using AI as a tool.</strong> Work in your local coding environment with AI coding assistants. Use your own judgment to redirect the agent, revise its changes, and strengthen its tests. You may use any AI tools you like.</li>
+  <li><strong>Submit and compare results.</strong> Submit your solution through AI Coding Gym and compare its result with the AI baseline and your peers.</li>
+  <li><strong>Verify your solution against the golden result.</strong> Use the platform’s comparison feature to compare your solution with the ground-truth solution. Review the differences and confirm why your fix is correct.</li>
+  <li><strong>Write a reflection.</strong> Submit the structured reflection described below.</li>
+</ol>
+
+<p><strong>Optional presentations:</strong> You may volunteer to share your experience during discussion for extra credit, which applies only to the presenter(s). See <a href="/DSC102FA26/assignments/#student-presentations">Student presentations</a> for topics, talk categories, and sign-up details.</p>
+
+<h2 id="deliverables">Deliverables</h2>
+
+<h3 id="1-screenshot-of-passed-results">1. Screenshot of Passed Results</h3>
+
+<p>Submit a screenshot showing that your selected AI Coding Gym challenge passed. Your screenshot must clearly include:</p>
+
+<ul>
+  <li>Your name (open the profile menu if needed).</li>
+  <li>The challenge <code class="language-plaintext highlighter-rouge">problem_id</code>.</li>
+  <li>The <strong>Passed</strong> status.</li>
+</ul>
+
+<p>Example:</p>
+
+<p><img src="/DSC102FA26/_images/screenshots/pa0-passed-results-example.png" alt="Example AI Coding Gym results screenshot showing the student's name, challenge problem ID, and Passed status" style="max-width: 100%; height: auto;" /></p>
+
+<h3 id="2-ai-conversation-history">2. AI Conversation History</h3>
+
+<p>Submit the complete conversation history from the AI tools you used, including your prompts, the AI’s responses, and the meaningful iterations that led to your final solution. See <a href="/DSC102FA26/assignments/#export-ai-conversation-history">Export AI conversation history</a> for download and submission instructions.</p>
+
+<h3 id="3-reflection-statement">3. Reflection Statement</h3>
+
+<p>Submit a reflection statement that includes:</p>
+
+<ul>
+  <li>The challenge <code class="language-plaintext highlighter-rouge">problem_id</code>.</li>
+  <li>The names of all team members.</li>
+  <li>The AI Coding Gym user ID, GitHub handle, and email address for the account used to submit the solution.</li>
+  <li>A short description of how your team worked with AI (typically 2–3 paragraphs, no more than one page). For example, you may discuss challenges or failures the AI encountered and how your team diagnosed and fixed them.</li>
+</ul>
+
+<p>Your reflection should demonstrate what you learned through the process. For example, you might discuss how AI helped you understand a large codebase or an unfamiliar framework or language. You might also describe how you located a bug, guided AI toward a fix, or verified its solution. If you encountered AI limitations or failures, you can discuss how you identified the root cause and addressed it. Simply saying that you asked AI to solve the issue and it succeeded is generally not enough. The reflection is otherwise open-ended.</p>
+
+<h2 id="grading">Grading</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th style="text-align: right">Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Passing result with a correct submission and valid AI conversation logs</td>
+      <td style="text-align: right">75%</td>
+    </tr>
+    <tr>
+      <td>Reflection write-up</td>
+      <td style="text-align: right">25%</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="timeline">Timeline</h2>
+
+<ul>
+  <li><strong>Released:</strong> September 28, 2026</li>
+  <li><strong>Optional discussion sharing:</strong> Tentatively October 7 or 14, 2026; see <a href="/DSC102FA26/assignments/#student-presentations">Student presentations</a> for sign-up and scheduling details.</li>
+  <li><strong>Due Date:</strong> October 9, 2026 at 11:59 p.m. UTC</li>
+</ul>
+
+  </article>
+
+</div>
+
+      </div>
+    </div>
+
+    <footer class="site-footer">
+
+  <div class="wrapper">
+
+<!--     <h2 class="footer-heading">University of California San Diego</h2> -->
+         <div class="footer-col-wrapper">
+      <div class="footer-col  footer-col-1">
+ 
+
+         <p class="text">
+9500 Gilman Dr<br />
+La Jolla<br />
+CA 92093<br />
+
+      </div>
+
+      <div class="footer-col  footer-col-2">
+       <ul class="social-media-list">
+     
+
+          
+
+          
+  <li>
+    <a href="https://twitter.com/haojian_jin">
+      <i class="fab fa-twitter" style="color:gray"></i> haojian_jin
+    </a>
+  </li>
+
+
+          
+
+          
+
+          
+  <li>
+    <a href="https://ucsd.edu/">
+      <i class="fas fa-globe" style="color:gray"></i> ucsd.edu/
+    </a>
+  </li>
+
+
+
+
+       
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+
+  </body>
+
+</html>
+<!-- d.s.m.s.050600.062508.030515.080516.030818 | "Baby, I'm Yours" -->

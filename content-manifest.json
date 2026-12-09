@@ -1,0 +1,453 @@
+{
+ "_doc": "Explicit allowlist. Only these files are published. 'source' is relative to the local course folder passed to tools/ingest.py.",
+ "files": [
+  {
+   "source": "Course_Info/Home.html",
+   "public": "materials/Course_Info/Home.html",
+   "sha256": "d1ef99483953b1625b75cc288a80133446b18876b08da48304659178c065214c",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/lectures.html",
+   "public": "materials/Course_Info/lectures.html",
+   "sha256": "a288ab48305241f85c49130b8130d752f184d3791087ff60c000b22502d62ce0",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/lectures/",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/assignments.html",
+   "public": "materials/Course_Info/assignments.html",
+   "sha256": "63b9658d0254d256700f49875fcc4a79e18783afe10e4577f9d425cca2076e0a",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/materials.html",
+   "public": "materials/Course_Info/materials.html",
+   "sha256": "c80c00ecaa00330f7afe1700515984318cb6f381b84f6203cddee111ac868081",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/materials/",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/schedule.html",
+   "public": "materials/Course_Info/schedule.html",
+   "sha256": "2f8ab32b5716f0e19ef9e84d3f90d47beae135b397c5f28936d013ba89913e60",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/schedule/",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/taohs.html",
+   "public": "materials/Course_Info/taohs.html",
+   "sha256": "9676778d9222a88a11075e6b77c330b44f3cba65ebe986c87a75657c27a57436",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/taohs/",
+   "action": "copy"
+  },
+  {
+   "source": "PA0/Instructions.html",
+   "public": "materials/PA0/Instructions.html",
+   "sha256": "d827e9d79ac1d5fc5efcfb5638f5d63c12b88a6c9563b133f6bdb19c3288793a",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/01_pa0",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/Instructions.html",
+   "public": "materials/PA1/Instructions.html",
+   "sha256": "011be6cf6da15fbaed9e0ac3e258ec5fa24a972d69bcdfb936bb83417ff63c2c",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/02_pa1",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/Instructions.html",
+   "public": "materials/PA2/Instructions.html",
+   "sha256": "fec9edcaa1405f55079345e89ba792f58914ef5c42fc7df5f26fcaf4cd3e82ac",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/03_pa2",
+   "action": "copy"
+  },
+  {
+   "source": "PA3/Task-Info/Instructions.html",
+   "public": "materials/PA3/Instructions.html",
+   "sha256": "c394922f9434a9586d60290e33eca99e2031d38d15194c5bc17d87546e01a71a",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/04_pa3",
+   "action": "copy"
+  },
+  {
+   "source": "PA4/Task-Info/Instructions.html",
+   "public": "materials/PA4/Instructions.html",
+   "sha256": "1e86c61c691e60d89a5e8bed19b92413d25337ec261c7041d63f32372e997b5f",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/05_pa4",
+   "action": "copy"
+  },
+  {
+   "source": "PA5/Task-Info/Instructions.html",
+   "public": "materials/PA5/Instructions.html",
+   "sha256": "6d3e237ff2b3b47ffc818bac1182433054455a8cedd54d08b219177c7a85a97f",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/assignments/06_pa5",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/1Intro.pdf",
+   "public": "materials/Lectures/1Intro.pdf",
+   "sha256": "33ee2349bccd2ff4bd05506f0cccb0dea999955ec0bdc5e44bd244ac14e0fc17",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/1Intro.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L1-memoryhierachy.pdf",
+   "public": "materials/Lectures/L1-memoryhierachy.pdf",
+   "sha256": "b06d5c719d58015e9b9b0f5c1282d3c33069f6aabefa22f74f593c6e7764939a",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L1-memoryhierachy.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/Example_Code/L1-memoryhierachy-code.zip",
+   "public": "materials/Lectures/Example_Code/L1-memoryhierachy-code.zip",
+   "sha256": "6d5ce4f7036d996ea0cd6669fd50a10f3b625efc00f5f36ca4ef8964a31ba21c",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/L1_files/L1-memoryhierachy-code.zip",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L2-AIMemory.pdf",
+   "public": "materials/Lectures/L2-AIMemory.pdf",
+   "sha256": "dbfc827b6614464c5cf4e0c3cd6d41a6069f35fa8edc54ae0a59d1ce2fb2d3a0",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L2-AIMemory.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L3-OSProcess.pdf",
+   "public": "materials/Lectures/L3-OSProcess.pdf",
+   "sha256": "76bb1471a6f65167e9df3d9d8e0bfce5da52e81bea4ea79d4aa44e0ef22c9e7b",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L3-OSProcess.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L4-ParallelismBasics.pdf",
+   "public": "materials/Lectures/L4-ParallelismBasics.pdf",
+   "sha256": "45afe55c56ebc0f93058f09427efbdfea0caa591bef447a522aff4f0336ccee0",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L4-ParallelismBasics.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L5-ScalableDataAccess.pdf",
+   "public": "materials/Lectures/L5-ScalableDataAccess.pdf",
+   "sha256": "65360f96eab258331c5f7d3b31dff7f06e88e7894a245dba8cc5d89332905f77",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L5-ScalableDataAccess.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L6-DataParallelism.pdf",
+   "public": "materials/Lectures/L6-DataParallelism.pdf",
+   "sha256": "196443289ebee871427376cf38df6b331484f545fd8a553533c977178f040e6d",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L6-DataParallelism.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L7-AgentUsage.pdf",
+   "public": "materials/Lectures/L7-AgentUsage.pdf",
+   "sha256": "165704d8fe39e1459160de96bbc6c9a49ec1e6ffcdf24ec7f084511107115839",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L7-AgentUsage.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L8-DataflowSystems.pdf",
+   "public": "materials/Lectures/L8-DataflowSystems.pdf",
+   "sha256": "ee436b7259e265a271fcc9439bcbbcaef39e8506eb6b812d170b0b0f86d15dea",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L8-DataflowSystems.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L9-ModelBuilding.pdf",
+   "public": "materials/Lectures/L9-ModelBuilding.pdf",
+   "sha256": "785311049cdcf71c25e27439f22faa9f1f86ed727c45abd0445ae78fcc2e09d9",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L9-ModelBuilding.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/11ModelBuilding.pdf",
+   "public": "materials/Lectures/11ModelBuilding.pdf",
+   "sha256": "8069e62ce8ebd759ef2bbceab380fe9e27e46d72a7ec11e40a48c939966cff0e",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/11ModelBuilding.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "Lectures/L10-CloudOpenSource.pdf",
+   "public": "materials/Lectures/L10-CloudOpenSource.pdf",
+   "sha256": "66733be466609fce9091bd84fd2ec57540050503e92127adf6ee468100e28f05",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/presentations/L10-CloudOpenSource.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/PA0.pdf",
+   "public": "materials/PA1/PA0.pdf",
+   "sha256": "dd814bb2fad9e663b12b40c03e7cf04fa5a7bc0850d5a08dd39a7a39147523dd",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa0_files/PA0.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/PA0_Grading_Rubric.pdf",
+   "public": "materials/PA1/PA0_Grading_Rubric.pdf",
+   "sha256": "0cc5a6253cf30690bb04d7b153b2253a526291371db043bb66eb173ee85187a6",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa0_files/PA0_Grading_Rubric.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/PA1_Discussion_Slides.pdf",
+   "public": "materials/PA1/PA1_Discussion_Slides.pdf",
+   "sha256": "54e045da3a771466f58115738c27037f1729a24d9741ad30ef9f960a9f63a196",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa1_files/PA1_Discussion_Slides.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/dask_demo_notebook.ipynb",
+   "public": "materials/PA1/dask_demo_notebook.ipynb",
+   "sha256": "3125907666f5718a267decbf5a625c9283ffc58ffcfb7c016f0e6b36d736026d",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa0_files/dask_demo_notebook.ipynb",
+   "action": "copy"
+  },
+  {
+   "source": "PA1/PA0_System_Setup_Summary.pdf",
+   "public": "materials/PA1/PA0_System_Setup_Summary.pdf",
+   "sha256": "cebd93a82d8aa387af804450a382a1a31066d53ffcee18a39e3e399ccffcd976",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa0_files/PA0_System_Setup_Summary.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/problem_statement.pdf",
+   "public": "materials/PA2/problem_statement.pdf",
+   "sha256": "17d39a726362bafe772aeec536b6dabb85fe9ed36eaf1aaa0eca48d0681c3304",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa1_files/problem_statement.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/grading_rubric.pdf",
+   "public": "materials/PA2/grading_rubric.pdf",
+   "sha256": "afa31318edf485578ba94fcd539207e3b7b304d7b9791e0a8e89819ea02abe3e",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa1_files/grading_rubric.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/PA2_Discussion_Slides.pdf",
+   "public": "materials/PA2/PA2_Discussion_Slides.pdf",
+   "sha256": "f664c7ebe25cc081382ddd0dbb268e24930e91c7cee95200cb80f4f89f107a25",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/PA2_Discussion_Slides.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/starter_notebook.ipynb",
+   "public": "materials/PA2/starter_notebook.ipynb",
+   "sha256": "f6598a8ec97219fd8d6b2d2049fb5466706ba8705cea96bef2b5a2a756ca08c0",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa1_files/starter_notebook.ipynb",
+   "action": "copy"
+  },
+  {
+   "source": "PA2/setup_manual.pdf",
+   "public": "materials/PA2/setup_manual.pdf",
+   "sha256": "296f9c6cb84edb0201e9a65d5414b50557f874a028549c3069832b1b4f472652",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/setup_manual.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA3/Task-Info/PA3.pdf",
+   "public": "materials/PA3/PA3.pdf",
+   "sha256": "a2b274cdda943e839ee2120579577d84e6bf2b6cbc6e382220e20c889a54dead",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa3_files/PA3.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA3/Task-Info/PA3_Discussion_Slides.pdf",
+   "public": "materials/PA3/PA3_Discussion_Slides.pdf",
+   "sha256": "d152422e28f60d29f08e7a4c5190849e27adc0505ad9770d50c03f9a536da079",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa3_files/PA3_Discussion_Slides.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA4/Task-Info/PA4.pdf",
+   "public": "materials/PA4/PA4.pdf",
+   "sha256": "2c191320f473dc3500b4b2ec72c0187fe6ad295d90323e762b7eba8f5417aab9",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa4_files/PA4.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA5/Task-Info/PA5_Statement.pdf",
+   "public": "materials/PA5/PA5_Statement.pdf",
+   "sha256": "ea1d71b0d5eaa1df1ce2485209e65557e23cf18510229ffa3793d12d7797faed",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/PA2_Statement.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA5/Task-Info/DSC102_PA5_Grading_Rubric.pdf",
+   "public": "materials/PA5/DSC102_PA5_Grading_Rubric.pdf",
+   "sha256": "38659783574663bec071158a53776d53ba7cb4bf6aeef98c223f72329e3fa2f0",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/DSC102_PA2_Grading_Rubric.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA5/Task-Info/PA5_Discussion_Slides.pdf",
+   "public": "materials/PA5/PA5_Discussion_Slides.pdf",
+   "sha256": "fa808c7733b1455edcfa27f72b436a971afd13dce2a40a41ac8bc7f146fb0c01",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/PA5_Discussion_Slides.pdf",
+   "action": "copy"
+  },
+  {
+   "source": "PA5/Task-Info/DSC102-PA2-FA23.zip",
+   "public": "materials/PA5/DSC102-PA2-FA23.zip",
+   "sha256": "aad4248623b1b8e7b1ab321e5d16ad207e587837d96187d984a03e04520c7c81",
+   "category": "course-material (public course site)",
+   "origin_url": "https://aismithlab.com/DSC102FA26/static_files/pa2_files/DSC102-PA2-FA23.zip",
+   "action": "clean_zip"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/assignments.txt",
+   "public": "materials/page-text/Course_Info/assignments.txt",
+   "sha256": "12a242a35bfca087fd0b52d35d7110cbccdf44a84eb3d3efaebf3a5d9a9d40e9",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/Home.txt",
+   "public": "materials/page-text/Course_Info/Home.txt",
+   "sha256": "ba1bb3cff0e500d154837e04b776a1f6ac88dbfda26def807cd7a4c2d67be769",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/lectures.txt",
+   "public": "materials/page-text/Course_Info/lectures.txt",
+   "sha256": "0fe16c51a004b49b47cff2026e4798168df462c7b719ee7d5c588d27cf299d3e",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/materials.txt",
+   "public": "materials/page-text/Course_Info/materials.txt",
+   "sha256": "56c66fcde04d3312beaf295ee6206b5bbd08679e3d1294d0462238f26f654c6e",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/schedule.txt",
+   "public": "materials/page-text/Course_Info/schedule.txt",
+   "sha256": "21212c4e7590bf1861be88e7b4b08bcdf1537cd174986bf86dd684d7553bef98",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/Course_Info/taohs.txt",
+   "public": "materials/page-text/Course_Info/taohs.txt",
+   "sha256": "bdec299a208bf8c98fe278ed85252212efa70981b131fdca60a65b60120a90af",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA0/Instructions.txt",
+   "public": "materials/page-text/PA0/Instructions.txt",
+   "sha256": "d5af442930174229aadbc78c469bea3c80167b337bc4793fbecbe0b1e1d287b6",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA1/Instructions.txt",
+   "public": "materials/page-text/PA1/Instructions.txt",
+   "sha256": "3b813fd529df6d9d791c1670274bda03fa99c46ed48d960677ac4e56454c9965",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA2/Instructions.txt",
+   "public": "materials/page-text/PA2/Instructions.txt",
+   "sha256": "72d3aea3e979220923171e8dc4f9385accae268f91d26cbb07daf07230686c2f",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA3/Task-Info/Instructions.txt",
+   "public": "materials/page-text/PA3/Instructions.txt",
+   "sha256": "93edddaf4347f9739b2d59e78b348691be2d01a803d78572727cde3e57e9eb62",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA4/Task-Info/Instructions.txt",
+   "public": "materials/page-text/PA4/Instructions.txt",
+   "sha256": "854e49e3d6940478657078224672038fe055bbe8ca298f17a1ac400b80c383b2",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Course_Info/Page_Text/PA5/Task-Info/Instructions.txt",
+   "public": "materials/page-text/PA5/Instructions.txt",
+   "sha256": "7b156c88c3b1c98b13978a66ff92faef1472958939b0bc9345f2735ce852ea65",
+   "category": "course-material text (extracted from public course pages)",
+   "action": "copy"
+  },
+  {
+   "source": "Exam Preparation/Final/Generated Practice/output/pdf/DSC102_Practice_Final_01.pdf",
+   "public": "exams/DSC102_Practice_Final_A.pdf",
+   "sha256": "7f47c3c6cd757d0063237166d43c8ee84aafb9ff1449d12a995b2989675fa5e0",
+   "category": "agent-generated practice exam (showcase)",
+   "action": "scrub_pdf"
+  },
+  {
+   "source": "Exam Preparation/Final/Generated Practice/output/pdf/DSC102_Practice_Final_02.pdf",
+   "public": "exams/DSC102_Practice_Final_B.pdf",
+   "sha256": "96fb8d2f0d42ce3000f221bf97d6aea47d12e91061e2503518afdb977982eec0",
+   "category": "agent-generated practice exam (showcase)",
+   "action": "scrub_pdf"
+  },
+  {
+   "source": "Exam Preparation/Final/Generated Practice/output/pdf/DSC102_Practice_Final_03.pdf",
+   "public": "exams/DSC102_Practice_Final_C.pdf",
+   "sha256": "9590bf34bda7402e421cfa4416b61d5596f0759d151238e628d7d29dc3b57a07",
+   "category": "agent-generated practice exam (showcase)",
+   "action": "scrub_pdf"
+  },
+  {
+   "source": "Exam Preparation/Final/Generated Practice/output/pdf/DSC102_Practice_Finals_01-03_Worked_Solutions.pdf",
+   "public": "exams/DSC102_Practice_Finals_Worked_Solutions.pdf",
+   "sha256": "6a5ba0cda2f46f6c237f588ec23dab46a9a1fd2a6b1a237624be513143023b1f",
+   "category": "agent-generated practice exam (showcase)",
+   "action": "scrub_pdf"
+  }
+ ]
+}

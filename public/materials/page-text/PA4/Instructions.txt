@@ -1,0 +1,76 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/05_pa4
+Checked: 2026-12-04
+
+Assignment #4 - Machine Learning Competition Challenge 2 - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Assignment #4 - Machine Learning Competition Challenge 2
+Released on Monday 11/09/2026
+Due Date: 11/23/2026 23:59
+Download
+      
+      [
+Problem Statement
+]
+Late Policy
+There are no late days for the programming assignments. So, plan your work accordingly!
+Please refer to the
+Problem Statement (PDF)
+linked above for assignment requirements, setup instructions, deliverables, and rules. For the dataset and submission, open the
+UW–Madison GI Tract Image Segmentation challenge
+on AI Coding Gym.
+Deadline:
+November 23, 2026 at 11:59 p.m. PST.
+Use a local AI coding agent
+You must complete PA4 with a
+local AI coding agent
+that has terminal access and produces original session logs, such as
+Codex
+or
+Claude Code
+.
+AI interaction history
+Every team must upload the
+complete, original
+PA4 session logs to Canvas. This is worth
+3 points
+.
+Export your sessions with
+CLIcodeLog
+using the
+Raw
+button.
+Submit the original
+.json
+or
+.jsonl
+export. If you have several sessions, put the original files in
+session_log.zip
+.
+Cite one exchange in your report and explain how you verified the assistant’s advice.
+If you use AI to polish your report, attach the conversation history for that editing session.
+See the step-by-step
+AI conversation history export instructions
+.
+Student presentations (extra credit)
+You may volunteer to present your PA4 work during discussion for
+extra credit
+. Share what you tried, where the AI helped or struggled, and what you learned. We select presentations for the variety of their approaches.
+Sign up through the
+presentation form
+. See the
+student presentation guidelines
+for talk formats and tips.
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

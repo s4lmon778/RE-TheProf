@@ -1,0 +1,60 @@
+Source: https://aismithlab.com/DSC102FA26/assignments/02_pa1
+Checked: 2026-12-04
+
+Assignment #1 - Setting Up AWS and Dask - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Assignment #1 - Setting Up AWS and Dask
+Released on Monday 10/05/2026
+Due Date: 10/16/2026 23:59
+Download
+      
+      [
+Problem Statement
+]
+      
+      
+      
+      
+      [
+Grading Rubric
+]
+      
+      
+      [
+Discussion Slides
+]
+      
+      
+      [
+Dask Demo Notebook
+]
+      
+      
+      
+      [
+System Setup Summary
+]
+Late Policy
+There are no late days for the programming assignments. So, plan your work accordingly!
+Follow the
+Problem Statement
+and
+Grading Rubric
+linked above for assignment requirements, deliverables, and grading.
+If you use AI, remember to also upload your complete conversation history. Follow the
+AI conversation history export instructions
+.
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/

@@ -1,0 +1,98 @@
+Source: https://aismithlab.com/DSC102FA26/lectures/
+Checked: 2026-12-04
+
+Lectures - DSC 102 - Systems for Scalable Analytics / Fall 2026
+University of California San Diego
+DSC 102 - Systems for Scalable Analytics
+Fall 2026
+Main Navigation
+Home
+Schedule
+Lectures
+Assignments
+TA OHs
+Materials
+Lectures
+You can download the lectures here. We will upload lectures after the corresponding classes.
+Introduction
+tl;dr:
+Course goals, content, format, pre-requisites, grading
+[
+Introduction & logistics
+]
+Memory hierarchy
+tl;dr:
+Basics of Processors, Memory Abstraction, Memory Hierarchy, Locality
+[
+Memory Hierarchy
+]
+    
+    [
+Example programs
+]
+AI Memory
+tl;dr:
+What happens when you type a URL vs. a prompt; agent memory, context limits, memory hierarchy for agents
+[
+AI Memory
+]
+Operating System Basics
+tl;dr:
+Process management, Virtualization, Concurrency.
+[
+Operating Systems & Processes
+]
+Parallelism Basics - Task Parallelism
+tl;dr:
+Task Parallelism
+[
+Parallelism Basics
+]
+Parallelism Basics - Scalable Data Access
+tl;dr:
+Scalable Data Access
+[
+Scalable Data Access
+]
+Data Parallelism
+tl;dr:
+Sharding, BSP, distributed filesystems, data-parallel operations, hybrid parallelism
+[
+Data Parallelism
+]
+Agent Usage
+tl;dr:
+Three levels of getting work done with agents: prompts, loop engineering, multi-agent systems
+[
+Agent Usage
+]
+Dataflow Systems
+tl;dr:
+MapReduce, Hadoop, Spark
+[
+Dataflow Systems
+]
+Model Building Systems
+tl;dr:
+Feature engineering, model selection, hyper parameter tuning
+[
+Model Building Systems
+]
+    
+    [
+Model Building Systems (old-style)
+]
+Cloud Computing and Open Source
+tl;dr:
+Cloud computing, and the open source AI ecosystem: models, serving, agents.
+[
+Cloud Computing and Open Source
+]
+Security and Privacy in Data Science
+tl;dr:
+Security and Privacy
+9500 Gilman Dr
+La Jolla
+CA 92093
+haojian_jin
+ucsd.edu/
