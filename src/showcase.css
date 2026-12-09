@@ -870,3 +870,18 @@ h2 {
     animation: none;
   }
 }
+
+@media (max-width: 600px) {
+  .searchbar {
+    flex-wrap: wrap;
+  }
+  #q {
+    flex-basis: 100%;
+  }
+  .mode {
+    flex: 1;
+  }
+  .mode button {
+    flex: 1;
+  }
+}

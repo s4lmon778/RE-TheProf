@@ -9,8 +9,8 @@ Scanned `dist`: 103 files, 96.9 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
-| `assets/doraemon-BQ0dxw4V.css` | site build product | 39 KB |
-| `assets/doraemon-De3kk_nL.js` | site build product | 592 KB |
+| `assets/doraemon-B2o_-P1v.js` | site build product | 593 KB |
+| `assets/doraemon-C3LqlAMQ.css` | site build product | 39 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
@@ -36,8 +36,8 @@ Scanned `dist`: 103 files, 96.9 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-BOKoFGwF.js` | site build product | 67 KB |
-| `assets/main-CQE6zbdQ.css` | site build product | 21 KB |
+| `assets/main-B42doG4F.css` | site build product | 21 KB |
+| `assets/main-Bd6PXAa1.js` | site build product | 67 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |

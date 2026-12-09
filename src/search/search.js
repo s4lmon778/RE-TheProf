@@ -32,6 +32,9 @@ export async function createSearch({concepts}) {
         fetch(`${BASE}data/embeddings.bin`).then((r) => r.arrayBuffer()),
       ]);
       env.allowLocalModels = false;
+      // transformers.js points onnxruntime at cdn.jsdelivr.net; the same runtime is already in our build,
+      // so clear the override and let it load from this site (one less third party).
+      if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.wasmPaths = undefined;
       const embed = await pipeline('feature-extraction', meta.model, {
         dtype: meta.dtype,
         progress_callback: (p) => p.status === 'progress' && onProgress?.(p.progress / 100),
@@ -116,7 +119,8 @@ export function snippet(text, q, len = 260) {
   let s = flat.slice(start, start + len);
   s = (start > 0 ? '… ' : '') + esc(s) + (start + len < flat.length ? ' …' : '');
   if (words.length) {
-    const rx = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    // (?<!&\w*): never highlight inside an escaped entity such as &amp; or &lt;
+    const rx = new RegExp(`(?<!&\\w*)(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
     s = s.replace(rx, '<mark>$1</mark>');
   }
   return s;

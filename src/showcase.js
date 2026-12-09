@@ -6,6 +6,7 @@ const BASE = import.meta.env.BASE_URL;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'Tap a word to search it · tap the switch to morph';
 
 const concepts = await fetch(`${BASE}data/concepts.json`).then((r) => r.json());
 const termIndex = new Map(concepts.terms.map((t, i) => [t.t.toLowerCase(), i]));
@@ -49,12 +50,20 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-view]');
   if (!b) return;
   const url = `${BASE}exams/${b.dataset.view}`;
+  // mobile browsers don't render PDFs inside an iframe: hand them to the browser's own viewer
+  if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
   $('#viewer-title').textContent = b.dataset.title;
   $('#viewer-dl').href = url;
+  $('#viewer-tab').href = url;
   $('#viewer-frame').src = url;
   viewer.showModal();
 });
 $('#viewer-close').addEventListener('click', () => viewer.close());
+// a click on the dimmed backdrop (the dialog element itself, outside its content) closes it
+viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
 viewer.addEventListener('close', () => ($('#viewer-frame').src = 'about:blank'));
 
 // ------------------------------------------------------------------ topics
@@ -371,9 +380,14 @@ resultsEl.addEventListener('click', (e) => {
 });
 
 let seq = 0;
+const syncHash = (q) => {
+  const h = q ? `#q=${encodeURIComponent(q)}${mode === 'semantic' ? '&m=semantic' : ''}` : '';
+  if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
+};
 async function runQuery(q, setInput = false) {
   if (setInput) qEl.value = q;
   q = q.trim();
+  syncHash(q);
   const my = ++seq;
   shown = 12;
   if (!q) {
@@ -418,9 +432,35 @@ $('#searchform').addEventListener('submit', (e) => {
 });
 document.querySelectorAll('.mode button').forEach((b) =>
   b.addEventListener('click', () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll('.mode button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    setMode(b.dataset.mode);
     runQuery(qEl.value);
   }),
 );
+const setMode = (m) => {
+  mode = m;
+  document.querySelectorAll('.mode button').forEach((x) => x.setAttribute('aria-checked', String(x.dataset.mode === m)));
+};
+// "/" jumps to search from anywhere; Esc in the box clears it
+addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, [contenteditable="true"]')) return;
+  e.preventDefault();
+  $('#search').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
+  qEl.focus({preventScroll: true});
+});
+qEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && qEl.value) {
+    e.preventDefault();
+    runQuery('', true);
+  }
+});
+// a search lives in the URL hash (#q=...&m=semantic), so it can be shared or bookmarked
+{
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('q')) {
+    if (h.get('m') === 'semantic') setMode('semantic');
+    runQuery(h.get('q'), true);
+    requestAnimationFrame(() => $('#search').scrollIntoView());
+  }
+}
 render();
