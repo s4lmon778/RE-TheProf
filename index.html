@@ -139,7 +139,7 @@ pip install -r requirements.txt</code></pre></li>
 
           <h3 class="run-part"><span>B</span> Generate practice exams <em>with an agent · optional</em></h3>
           <ol class="steps">
-            <li><b>Start any coding agent in the repo.</b> Claude Code, Codex, Cursor: anything that reads <code>AGENTS.md</code>. Keep your own graded work in <code>my-course/private/</code>.<pre><code>Read AGENTS.md. Run phases 1–3 on my-course/ and show me the professor profile before generating anything.</code></pre></li>
+            <li><b>Start any coding agent in the repo.</b> Claude Code, Codex, Cursor: anything that reads <code>AGENTS.md</code>. Keep your own graded work in <code>my-course/private/</code>.<pre class="prompt"><code>Read AGENTS.md. Run phases 1–3 on my-course/ and show me the professor profile before generating anything.</code></pre></li>
             <li><b>Review the profile, then let it finish.</b> The profile is the one thing worth checking by hand. Phases 4–7 run on their gates and leave answer-free exams plus worked solutions in <code>my-course/exams/</code>.</li>
             <li><b>Put them on your site.</b> List the PDFs under <code>"exams"</code> and <code>"solutions"</code> in <code>course.json</code> and run <code>npm run course</code> again.</li>
           </ol>

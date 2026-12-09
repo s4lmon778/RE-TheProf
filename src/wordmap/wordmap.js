@@ -31,7 +31,7 @@ attribute vec2 aWB;
 attribute vec4 aRnd;
 attribute vec2 aTerm;   // term index in A, in B
 attribute vec2 aRot;    // baseline angle in A, in B (0 or ±pi/2)
-uniform float uMix, uTime, uLens;
+uniform float uMix, uTime, uLens, uCloudA, uCloudB;
 uniform vec2 uMouse;
 uniform sampler2D uHi;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
@@ -81,7 +81,8 @@ void main() {
   float grow = 1.0 + lens * clamp(0.075 / h, 1.25, 3.2);
   float hiNow = mix(texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r, texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r, e);
   hiNow *= mix(aWA.y, aWB.y, e); // only words in the figure pop, not the drifting background
-  grow *= 1.0 + hiNow * 0.45;     // highlighted concepts swell...
+  // highlighted concepts swell (less in the packed word cloud, where they would collide)...
+  grow *= 1.0 + hiNow * mix(0.45, 0.16, mix(uCloudA, uCloudB, e));
   p.z += hiNow * 0.18;            // ...and lift toward the viewer
   vLens = lens;
 
@@ -247,6 +248,8 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
     uMix: {value: 0},
     uTime: {value: 0},
     uLens: {value: 0},
+    uCloudA: {value: ma.cloud ? 1 : 0},
+    uCloudB: {value: mb.cloud ? 1 : 0},
     uMouse: {value: new THREE.Vector2(9, 9)},
     uHi: {value: hiTex},
     uHiOn: {value: 0},

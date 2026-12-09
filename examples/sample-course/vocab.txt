@@ -1,0 +1,45 @@
+# Optional: your own concept list. One per line, aliases after "|". "[key] Label" starts a topic.
+# Terms that never occur in the materials are dropped automatically. Delete this file (and the
+# "vocab" line in course.json) to let the builder pick concepts by itself.
+[memory] Caches & locality
+memory hierarchy
+cache|caches
+cache line|cache lines
+cache hit
+cache miss|cache misses
+hit rate
+DRAM
+registers
+spatial locality
+temporal locality
+locality
+stride
+row-major
+column-major|column by column
+access pattern
+[os] Processes & threads
+process|processes
+thread|threads
+address space
+context switch
+scheduler
+time slice
+lock
+race condition
+shared memory
+CPU-bound
+I/O-bound
+[parallel] Parallelism
+speedup
+Amdahl's law
+serial fraction
+task parallelism
+task graph
+data parallelism
+shard|shards
+MapReduce
+map phase
+shuffle
+reduce phase
+straggler|stragglers
+worker|workers

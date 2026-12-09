@@ -529,3 +529,7 @@ h4 {
   color: var(--ink-2);
   margin: 14px 0 0;
 }
+
+.steps pre.prompt {
+  white-space: pre-wrap;
+}

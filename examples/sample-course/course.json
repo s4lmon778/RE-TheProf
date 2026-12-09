@@ -2,11 +2,23 @@
   "course": "SAMPLE 101",
   "school": "Example University",
   "term": "Any term",
-  "site_title": ["RE-The", "Prof"],
+  "site_title": [
+    "RE-The",
+    "Prof"
+  ],
   "materials": "materials",
   "figure": null,
   "figure_label": "The Prof",
   "exams": [],
   "solutions": null,
-  "max_concepts": 120
+  "max_concepts": 120,
+  "vocab": "vocab.txt",
+  "ignore": [],
+  "suggest": [
+    "cache line",
+    "why is column-major slower",
+    "Amdahl's law",
+    "context switch",
+    "shuffle"
+  ]
 }
