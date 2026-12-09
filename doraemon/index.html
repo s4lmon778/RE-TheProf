@@ -30,18 +30,18 @@
           This is what it read: <strong id="stat-terms">195</strong> course concepts, set in the shape of the man himself.
         </p>
 
-        <div class="morph" role="group" aria-label="Shape">
-          <button class="morph-end" data-snap="0" type="button">The Prof</button>
-          <input id="morph" type="range" min="0" max="1" step="0.001" value="0" aria-label="Morph between the professor and Doraemon" />
-          <button class="morph-end" data-snap="1" type="button">Doraemon</button>
-        </div>
+        <button class="morph" id="morph" type="button" role="switch" aria-checked="false" aria-label="Morph the word map into Doraemon">
+          <span class="morph-thumb" aria-hidden="true"><span class="morph-sheen"></span></span>
+          <span class="morph-label" data-v="0"><i class="morph-ico ico-prof" aria-hidden="true"></i>The Prof</span>
+          <span class="morph-label" data-v="1"><i class="morph-ico ico-dora" aria-hidden="true"></i>Doraemon</span>
+        </button>
 
         <dl class="stats">
           <div><dt>concepts</dt><dd id="stat-concepts">–</dd></div>
           <div><dt>indexed passages</dt><dd id="stat-chunks">–</dd></div>
           <div><dt>generated questions</dt><dd>153</dd></div>
         </dl>
-        <p class="hint">Hover to magnify · click a word to search it · drag the slider to morph</p>
+        <p class="hint">Hover to magnify · click a word to search it · flip the switch to morph</p>
       </div>
 
       <div class="topics" id="topics" aria-label="Highlight a lecture topic"></div>

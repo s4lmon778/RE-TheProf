@@ -115,15 +115,26 @@ const hoverTerm = (i) => {
 
 // ------------------------------------------------------------------ word map
 const canvas = $('#wordmap');
-const slider = $('#morph');
-const ends = document.querySelectorAll('.morph-end');
-const paintSlider = (v) => {
-  slider.value = v;
-  slider.style.setProperty('--p', `${v * 100}%`);
-  ends[0].classList.toggle('on', v < 0.5);
-  ends[1].classList.toggle('on', v >= 0.5);
+const morph = $('#morph');
+const labels = morph.querySelectorAll('.morph-label');
+/** The thumb rides the actual morph progress, so it travels with the words. */
+const paintSwitch = (v, target = v) => {
+  morph.style.setProperty('--p', v.toFixed(4));
+  const on = target >= 0.5;
+  morph.setAttribute('aria-checked', String(on));
+  morph.setAttribute('aria-label', on ? 'Morph the word map back into the professor' : 'Morph the word map into Doraemon');
+  labels[0].classList.toggle('on', !on);
+  labels[1].classList.toggle('on', on);
 };
-paintSlider(0);
+paintSwitch(0);
+const flip = () => {
+  const to = wm.target >= 0.5 ? 0 : 1;
+  wm.glideTo(to);
+  morph.classList.remove('pulse');
+  void morph.offsetWidth;
+  morph.classList.add('pulse');
+  paintSwitch(wm.mix, to);
+};
 
 try {
   wm = await createWordMap({
@@ -139,17 +150,10 @@ try {
 }
 
 if (wm) {
-  slider.addEventListener('input', () => {
+  morph.addEventListener('click', () => {
     takeOver();
-    wm.setMix(+slider.value);
-    paintSlider(+slider.value);
+    flip();
   });
-  ends.forEach((b) =>
-    b.addEventListener('click', () => {
-      takeOver();
-      wm.glideTo(+b.dataset.snap);
-    }),
-  );
 
   let hovered = null;
   canvas.addEventListener('pointermove', (e) => {
@@ -185,10 +189,10 @@ const LOOP = 27;
 const TOUR = [
   {t: 0.0, term: 'cache'},
   {t: 4.6, term: 'Spark'},
-  {t: 9.2, drag: 1},
+  {t: 9.2, toggle: 1},
   {t: 14.2, term: 'agent'},
   {t: 18.4, topic: 'dataflow'},
-  {t: 22.0, drag: 0},
+  {t: 22.0, toggle: 0},
 ];
 const chip = $('#tourchip');
 const cur = $('#tourcursor');
@@ -223,15 +227,14 @@ chip.addEventListener('click', (e) => {
 for (const ev of ['keydown', 'wheel', 'pointerdown']) addEventListener(ev, (e) => !e.target.closest?.('#tourchip') && takeOver(), {passive: true});
 paintChip();
 
-const thumbAt = (v) => {
-  const r = slider.getBoundingClientRect();
-  return {x: r.left + 10 + v * (r.width - 20), y: r.top + r.height / 2};
+const switchAt = (v) => {
+  const r = morph.getBoundingClientRect();
+  return {x: r.left + r.width * (v ? 0.75 : 0.25), y: r.top + r.height / 2};
 };
-const easeState = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const tourFrame = () => {
   requestAnimationFrame(tourFrame);
   const now = performance.now() / 1000;
-  if (wm?.animating) paintSlider(wm.mix);
+  if (wm?.animating) paintSwitch(wm.mix, wm.target);
   if (!tour.on) {
     if (wm && !reduced && now - tour.lastInput > IDLE && document.visibilityState === 'visible' && scrollY < innerHeight * 0.4) startTour();
     return;
@@ -243,6 +246,7 @@ const tourFrame = () => {
   const sinceStep = c - s.t;
   if (k !== tour.step) {
     tour.step = k;
+    tour.fired = false;
     hoverTerm(null);
     showTip(null);
     setTopic(null);
@@ -263,17 +267,15 @@ const tourFrame = () => {
         showTip(got, tour.x, tour.y);
       }
     }
-  } else if (s.drag != null) {
-    const from = 1 - s.drag;
-    const p = Math.min(1, Math.max(0, (sinceStep - 1.3) / 2.6));
-    const v = from + (s.drag - from) * easeState(p);
-    const th = thumbAt(sinceStep < 1.3 ? from : v);
+  } else if (s.toggle != null) {
+    // glide to the side of the switch the morph is heading to, then press it
+    const th = switchAt(s.toggle);
     tx = th.x;
     ty = th.y;
-    press = sinceStep > 1.1 && p < 1;
-    if (sinceStep > 1.3) {
-      wm.setMix(v, true);
-      paintSlider(v);
+    press = sinceStep > 1.2 && sinceStep < 1.45;
+    if (sinceStep > 1.3 && !tour.fired) {
+      tour.fired = true;
+      if ((wm.target >= 0.5 ? 1 : 0) !== s.toggle) flip();
     }
   } else if (s.topic) {
     const b = topicsEl.querySelector(`[data-topic="${s.topic}"]`);

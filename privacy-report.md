@@ -9,8 +9,8 @@ Scanned `dist`: 103 files, 96.9 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
-| `assets/doraemon-BiWPTlX1.js` | site build product | 592 KB |
-| `assets/doraemon-fZzrSvtF.css` | site build product | 38 KB |
+| `assets/doraemon-BQ0dxw4V.css` | site build product | 39 KB |
+| `assets/doraemon-De3kk_nL.js` | site build product | 592 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
