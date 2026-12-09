@@ -1,6 +1,6 @@
-// The RE-TheDoraemonMan word map: every course concept, set as rows of type inside a figure.
-// Each letter takes its colour from the figure image under it, so from a distance you see the
-// portrait and up close you read the course. One input drives the shape: mix 0 = professor,
+// The RE-TheDoraemonMan word map: every course concept, packed into a figure as a typographic
+// portrait. There is no picture behind the type: each letter takes its colour from the image at
+// its own spot, so from a distance the words are the portrait and up close you read the course. One input drives the shape: mix 0 = professor,
 // 1 = Doraemon. Words travel between the two in a left-to-right wave with a curl of turbulence.
 // Built on teardown kit rules: shader warm-up, bloom post stack, quality tiers that step down
 // on slow frames, nothing dead-still, one accent that means something (the highlighted concept).
@@ -30,11 +30,17 @@ attribute vec2 aWA;     // width, inFigure (1) or dust (0)
 attribute vec2 aWB;
 attribute vec4 aRnd;
 attribute vec2 aTerm;   // term index in A, in B
+attribute vec2 aRot;    // baseline angle in A, in B (0 or ±pi/2)
 uniform float uMix, uTime, uLens;
 uniform vec2 uMouse;
 uniform sampler2D uHi;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
 varying float vE, vInA, vInB, vHi, vLens;
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, s, -s, c);
+}
 
 vec3 dust(vec3 d, float r) {
   float a = d.x + uTime * (0.018 + 0.03 * r);
@@ -53,6 +59,7 @@ void main() {
   float hB = aWB.y > 0.5 ? aB.z : 0.022;
   float h = mix(hA, hB, e);
   float w = mix(aWA.x, aWB.x, e);
+  float rot = mix(aRot.x, aRot.y, e); // words turn while they fly
 
   // turbulence while travelling: strongest mid-flight
   float s = sin(3.14159 * local);
@@ -70,15 +77,16 @@ void main() {
   lens *= lens;
   p.xy += (r > 1e-4 ? dv / r : vec2(0.0)) * lens * ${(LENS_R * 0.55).toFixed(3)};
   p.z += lens * 0.35;
-  float grow = 1.0 + lens * 1.25;
+  // the smallest type grows most, so everything under the lens reads at about the same size
+  float grow = 1.0 + lens * clamp(0.075 / h, 1.25, 3.2);
   vLens = lens;
 
   vec2 corner = position.xy;
-  vec3 v = p + vec3(corner.x * w * grow, corner.y * h * grow, 0.0);
+  vec3 v = p + vec3(rot2(rot) * (corner * vec2(w, h) * grow), 0.0);
   vUvA = mix(aUvA.xy, aUvA.zw, corner + 0.5);
   vUvB = mix(aUvB.xy, aUvB.zw, corner + 0.5);
-  vFigA = (pa.xy + vec2(corner.x * aWA.x, corner.y * hA)) * 0.5 + 0.5;
-  vFigB = (pb.xy + vec2(corner.x * aWB.x, corner.y * hB)) * 0.5 + 0.5;
+  vFigA = (pa.xy + rot2(aRot.x) * (corner * vec2(aWA.x, hA))) * 0.5 + 0.5;
+  vFigB = (pb.xy + rot2(aRot.y) * (corner * vec2(aWB.x, hB))) * 0.5 + 0.5;
   vInA = aWA.y;
   vInB = aWB.y;
   float hiA = texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r;
@@ -103,39 +111,29 @@ void main() {
   float inA = vInA * fa.a;
   float inB = vInB * fb.a;
   float inside = mix(inA, inB, vE);
+  float isFig = mix(vInA, vInB, vE);
   vec3 c = mix(fa.rgb, fb.rgb, vE);
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  c = clamp(mix(vec3(lum), c, 1.35), 0.0, 1.0);
-  // lift the shadows into a cool blue so dark hair and outlines still read on the night background
-  vec3 tone = c * 0.9 + vec3(0.06, 0.2, 0.34) * pow(clamp(1.0 - lum, 0.0, 1.0), 1.5) * 0.5;
-  // a slow scan band sweeping down the figure
+  c = clamp(mix(vec3(lum), c, 1.3), 0.0, 1.0);
+  c = clamp((c - 0.45) * 1.12 + 0.45, 0.0, 1.0); // a touch more contrast so features separate
+  // the type is the picture: true colour from the image, with the deepest shadows (hair, outlines)
+  // lifted just enough to stay legible as dark ink against the night background
+  vec3 tone = c + vec3(0.03, 0.06, 0.09) * pow(clamp(1.0 - lum, 0.0, 1.0), 2.0);
+  // a slow scan band sweeping down the figure (nothing dead-still)
   float yy = mix(vFigA.y, vFigB.y, vE);
   float band = exp(-pow((yy - (1.0 - fract(uTime * 0.075)) * 1.3 + 0.15) * 9.0, 2.0));
-  tone += band * 0.1 * inside;
-  vec3 dustCol = vec3(0.32, 0.6, 0.78);
-  vec3 col = mix(dustCol * 0.6, tone, inside);
+  tone += band * 0.07 * inside;
+  vec3 col = mix(vec3(0.16, 0.3, 0.4), tone, isFig);
   col = mix(col, uAccent, vHi * 0.85);
-  float a = g * mix(0.26, 1.0, inside);
-  a *= mix(1.0, 0.72 + 0.28 * max(vHi, vLens), uHiOn);
+  // ink follows the light: shadows sink into the black, lit planes stand out (like a printed
+  // typographic portrait), which is what makes the features read
+  float ink = mix(0.3, 1.0, smoothstep(0.04, 0.5, lum));
+  float a = g * mix(0.12, smoothstep(0.05, 0.5, inside / max(isFig, 1e-3)) * ink, isFig);
+  a *= mix(1.0, 0.6 + 0.4 * max(vHi, vLens), uHiOn);
   a = max(a, g * vHi);
   // near-white blows out under bloom (teardown rule): keep the paper-white areas below the threshold
-  col = mix(col, col * 0.84, smoothstep(0.7, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
+  col = mix(col, col * 0.86, smoothstep(0.72, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
   gl_FragColor = vec4(min(col, vec3(0.98)), a);
-}`;
-
-const UNDER_FRAG = /* glsl */ `
-uniform sampler2D uFigA, uFigB;
-uniform float uMix, uTime;
-varying vec2 vUv;
-void main() {
-  vec4 a = texture2D(uFigA, vUv);
-  vec4 b = texture2D(uFigB, vUv);
-  float k = smoothstep(0.15, 0.85, uMix);
-  vec4 c = mix(a, b, k);
-  // faint, so the type carries the image; strongest at rest, gone mid-flight
-  float rest = 1.0 - sin(3.14159 * clamp(uMix, 0.0, 1.0));
-  float scan = 0.85 + 0.15 * sin(vUv.y * 420.0 + uTime * 2.0);
-  gl_FragColor = vec4(min(c.rgb, vec3(0.8)) * scan, c.a * 0.26 * rest);
 }`;
 
 const BG_FRAG = /* glsl */ `
@@ -146,24 +144,24 @@ void main() {
   vec2 p = vUv * 2.0 - 1.0;
   p.x *= uRes.x / uRes.y;
   float glow = exp(-dot(p - vec2(0.35, 0.05), p - vec2(0.35, 0.05)) * 1.1);
-  vec3 col = vec3(0.012, 0.018, 0.035) + vec3(0.02, 0.07, 0.11) * glow;
+  vec3 col = vec3(0.008, 0.012, 0.024) + vec3(0.012, 0.04, 0.065) * glow;
   // dot grid that breathes
   vec2 q = vUv * uRes / 26.0;
   vec2 f = abs(fract(q) - 0.5);
   float dotm = 1.0 - smoothstep(0.0, 0.06, length(f));
   float pulse = 0.5 + 0.5 * sin(uTime * 0.6 + (vUv.x + vUv.y) * 6.0);
-  col += vec3(0.08, 0.2, 0.28) * dotm * (0.25 + 0.35 * pulse) * (0.35 + glow);
+  col += vec3(0.08, 0.2, 0.28) * dotm * (0.18 + 0.25 * pulse) * (0.3 + 0.5 * glow);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export async function createWordMap({canvas, concepts, figureA, figureB, rows = 54, accent = '#5ee7ff'}) {
+export async function createWordMap({canvas, concepts, figureA, figureB, accent = '#5ee7ff'}) {
   const terms = concepts.terms;
   const atlas = await buildAtlas(terms.map((t) => t.t));
   const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w}));
 
   const [ma, mb] = await Promise.all([loadMask(figureA), loadMask(figureB)]);
-  const slotsA = layoutFigure(ma.mask, tinfo, {rows, seed: 11});
-  const slotsB = layoutFigure(mb.mask, tinfo, {rows, seed: 23});
+  const slotsA = layoutFigure(ma, tinfo, {seed: 11});
+  const slotsB = layoutFigure(mb, tinfo, {seed: 23});
   const DUST = 420;
   const N = Math.max(slotsA.length, slotsB.length) + DUST;
 
@@ -177,6 +175,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
   const aWB = new Float32Array(N * 2);
   const aRnd = new Float32Array(N * 4);
   const aTerm = new Float32Array(N * 2);
+  const aRot = new Float32Array(N * 2);
   const dustTerm = () => {
     // dust prefers heavier concepts
     let t;
@@ -191,6 +190,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
       term = s.term;
       A.set([s.x, s.y, s.h], i * 3);
       W.set([s.w, 1], i * 2);
+      aRot[i * 2 + ti] = s.rot;
     } else {
       term = dustTerm();
       const h = 0.022;
@@ -222,6 +222,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
   attr('aWB', aWB, 2);
   attr('aRnd', aRnd, 4);
   attr('aTerm', aTerm, 2);
+  attr('aRot', aRot, 2);
   geo.instanceCount = N;
 
   const hiData = new Uint8Array(256 * 4);
@@ -276,26 +277,13 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
   bg.renderOrder = -1;
   scene.add(bg);
   const rig = new THREE.Group();
-  const under = new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: UNDER_FRAG,
-      uniforms: {uFigA: uniforms.uFigA, uFigB: uniforms.uFigB, uMix: uniforms.uMix, uTime: uniforms.uTime},
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-    }),
-  );
-  under.position.z = -0.02;
-  rig.add(under);
   rig.add(words);
   scene.add(rig);
 
   const target = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4});
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.45, 0.82);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.4, 0.86);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -360,8 +348,11 @@ export async function createWordMap({canvas, concepts, figureA, figureB, rows = 
       if (inFig < 0.5 || (e > 0.05 && e < 0.95)) continue;
       const src = e < 0.5 ? aA : aB;
       const W = e < 0.5 ? aWA : aWB;
-      const dx = Math.abs(fx - src[i * 3]) - W[i * 2] / 2;
-      const dy = Math.abs(fy - src[i * 3 + 1]) - src[i * 3 + 2] / 2;
+      const side = aRot[i * 2 + (e < 0.5 ? 0 : 1)] !== 0;
+      const len = W[i * 2] / 2;
+      const thick = src[i * 3 + 2] / 2;
+      const dx = Math.abs(fx - src[i * 3]) - (side ? thick : len);
+      const dy = Math.abs(fy - src[i * 3 + 1]) - (side ? len : thick);
       const dd = Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2;
       if (dd < bd) {
         bd = dd;

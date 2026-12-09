@@ -2,6 +2,7 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource-variable/oswald';
 
 :root {
   --bg: #04060c;
@@ -133,7 +134,7 @@ a {
   left: clamp(20px, 5vw, 72px);
   top: 50%;
   transform: translateY(-52%);
-  width: min(470px, 40vw);
+  width: min(520px, 40vw);
   z-index: 5;
   pointer-events: none;
 }
@@ -141,7 +142,12 @@ a {
   pointer-events: auto;
 }
 .hero h1 {
-  font: 700 clamp(40px, 5.3vw, 88px) / 0.92 var(--display);
+  /* sized so "DoraemonMan" always fits the column; width: max-content keeps the gradient
+     (background-clip: text) covering every letter, so nothing is ever cut off */
+  font: 700 clamp(38px, 5vw, 76px) / 0.92 var(--display);
+  width: max-content;
+  max-width: none;
+  padding-right: 0.06em;
   letter-spacing: -0.035em;
   margin: 0 0 22px;
   background: linear-gradient(180deg, #fff 30%, #9fdfff 120%);

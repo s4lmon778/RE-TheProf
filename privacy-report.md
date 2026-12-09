@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 103 files, 96.9 MB.
+Scanned `dist`: 108 files, 97.0 MB.
 
 **Result: PASS** (0 findings)
 
@@ -9,8 +9,8 @@ Scanned `dist`: 103 files, 96.9 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
-| `assets/doraemon-B2o_-P1v.js` | site build product | 593 KB |
-| `assets/doraemon-C3LqlAMQ.css` | site build product | 39 KB |
+| `assets/doraemon-DwjtsvYq.css` | site build product | 41 KB |
+| `assets/doraemon-kewCBYyD.js` | site build product | 595 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
@@ -40,6 +40,11 @@ Scanned `dist`: 103 files, 96.9 MB.
 | `assets/main-Bd6PXAa1.js` | site build product | 67 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
+| `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
+| `assets/oswald-cyrillic-wght-normal-C8sJyxwB.woff2` | site build product | 16 KB |
+| `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
+| `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
+| `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
@@ -49,7 +54,7 @@ Scanned `dist`: 103 files, 96.9 MB.
 | `data/embeddings.bin` | site build product | 406 KB |
 | `data/embeddings.json` | site build product | 0 KB |
 | `data/figure-doraemon.png` | site build product | 46 KB |
-| `data/figure-prof.png` | site build product | 49 KB |
+| `data/figure-prof.png` | site build product | 56 KB |
 | `doraemon/index.html` | site build product | 6 KB |
 | `exams/DSC102_Practice_Final_A.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_B.pdf` | agent-generated practice exam (showcase) | 144 KB |

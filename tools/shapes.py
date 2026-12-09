@@ -47,7 +47,22 @@ def portrait(src: Path, sat_max: int = 28) -> Image.Image:
     fig = rgbim.convert("RGBA")
     fig.putalpha(alpha)
     canvas.paste(fig, ((side - w) // 2, (side - h) // 2))
-    return canvas.resize((S, S), Image.LANCZOS)
+    out = canvas.resize((S, S), Image.LANCZOS)
+    return enhance(out) if sat_max <= 28 else out
+
+
+def enhance(im: Image.Image) -> Image.Image:
+    """Typographic portraits live on light and shadow: stretch the tones inside the figure to the
+    full range and sharpen, so eyes, glasses and mouth survive being drawn in letters."""
+    a = np.array(im).astype(np.float32)
+    inside = a[..., 3] > 128
+    lum = a[..., :3].mean(-1)
+    lo, hi = np.percentile(lum[inside], [2, 98])
+    a[..., :3] = np.clip((a[..., :3] - lo) * (255.0 / max(1.0, hi - lo)), 0, 255)
+    rgb = Image.fromarray(a[..., :3].astype(np.uint8)).filter(ImageFilter.UnsharpMask(radius=3, percent=90, threshold=2))
+    out = rgb.convert("RGBA")
+    out.putalpha(im.getchannel("A"))
+    return out
 
 
 def doraemon() -> Image.Image:

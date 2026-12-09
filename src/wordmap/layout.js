@@ -1,5 +1,8 @@
-// Word layout: fills a figure's mask with rows of course concepts, like lines of type
-// set inside a silhouette. Pure and seeded: the same inputs always give the same slots.
+// Word layout: packs a figure's silhouette with course concepts the way a typographic portrait
+// is set by hand. A few big words go on the brightest planes, smaller ones fill around them, and
+// tiny ones mop up the gaps, some turned on their side. There is no picture underneath: each
+// letter later takes its colour from the image, so the words alone carry the portrait.
+// Pure and seeded: the same inputs always give the same slots.
 
 export const rng = (seed) => {
   // mulberry32 (teardown kit/util.js)
@@ -13,7 +16,7 @@ export const rng = (seed) => {
   };
 };
 
-/** Read a figure PNG into a 256x256 alpha mask (Float32, 0..1, row 0 = top). */
+/** Read a figure PNG into 256x256 alpha and luminance maps (Float32, 0..1, row 0 = top). */
 export async function loadMask(url) {
   const img = new Image();
   img.src = url;
@@ -23,61 +26,163 @@ export async function loadMask(url) {
   const g = c.getContext('2d', {willReadFrequently: true});
   g.drawImage(img, 0, 0, 256, 256);
   const d = g.getImageData(0, 0, 256, 256).data;
-  const m = new Float32Array(256 * 256);
-  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255;
-  return {mask: m, image: img};
+  const mask = new Float32Array(256 * 256);
+  const lum = new Float32Array(256 * 256);
+  for (let i = 0; i < mask.length; i++) {
+    mask[i] = d[i * 4 + 3] / 255;
+    lum[i] = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
+  }
+  return {mask, lum, image: img};
 }
+
+// Sizes are glyph heights in figure units (the figure spans 2). Big tiers are placed at random
+// spots that favour bright skin; the small tiers sweep row by row so nothing is left empty.
+// `flat` is the most tonal variation (std of luminance) a word may sit on: big type only goes
+// on even planes, so eyes, glasses and mouths are drawn by the fine type around them.
+const TIERS = [
+  {h: 0.075, tries: 160, bright: 0.9, flat: 0.035, unique: true},
+  {h: 0.054, tries: 450, bright: 0.7, flat: 0.045, unique: true},
+  {h: 0.038, tries: 1300, bright: 0.4, flat: 0.06},
+  {h: 0.027, tries: 2600, bright: 0.1, flat: 0.085},
+  {h: 0.019, scan: true},
+  {h: 0.0135, scan: true},
+]
+const G = 384; // occupancy grid over the figure square
 
 /**
  * terms: [{i, aspect, w}] (aspect = glyph width / glyph height, w = weight 0..1)
- * Returns slots [{x, y, w, h, term}] in figure space: x, y in [-1, 1], y up, sorted top to bottom.
+ * Returns slots [{x, y, w, h, rot, term}] in figure space (x, y in [-1, 1], y up).
+ * w is the word's length along its baseline, rot is 0 or ±π/2.
  */
-export function layoutFigure(mask, terms, {rows = 60, seed = 7, fill = 0.9} = {}) {
+export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertical = 0.2} = {}) {
   const R = rng(seed);
-  const lh = 2 / rows;
-  const gh = lh * fill; // glyph height
-  const gap = gh * 0.24;
-  const at = (x, y) => {
-    const px = Math.min(255, Math.max(0, Math.round((x * 0.5 + 0.5) * 255)));
-    const py = Math.min(255, Math.max(0, Math.round((0.5 - y * 0.5) * 255)));
-    return mask[py * 256 + px];
+  const cell = 2 / G;
+  const ins = new Uint8Array(G * G);
+  const lit = new Float32Array(G * G);
+  let bx0 = G, bx1 = 0, by0 = G, by1 = 0;
+  for (let gy = 0; gy < G; gy++)
+    for (let gx = 0; gx < G; gx++) {
+      const k = Math.floor((gy * 256) / G) * 256 + Math.floor((gx * 256) / G);
+      if (mask[k] > 0.5) {
+        ins[gy * G + gx] = 1;
+        bx0 = Math.min(bx0, gx);
+        bx1 = Math.max(bx1, gx);
+        by0 = Math.min(by0, gy);
+        by1 = Math.max(by1, gy);
+      }
+      lit[gy * G + gx] = lum[k];
+    }
+  const occ = new Uint8Array(G * G);
+  const toG = (x, y) => [((x + 1) / 2) * G, ((1 - y) / 2) * G];
+  // is the cell rectangle [x0,x1) x [y0,y1) inside the figure and still empty?
+  const free = (x0, y0, x1, y1, stride = 1) => {
+    x0 = Math.floor(x0);
+    y0 = Math.floor(y0);
+    x1 = Math.ceil(x1);
+    y1 = Math.ceil(y1);
+    if (x0 < 0 || y0 < 0 || x1 > G || y1 > G) return false;
+    for (let y = y0; y < y1; y += stride) {
+      const row = y * G;
+      for (let x = x0; x < x1; x += stride) if (!ins[row + x] || occ[row + x]) return false;
+    }
+    // always test the far edges when striding
+    if (stride > 1) for (let y = y0; y < y1; y++) if (!ins[y * G + x1 - 1] || occ[y * G + x1 - 1]) return false;
+    return true;
   };
-  // importance-weighted picking; frequent concepts repeat more often
-  const pool = terms.map((t) => ({...t, width: t.aspect * gh, p: 0.15 + Math.pow(t.w, 1.6)}));
-  const minW = Math.min(...pool.map((t) => t.width));
-  const pick = (room) => {
+  // spread of luminance under a rectangle (sampled), to keep big words off detailed areas
+  const spread = (x0, y0, x1, y1) => {
+    let n = 0, sum = 0, sq = 0;
+    const st = Math.max(1, Math.floor((y1 - y0) / 6));
+    for (let y = Math.floor(y0); y < y1; y += st)
+      for (let x = Math.floor(x0); x < x1; x += st) {
+        const v = lit[y * G + x];
+        n++;
+        sum += v;
+        sq += v * v;
+      }
+    const m = sum / n;
+    return Math.sqrt(Math.max(0, sq / n - m * m));
+  };
+  const mark = (x0, y0, x1, y1) => {
+    for (let y = Math.max(0, Math.floor(y0)); y < Math.min(G, Math.ceil(y1)); y++)
+      occ.fill(1, y * G + Math.max(0, Math.floor(x0)), y * G + Math.min(G, Math.ceil(x1)));
+  };
+
+  const pool = terms.map((t) => ({...t, pBig: 0.02 + t.w * t.w, pSmall: 0.15 + Math.pow(t.w, 1.6)}));
+  const pickTerm = (big, maxLen, h, used) => {
     let tot = 0;
-    for (const t of pool) if (t.width <= room) tot += t.p;
+    for (const t of pool) if (t.aspect * h <= maxLen && !used?.has(t.i)) tot += big ? t.pBig : t.pSmall;
     if (tot === 0) return null;
     let r = R() * tot;
     for (const t of pool) {
-      if (t.width > room) continue;
-      r -= t.p;
+      if (t.aspect * h > maxLen || used?.has(t.i)) continue;
+      r -= big ? t.pBig : t.pSmall;
       if (r <= 0) return t;
     }
     return null;
   };
 
   const slots = [];
-  const step = 2 / 256;
-  for (let row = 0; row < rows; row++) {
-    const y = 1 - (row + 0.5) * lh;
-    // a column is usable when the mask covers the glyph's middle band
-    const on = (x) => at(x, y) > 0.5 && at(x, y + gh * 0.3) > 0.35 && at(x, y - gh * 0.3) > 0.35;
-    let x = -1;
-    while (x < 1) {
-      while (x < 1 && !on(x)) x += step;
-      const xa = x;
-      while (x < 1 && on(x)) x += step;
-      const xb = x;
-      let cur = xa + R() * gap;
-      while (xb - cur >= minW) {
-        const t = pick(xb - cur);
+  const place = (x, y, len, h, rot, term, gap) => {
+    const [cx, cy] = toG(x, y);
+    const hw = (rot ? h : len) / 2 / cell + gap;
+    const hh = (rot ? len : h) / 2 / cell + gap;
+    mark(cx - hw, cy - hh, cx + hw, cy + hh);
+    slots.push({x, y, w: len, h, rot, term});
+  };
+
+  for (const tier of TIERS) {
+    const {h} = tier;
+    const gap = (h * gapK) / cell;
+    if (!tier.scan) {
+      const used = tier.unique ? new Set() : null;
+      for (let n = 0; n < tier.tries; n++) {
+        const gx = bx0 + R() * (bx1 - bx0);
+        const gy = by0 + R() * (by1 - by0);
+        const k = Math.floor(gy) * G + Math.floor(gx);
+        if (!ins[k] || occ[k]) continue;
+        // bright planes (cheeks, forehead, Doraemon's white face) get the big type
+        if (R() > 1 - tier.bright + tier.bright * Math.pow(lit[k], 1.3)) continue;
+        const rot = h < 0.07 && R() < vertical ? (R() < 0.5 ? 1 : -1) * Math.PI / 2 : 0;
+        const t = pickTerm(true, 2, h, used);
         if (!t) break;
-        slots.push({x: cur + t.width / 2, y, w: t.width, h: gh, term: t.i});
-        cur += t.width + gap;
+        const len = t.aspect * h;
+        const hw = (rot ? h : len) / 2 / cell + gap;
+        const hh = (rot ? len : h) / 2 / cell + gap;
+        if (!free(gx - hw, gy - hh, gx + hw, gy + hh, 2)) continue;
+        if (spread(gx - hw + gap, gy - hh + gap, gx + hw - gap, gy + hh - gap) > tier.flat) continue;
+        const x = (gx / G) * 2 - 1;
+        const y = 1 - (gy / G) * 2;
+        place(x, y, len, h, rot, t.i, gap);
+        used?.add(t.i);
+      }
+      continue;
+    }
+    // sweep: rows of this height, words laid into every free run, like lines of type
+    const hc = h / cell;
+    const pitch = hc + gap * 2;
+    for (let gy = by0 + pitch / 2 + R() * pitch * 0.5; gy < by1; gy += pitch) {
+      const y0 = gy - hc / 2 - gap;
+      const y1 = gy + hc / 2 + gap;
+      let gx = bx0;
+      while (gx < bx1) {
+        while (gx < bx1 && !free(gx, y0, gx + 1, y1)) gx++;
+        const xa = gx;
+        while (gx < bx1 && free(gx, y0, gx + 1, y1)) gx++;
+        let cur = xa + gap * (0.5 + R());
+        for (;;) {
+          const room = (gx - gap - cur) * cell;
+          const t = pickTerm(false, room, h);
+          if (!t) break;
+          const len = t.aspect * h;
+          const x = ((cur + len / 2 / cell) / G) * 2 - 1;
+          place(x, 1 - (gy / G) * 2, len, h, 0, t.i, gap);
+          cur += len / cell + gap * 2;
+        }
       }
     }
   }
+  // biggest first, then top to bottom: instance i pairs words of similar size in the two figures
+  slots.sort((a, b) => b.h - a.h || b.y - a.y || a.x - b.x);
   return slots;
 }
