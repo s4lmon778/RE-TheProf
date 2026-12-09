@@ -1,0 +1,12 @@
+{
+  "course": "SAMPLE 101",
+  "school": "Example University",
+  "term": "Any term",
+  "site_title": ["RE-The", "Prof"],
+  "materials": "materials",
+  "figure": null,
+  "figure_label": "The Prof",
+  "exams": [],
+  "solutions": null,
+  "max_concepts": 120
+}

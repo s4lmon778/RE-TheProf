@@ -6,50 +6,90 @@ const BASE = import.meta.env.BASE_URL;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'Tap a word to search it · tap the switch to morph';
 
-const concepts = await fetch(`${BASE}data/concepts.json`).then((r) => r.json());
+// One engine, many courses: the page names its data folder (<body data-site="...">) and
+// everything course-specific (words, figures, exams, copy) comes from the files in it.
+const DATA = `${BASE}${document.body.dataset.site || 'data/'}`;
+const getJSON = (f) => fetch(`${DATA}${f}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${f}: ${r.status}`))));
+let concepts, site;
+try {
+  [concepts, site] = await Promise.all([getJSON('concepts.json'), getJSON('site.json')]);
+} catch (err) {
+  console.error(err);
+  document.body.classList.add('empty');
+  $('#loading').innerHTML = document.body.dataset.empty || 'The course data could not load.';
+  throw err;
+}
+const asset = (rel) => (/^https?:/.test(rel) ? rel : `${BASE}${rel}`);
+const figures = site.figures?.length ? site.figures : [{label: 'Word cloud', src: null, icon: 'cloud'}];
+const twoShapes = figures.length > 1;
+
+// copy from site.json (plain text only; the page's own copy stays when a field is absent)
+const setText = (sel, v) => v != null && $(sel) && ($(sel).textContent = v);
+const t = site.text || {};
+setText('.hero .eyebrow', t.eyebrow);
+if (t.title) $('.hero h1').innerHTML = [].concat(t.title).map(esc).join('<br />');
+setText('#lede-text', t.lede);
+setText('#search .sub', t.searchSub);
+if (t.searchPlaceholder) $('#q').placeholder = t.searchPlaceholder;
+setText('#finals .eyebrow', t.examsEyebrow);
+setText('#finals h2', t.examsTitle);
+setText('#finals-sub', t.examsSub);
+setText('#finals-areas', t.examsAreas);
+setText('#foot-text', t.footer);
+if (t.pageTitle) document.title = t.pageTitle;
+if (site.stat3 === null) $('#stat3').remove();
+else if (site.stat3) {
+  setText('#stat3 dt', site.stat3.label);
+  setText('#stat3 dd', site.stat3.value);
+}
+if (matchMedia('(hover: none)').matches) $('#hint').textContent = `Tap a word to search it${twoShapes ? ' · tap the switch to morph' : ''}`;
+else if (!twoShapes) $('#hint').textContent = 'Hover to magnify · click a word to search it · press / to search';
+
 const termIndex = new Map(concepts.terms.map((t, i) => [t.t.toLowerCase(), i]));
-$('#stat-terms').textContent = concepts.terms.length;
+$('#stat-terms') && ($('#stat-terms').textContent = concepts.terms.length);
 $('#stat-concepts').textContent = concepts.terms.length;
 
 const topbar = $('.topbar');
 addEventListener('scroll', () => topbar.classList.toggle('scrolled', scrollY > innerHeight * 0.6), {passive: true});
 
-// ------------------------------------------------------------------ finals
-const FINALS = [
-  {v: 'A', file: 'DSC102_Practice_Final_A.pdf', title: 'Mechanisms and bottlenecks', blurb: 'Leans on why things are slow. Scenarios include scanning a 20M-row table and a MapReduce job over product prices.'},
-  {v: 'B', file: 'DSC102_Practice_Final_B.pdf', title: 'Global state and exact accounting', blurb: 'Leans on counting things exactly. Scenarios include a 30M-row table and a MapReduce job over station temperatures.'},
-  {v: 'C', file: 'DSC102_Practice_Final_C.pdf', title: 'Schedules and changed assumptions', blurb: 'Leans on schedules and what changes when one assumption does. Scenarios include a 50M-row table and course scores.'},
-];
-const SOL = {file: 'DSC102_Practice_Finals_Worked_Solutions.pdf', title: 'Worked solutions, all three finals'};
-$('#cards').innerHTML =
-  FINALS.map(
-    (f) => `<article class="card">
-      <p class="ver">${f.v}</p>
-      <h3>Final ${f.v} · ${esc(f.title)}</h3>
-      <p>${esc(f.blurb)}</p>
-      <div class="meta"><span>9 problems</span><span>51 questions</span><span>92 pts</span></div>
+// ------------------------------------------------------------------ exams
+const EXAMS = site.exams || [];
+const SOL = site.solutions || null;
+if (!EXAMS.length && !SOL) {
+  $('#finals').remove();
+  document.querySelector('.topbar a[href="#finals"]')?.remove();
+} else {
+  $('#cards').innerHTML =
+    EXAMS.map(
+      (f) => `<article class="card">
+      <p class="ver">${esc(f.v || '')}</p>
+      <h3>${esc(f.name || `Final ${f.v}`)} · ${esc(f.title)}</h3>
+      <p>${esc(f.blurb || '')}</p>
+      ${f.meta?.length ? `<div class="meta">${f.meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
       <div class="acts">
-        <button class="btn primary" data-view="${f.file}" data-title="Final ${f.v} · ${esc(f.title)}">View</button>
-        <a class="btn" href="${BASE}exams/${f.file}" download>Download PDF</a>
+        <button class="btn primary" data-view="${esc(f.href)}" data-title="${esc(f.name || `Final ${f.v}`)} · ${esc(f.title)}">View</button>
+        <a class="btn" href="${esc(asset(f.href))}" download>Download PDF</a>
       </div>
     </article>`,
-  ).join('') +
-  `<article class="card sol">
-    <p class="ver">A·B·C</p>
-    <div><h3>${SOL.title}</h3><p>All 153 answers with the reasoning, the takeaway and the trap, each linked to the lecture page it comes from.</p></div>
+    ).join('') +
+    (SOL
+      ? `<article class="card sol">
+    <p class="ver">${esc(SOL.v || '✓')}</p>
+    <div><h3>${esc(SOL.title)}</h3><p>${esc(SOL.blurb || '')}</p></div>
     <div class="acts">
-      <button class="btn primary" data-view="${SOL.file}" data-title="${SOL.title}">View</button>
-      <a class="btn" href="${BASE}exams/${SOL.file}" download>Download PDF</a>
+      <button class="btn primary" data-view="${esc(SOL.href)}" data-title="${esc(SOL.title)}">View</button>
+      <a class="btn" href="${esc(asset(SOL.href))}" download>Download PDF</a>
     </div>
-  </article>`;
+  </article>`
+      : '');
+}
 
 const viewer = $('#viewer');
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-view]');
   if (!b) return;
-  const url = `${BASE}exams/${b.dataset.view}`;
+  const url = asset(b.dataset.view);
   // mobile browsers don't render PDFs inside an iframe: hand them to the browser's own viewer
   if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) {
     window.open(url, '_blank', 'noopener');
@@ -126,12 +166,17 @@ const hoverTerm = (i) => {
 const canvas = $('#wordmap');
 const morph = $('#morph');
 const labels = morph.querySelectorAll('.morph-label');
+figures.slice(0, 2).forEach((f, i) => {
+  labels[i].lastChild.textContent = f.label;
+  labels[i].querySelector('.morph-ico').className = `morph-ico ico-${f.icon || (f.src ? 'prof' : 'cloud')}`;
+});
+if (!twoShapes) morph.hidden = true;
 /** The thumb rides the actual morph progress, so it travels with the words. */
 const paintSwitch = (v, target = v) => {
   morph.style.setProperty('--p', v.toFixed(4));
   const on = target >= 0.5;
   morph.setAttribute('aria-checked', String(on));
-  morph.setAttribute('aria-label', on ? 'Morph the word map back into the professor' : 'Morph the word map into Doraemon');
+  morph.setAttribute('aria-label', `Morph the word map into ${figures[on ? 0 : 1]?.label || 'the other shape'}`);
   labels[0].classList.toggle('on', !on);
   labels[1].classList.toggle('on', on);
 };
@@ -149,8 +194,8 @@ try {
   wm = await createWordMap({
     canvas,
     concepts,
-    figureA: `${BASE}data/figure-prof.png`,
-    figureB: `${BASE}data/figure-doraemon.png`,
+    figureA: figures[0].src ? asset(figures[0].src) : null,
+    figureB: twoShapes ? (figures[1].src ? asset(figures[1].src) : null) : undefined,
   });
   $('#loading').classList.add('done');
 } catch (err) {
@@ -195,14 +240,20 @@ if (wm) {
 // hands control to the visitor, and 25 s of quiet hands it back.
 const IDLE = 25;
 const LOOP = 27;
-const TOUR = [
-  {t: 0.0, term: 'cache'},
-  {t: 4.6, term: 'Spark'},
-  {t: 9.2, toggle: 1},
-  {t: 14.2, term: 'agent'},
-  {t: 18.4, topic: 'dataflow'},
-  {t: 22.0, toggle: 0},
-];
+// the tour visits the course's heaviest words, one topic, and the switch when there is one
+const TOUR = (() => {
+  if (site.tour) return site.tour;
+  const top = concepts.terms.map((x, i) => [x, i]).sort((a, b) => b[0].w - a[0].w).slice(0, 3).map(([x]) => x.t);
+  const topic = Object.keys(concepts.topics).find((k) => concepts.terms.some((x) => x.topic === k));
+  return [
+    {t: 0.0, term: top[0]},
+    {t: 4.6, term: top[1]},
+    ...(twoShapes ? [{t: 9.2, toggle: 1}] : []),
+    {t: twoShapes ? 14.2 : 9.2, term: top[2]},
+    ...(topic ? [{t: 18.4, topic}] : []),
+    ...(twoShapes ? [{t: 22.0, toggle: 0}] : []),
+  ].filter((x) => x.term !== undefined || !('term' in x));
+})()
 const chip = $('#tourchip');
 const cur = $('#tourcursor');
 const tour = {on: false, t0: 0, lastInput: performance.now() / 1000 - IDLE + 3, x: innerWidth * 0.62, y: innerHeight * 0.5, step: -1};
@@ -311,7 +362,12 @@ const resultsEl = $('#results');
 const statusEl = $('#status');
 const filtersEl = $('#filters');
 const suggestEl = $('#suggest');
-const SUGGEST = ['KV cache', 'why is copyji slower', 'shuffle', "Amdahl's law", 'lazy evaluation', 'context switch', 'BF16', 'prompt caching', 'egress'];
+const SUGGEST =
+  site.suggest ||
+  [...concepts.terms]
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 8)
+    .map((x) => x.t);
 suggestEl.innerHTML = SUGGEST.map((s) => `<button type="button">${esc(s)}</button>`).join('');
 suggestEl.addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -319,7 +375,7 @@ suggestEl.addEventListener('click', (e) => {
 });
 
 statusEl.textContent = 'Loading the course index…';
-const search = await createSearch({concepts});
+const search = await createSearch({concepts, data: DATA});
 $('#stat-chunks').textContent = search.chunks.length.toLocaleString();
 statusEl.textContent = '';
 
@@ -327,7 +383,27 @@ let mode = 'keyword';
 let kind = 'all';
 let last = {q: '', res: []};
 let shown = 12;
-const KIND_LABEL = {lecture: 'Lecture', assignment: 'Assignment', 'course-page': 'Course site', exam: 'Practice final', solution: 'Worked solution'};
+const KIND_LABEL = {
+  lecture: 'Lecture',
+  assignment: 'Assignment',
+  'course-page': 'Course site',
+  exam: 'Practice final',
+  solution: 'Worked solution',
+  notes: 'Notes',
+  reading: 'Reading',
+  other: 'Material',
+  ...(site.kindLabels || {}),
+};
+{
+  const FILTER = {lecture: 'Lectures', assignment: 'Assignments', 'course-page': 'Course site', exam: site.examFilterLabel || 'Practice finals', notes: 'Notes', reading: 'Readings', other: 'Other'};
+  const present = new Set(search.chunks.map((c) => (c.kind === 'solution' ? 'exam' : c.kind)));
+  filtersEl.innerHTML =
+    '<button type="button" data-kind="all" class="on">All</button>' +
+    Object.keys(FILTER)
+      .filter((k) => present.has(k))
+      .map((k) => `<button type="button" data-kind="${k}">${esc(FILTER[k])}</button>`)
+      .join('');
+}
 const kindOf = (c) => (c.kind === 'solution' ? 'exam' : c.kind);
 
 const render = () => {

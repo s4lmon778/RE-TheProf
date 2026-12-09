@@ -492,3 +492,40 @@ h4 {
     gap: 24px;
   }
 }
+
+.run-lede {
+  max-width: 62ch;
+  color: var(--ink-2);
+  margin: 0 0 8px;
+}
+.run-part {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 40px 0 16px;
+  font-size: 20px;
+}
+.run-part span {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent, #0e7c86);
+  color: #fff;
+  font-size: 14px;
+  flex: none;
+}
+.run-part em {
+  font: 500 12px var(--mono, monospace);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.run-note {
+  max-width: 70ch;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 14px 0 0;
+}

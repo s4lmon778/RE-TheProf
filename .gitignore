@@ -4,3 +4,6 @@ source-private/
 __pycache__/
 *.pyc
 tools/ingest-report.json
+# your own course: inputs and the built data stay local unless you choose to publish them
+my-course/
+public/course-data/

@@ -5,13 +5,24 @@
 - **Site:** https://s4lmon778.github.io/RE-TheProf/
 - **Showcase, RE-TheDoraemonMan:** https://s4lmon778.github.io/RE-TheProf/doraemon/ — DSC102 (UCSD, Fall 2026): 195 course concepts set in the shape of the professor (or Doraemon), a search engine over the whole course, and the three generated practice finals with worked solutions.
 
-## Use the pipeline
+## Run it yourself
 
-1. Clone this repo and put the course materials you're allowed to use in `course/` (your own graded work goes in `course/private/`).
-2. Open your coding agent (Claude Code, Codex, Cursor…) in the repo and point it at [`AGENTS.md`](AGENTS.md).
-3. Review the professor profile it writes in phase 3, then let it run the remaining phases on their gates.
+Two parts, and only the second needs an agent.
 
-Templates for every phase are in [`pipeline/templates`](pipeline/templates).
+**A. Build your course site (no agent).** Needs Node 20+ and Python 3.10+.
+
+```sh
+git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf
+npm ci
+pip install -r requirements.txt
+cp -r examples/sample-course my-course   # then put your files in my-course/materials/<lectures|assignments|pages|readings|notes>/
+npm run course                           # extract, concepts, optional figure, search index, check
+npm run dev                              # open http://localhost:5173/RE-TheProf/course/
+```
+
+Edit `my-course/course.json` for the course name, an optional image for the word map (`"figure"`; without one it is a plain word cloud), an `"ignore"` list or a `vocab.txt` for the concepts, and the exams to show. The same inputs always give the same site. `my-course/` and `public/course-data/` are git-ignored.
+
+**B. Generate practice exams (agent, optional).** Open any coding agent (Claude Code, Codex, Cursor…) in the repo and point it at [`AGENTS.md`](AGENTS.md). It writes a professor profile (review it), then exams and worked solutions into `my-course/exams/`. List them in `course.json` and run `npm run course` again. Templates for every phase are in [`pipeline/templates`](pipeline/templates).
 
 ## How the showcase is built
 

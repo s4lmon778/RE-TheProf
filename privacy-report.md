@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 108 files, 97.0 MB.
+Scanned `dist`: 110 files, 97.0 MB.
 
 **Result: PASS** (0 findings)
 
@@ -9,8 +9,6 @@ Scanned `dist`: 108 files, 97.0 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
-| `assets/doraemon-DwjtsvYq.css` | site build product | 41 KB |
-| `assets/doraemon-kewCBYyD.js` | site build product | 595 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
@@ -36,8 +34,8 @@ Scanned `dist`: 108 files, 97.0 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-B42doG4F.css` | site build product | 21 KB |
-| `assets/main-Bd6PXAa1.js` | site build product | 67 KB |
+| `assets/main-BDAxQ9Jt.js` | site build product | 68 KB |
+| `assets/main-CMKMpRSd.css` | site build product | 22 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -45,23 +43,27 @@ Scanned `dist`: 108 files, 97.0 MB.
 | `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
 | `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
 | `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
+| `assets/showcase-C-N6tFuy.js` | site build product | 599 KB |
+| `assets/showcase-Cixa_U1a.css` | site build product | 42 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
 | `assets/transformers.web-BH4Y3vex.js` | site build product | 580 KB |
+| `course/index.html` | site build product | 5 KB |
 | `data/chunks.json` | site build product | 698 KB |
 | `data/concepts.json` | site build product | 24 KB |
 | `data/embeddings.bin` | site build product | 406 KB |
 | `data/embeddings.json` | site build product | 0 KB |
 | `data/figure-doraemon.png` | site build product | 46 KB |
 | `data/figure-prof.png` | site build product | 56 KB |
+| `data/site.json` | site build product | 2 KB |
 | `doraemon/index.html` | site build product | 6 KB |
 | `exams/DSC102_Practice_Final_A.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_B.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_C.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Finals_Worked_Solutions.pdf` | agent-generated practice exam (showcase) | 164 KB |
 | `favicon.svg` | site build product | 0 KB |
-| `index.html` | site build product | 13 KB |
+| `index.html` | site build product | 15 KB |
 | `materials/Course_Info/assignments.html` | course-material (public course site) | 16 KB |
 | `materials/Course_Info/Home.html` | course-material (public course site) | 20 KB |
 | `materials/Course_Info/lectures.html` | course-material (public course site) | 18 KB |

@@ -2,7 +2,18 @@
 
 You are an agent helping a student build realistic practice exams for one course. The aim is to learn how this professor's exams are put together from evidence (blueprint, question formats, distractor habits, layout, the scope the course actually teaches), then to write new exams that a student could not tell apart from the real thing, with every answer grounded in a page of the course.
 
-This file is the whole pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below are in `pipeline/templates/`.
+This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below are in `pipeline/templates/`.
+
+**Your job is the practice exams, not the website.** The course site (word map, search, exam viewer) is built by a script the student runs themselves (`npm run course`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*).
+
+### Where things live
+
+| Path | What | Who reads it |
+|---|---|---|
+| `my-course/materials/<kind>/` | public course materials (`lectures/`, `assignments/`, `pages/`, `readings/`, `notes/`) | you, and the site builder |
+| `my-course/private/` | the student's own work, grades, notes | you only, never quoted in outputs; the site builder never reads it |
+| `my-course/work/` | your catalog, extracted text, profile, blueprint, generators, `exams.json` | you |
+| `my-course/exams/` | the finished exam and solution PDFs | the student, and the site builder |
 
 ---
 
@@ -106,12 +117,15 @@ Run `templates/audit_checklist.md` in full. In short:
 ## What to hand the student
 
 ```
-output/
-  pdf/Practice_Final_A.pdf   B   C          # answer-free, real layout
-  pdf/Practice_Finals_Worked_Solutions.pdf  # every answer with reasoning + lecture link
-  exams.json                                # frozen source of truth
-  verification.json                         # audit result
+my-course/exams/
+  Practice_Final_A.pdf   B   C          # answer-free, real layout
+  Practice_Finals_Worked_Solutions.pdf  # every answer with reasoning + lecture link
+my-course/work/
+  exams.json                            # frozen source of truth
+  verification.json                     # audit result
 ```
+
+Then stop. To show the exams on their course site, the student lists the PDFs under `"exams"` and `"solutions"` in `my-course/course.json` (if they ask, you may write those entries: file, title, a one-line blurb) and reruns `npm run course`.
 
 ## Adapting this to your course
 

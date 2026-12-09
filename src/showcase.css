@@ -335,16 +335,20 @@ a {
 }
 
 .topics {
+  /* a column of topic labels down the right edge of the word map */
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 22px;
+  right: clamp(14px, 2.4vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 5;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
-  padding: 0 20px;
+}
+.topics button:hover,
+.topics button.on {
+  transform: translateX(-4px);
 }
 .topics button {
   font: 500 12px var(--mono);
@@ -355,7 +359,7 @@ a {
   padding: 6px 11px;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.25s var(--ease-state);
 }
 .topics button:hover,
 .topics button.on {
@@ -840,7 +844,12 @@ h2 {
   }
   .topics {
     position: relative;
-    bottom: auto;
+    right: auto;
+    top: auto;
+    transform: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
     order: 2;
     padding: 8px 16px 28px;
   }
@@ -890,4 +899,27 @@ h2 {
   .mode button {
     flex: 1;
   }
+}
+
+/* scatter cloud icon: three loose dots */
+.ico-cloud {
+  width: 15px;
+  height: 11px;
+  background:
+    radial-gradient(circle at 3px 7px, currentColor 0 2px, transparent 2.6px),
+    radial-gradient(circle at 8px 3px, currentColor 0 2.4px, transparent 3px),
+    radial-gradient(circle at 12px 8px, currentColor 0 1.7px, transparent 2.3px);
+}
+
+/* course page with nothing built yet: the loading card explains how to build it */
+.showcase.empty .loading {
+  opacity: 1;
+  max-width: 560px;
+  line-height: 1.6;
+  text-align: left;
+  pointer-events: auto;
+}
+.showcase.empty .loading code {
+  font: 500 13px var(--mono);
+  color: var(--accent);
 }

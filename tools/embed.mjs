@@ -1,12 +1,14 @@
 // Embeds every search chunk with the same small model the browser loads for semantic search,
-// so query and document vectors live in one space. Output: public/data/embeddings.bin
+// so query and document vectors live in one space. Usage: node tools/embed.mjs [dir] (default
+// public/data). Output: <dir>/embeddings.bin
 // (int8, L2-normalised, 384 dims per chunk, in chunks.json order) + embeddings.json (meta).
 import {pipeline, env} from '@huggingface/transformers';
 import {readFileSync, writeFileSync} from 'node:fs';
 
 env.allowLocalModels = false;
 const MODEL = 'Xenova/all-MiniLM-L6-v2';
-const chunks = JSON.parse(readFileSync('public/data/chunks.json', 'utf8'));
+const DIR = process.argv[2] || 'public/data';
+const chunks = JSON.parse(readFileSync(`${DIR}/chunks.json`, 'utf8'));
 const embed = await pipeline('feature-extraction', MODEL, {dtype: 'q8'});
 
 const DIM = 384;
@@ -20,6 +22,6 @@ for (let i = 0; i < chunks.length; i += B) {
     for (let k = 0; k < DIM; k++) out[(i + j) * DIM + k] = Math.max(-127, Math.min(127, Math.round(v[j * DIM + k] * 127)));
   process.stdout.write(`\r${Math.min(i + B, chunks.length)}/${chunks.length}`);
 }
-writeFileSync('public/data/embeddings.bin', Buffer.from(out.buffer));
-writeFileSync('public/data/embeddings.json', JSON.stringify({model: MODEL, dtype: 'q8', dim: DIM, count: chunks.length, scale: 127}));
+writeFileSync(`${DIR}/embeddings.bin`, Buffer.from(out.buffer));
+writeFileSync(`${DIR}/embeddings.json`, JSON.stringify({model: MODEL, dtype: 'q8', dim: DIM, count: chunks.length, scale: 127}));
 console.log('\nwrote', out.length, 'bytes');

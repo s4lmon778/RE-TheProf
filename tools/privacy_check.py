@@ -63,7 +63,7 @@ def known_ok(where: str, ctx: str) -> bool:
 
 # Build products allowed in addition to the manifest.
 BUILD_PREFIXES = ("assets/", "data/", "pipeline/", "fonts/")
-BUILD_FILES = {"index.html", "doraemon/index.html", "favicon.svg", ".nojekyll", "AGENTS.md", "og.png"}
+BUILD_FILES = {"index.html", "doraemon/index.html", "course/index.html", "favicon.svg", ".nojekyll", "AGENTS.md", "og.png"}
 
 
 def scan_text(text: str, where: str, hits: list):

@@ -4,8 +4,8 @@ import MiniSearch from 'minisearch';
 
 const BASE = import.meta.env.BASE_URL;
 
-export async function createSearch({concepts}) {
-  const chunks = await fetch(`${BASE}data/chunks.json`).then((r) => r.json());
+export async function createSearch({concepts, data = `${BASE}data/`}) {
+  const chunks = await fetch(`${data}chunks.json`).then((r) => r.json());
   const mini = new MiniSearch({
     fields: ['title', 'text', 'doc'],
     storeFields: [],
@@ -28,8 +28,8 @@ export async function createSearch({concepts}) {
     semLoading = (async () => {
       const [{pipeline, env}, meta, buf] = await Promise.all([
         import('@huggingface/transformers'),
-        fetch(`${BASE}data/embeddings.json`).then((r) => r.json()),
-        fetch(`${BASE}data/embeddings.bin`).then((r) => r.arrayBuffer()),
+        fetch(`${data}embeddings.json`).then((r) => r.json()),
+        fetch(`${data}embeddings.bin`).then((r) => r.arrayBuffer()),
       ]);
       env.allowLocalModels = false;
       // transformers.js points onnxruntime at cdn.jsdelivr.net; the same runtime is already in our build,

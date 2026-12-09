@@ -5,11 +5,28 @@ import * as THREE from 'three';
  * Set in condensed capitals, boxed tight to the cap height, so words pack edge to edge like
  * the type in a typographic portrait.
  */
-export async function buildAtlas(words, {font = '600 58px "Oswald Variable", "Inter Variable", sans-serif', size = 2048} = {}) {
-  await document.fonts.load(font, 'ABC').catch(() => {});
+export async function buildAtlas(words, {px = 58, family = '"Oswald Variable", "Inter Variable", sans-serif', size = 2048} = {}) {
+  await document.fonts.load(`600 ${px}px ${family}`, 'ABC').catch(() => {});
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
+  // any course: shrink the type until every concept fits in one texture
+  const fits = (f) => {
+    g.font = `600 ${f}px ${family}`;
+    const rowH = Math.ceil(f * 1.25) + 12;
+    let x = 6, y = 6;
+    for (const w of words) {
+      const tw = Math.ceil(g.measureText(w.toUpperCase()).width);
+      if (x + tw + 6 > size) {
+        x = 6;
+        y += rowH;
+      }
+      x += tw + 12;
+    }
+    return y + rowH <= size;
+  };
+  while (px > 20 && !fits(px)) px -= 4;
+  const font = `600 ${px}px ${family}`;
   g.font = font;
   g.textBaseline = 'alphabetic';
   g.fillStyle = '#fff';

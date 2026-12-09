@@ -47,6 +47,29 @@ const TIERS = [
   {h: 0.019, scan: true},
   {h: 0.0135, scan: true},
 ]
+/** The default figure when a course gives no image: an oval with a soft two-tone gradient. */
+export function cloudFigure(accent = [94, 231, 255], second = [167, 139, 250]) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 256, 256);
+  grad.addColorStop(0, `rgb(${accent})`);
+  grad.addColorStop(0.55, 'rgb(226, 240, 255)');
+  grad.addColorStop(1, `rgb(${second})`);
+  g.fillStyle = grad;
+  g.beginPath();
+  g.ellipse(128, 128, 104, 86, 0, 0, Math.PI * 2);
+  g.fill();
+  const d = g.getImageData(0, 0, 256, 256).data;
+  const mask = new Float32Array(256 * 256);
+  const lum = new Float32Array(256 * 256);
+  for (let i = 0; i < mask.length; i++) {
+    mask[i] = d[i * 4 + 3] / 255;
+    lum[i] = 0.75;
+  }
+  return {mask, lum, image: c, cloud: true};
+}
+
 const G = 384; // occupancy grid over the figure square
 
 /**
@@ -54,7 +77,7 @@ const G = 384; // occupancy grid over the figure square
  * Returns slots [{x, y, w, h, rot, term}] in figure space (x, y in [-1, 1], y up).
  * w is the word's length along its baseline, rot is 0 or ±π/2.
  */
-export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertical = 0.2} = {}) {
+export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertical = 0.2, tiers = TIERS} = {}) {
   const R = rng(seed);
   const cell = 2 / G;
   const ins = new Uint8Array(G * G);
@@ -131,7 +154,7 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
     slots.push({x, y, w: len, h, rot, term});
   };
 
-  for (const tier of TIERS) {
+  for (const tier of tiers) {
     const {h} = tier;
     const gap = (h * gapK) / cell;
     if (!tier.scan) {
@@ -183,6 +206,62 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
     }
   }
   // biggest first, then top to bottom: instance i pairs words of similar size in the two figures
+  slots.sort((a, b) => b.h - a.h || b.y - a.y || a.x - b.x);
+  return slots;
+}
+
+/**
+ * The plain word map: every concept exactly once, sized by its weight, packed outward from the
+ * centre along a spiral (the classic word-cloud placement), a few turned on their side.
+ * Same slot format as layoutFigure.
+ */
+export function layoutCloud({mask}, terms, {seed = 7, hMin = 0.028, hMax = 0.105, gapK = 0.22, vertical = 0.12} = {}) {
+  const R = rng(seed);
+  const cell = 2 / G;
+  const ins = new Uint8Array(G * G);
+  for (let gy = 0; gy < G; gy++)
+    for (let gx = 0; gx < G; gx++) ins[gy * G + gx] = mask[Math.floor((gy * 256) / G) * 256 + Math.floor((gx * 256) / G)] > 0.5 ? 1 : 0;
+  const occ = new Uint8Array(G * G);
+  const free = (x0, y0, x1, y1) => {
+    x0 = Math.floor(x0);
+    y0 = Math.floor(y0);
+    x1 = Math.ceil(x1);
+    y1 = Math.ceil(y1);
+    if (x0 < 0 || y0 < 0 || x1 > G || y1 > G) return false;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (!ins[y * G + x] || occ[y * G + x]) return false;
+    return true;
+  };
+  const slots = [];
+  const order = [...terms].sort((a, b) => b.w - a.w || a.i - b.i);
+  // a few big words, many small: the size follows the weight, flattened
+  const ws = order.map((t) => t.w);
+  const wmax = Math.max(...ws, 1e-6);
+  for (const t of order) {
+    let h = hMin + (hMax - hMin) * Math.pow(t.w / wmax, 1.4);
+    // only the smaller words turn on their side; the headline words stay level
+    const rot = h < 0.06 && t.aspect > 2 && R() < vertical ? (R() < 0.5 ? 1 : -1) * (Math.PI / 2) : 0;
+    for (let shrink = 0; shrink < 5; shrink++, h *= 0.82) {
+      const len = t.aspect * h;
+      const gap = (h * gapK) / cell;
+      const hw = (rot ? h : len) / 2 / cell + gap;
+      const hh = (rot ? len : h) / 2 / cell + gap;
+      const a0 = R() * Math.PI * 2;
+      let placed = false;
+      for (let k = 0; k < 4200; k++) {
+        // sunflower spiral: covers the oval evenly, nearest the centre first
+        const ang = a0 + k * 2.39996;
+        const r = 2.3 * Math.sqrt(k); // grid cells
+        const gx = G / 2 + Math.cos(ang) * r * 1.3;
+        const gy = G / 2 + Math.sin(ang) * r;
+        if (!free(gx - hw, gy - hh, gx + hw, gy + hh)) continue;
+        for (let y = Math.floor(gy - hh); y < Math.ceil(gy + hh); y++) occ.fill(1, y * G + Math.floor(gx - hw), y * G + Math.ceil(gx + hw));
+        slots.push({x: (gx / G) * 2 - 1, y: 1 - (gy / G) * 2, w: len, h, rot, term: t.i});
+        placed = true;
+        break;
+      }
+      if (placed) break;
+    }
+  }
   slots.sort((a, b) => b.h - a.h || b.y - a.y || a.x - b.x);
   return slots;
 }

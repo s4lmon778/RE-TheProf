@@ -1,0 +1,92 @@
+{
+ "figures": [
+  {
+   "label": "The Prof",
+   "src": "data/figure-prof.png",
+   "icon": "prof"
+  },
+  {
+   "label": "Doraemon",
+   "src": "data/figure-doraemon.png",
+   "icon": "dora"
+  }
+ ],
+ "exams": [
+  {
+   "v": "A",
+   "href": "exams/DSC102_Practice_Final_A.pdf",
+   "title": "Mechanisms and bottlenecks",
+   "blurb": "Leans on why things are slow. Scenarios include scanning a 20M-row table and a MapReduce job over product prices.",
+   "meta": [
+    "9 problems",
+    "51 questions",
+    "92 pts"
+   ]
+  },
+  {
+   "v": "B",
+   "href": "exams/DSC102_Practice_Final_B.pdf",
+   "title": "Global state and exact accounting",
+   "blurb": "Leans on counting things exactly. Scenarios include a 30M-row table and a MapReduce job over station temperatures.",
+   "meta": [
+    "9 problems",
+    "51 questions",
+    "92 pts"
+   ]
+  },
+  {
+   "v": "C",
+   "href": "exams/DSC102_Practice_Final_C.pdf",
+   "title": "Schedules and changed assumptions",
+   "blurb": "Leans on schedules and what changes when one assumption does. Scenarios include a 50M-row table and course scores.",
+   "meta": [
+    "9 problems",
+    "51 questions",
+    "92 pts"
+   ]
+  }
+ ],
+ "solutions": {
+  "v": "A\u00b7B\u00b7C",
+  "href": "exams/DSC102_Practice_Finals_Worked_Solutions.pdf",
+  "title": "Worked solutions, all three finals",
+  "blurb": "All 153 answers with the reasoning, the takeaway and the trap, each linked to the lecture page it comes from."
+ },
+ "suggest": [
+  "KV cache",
+  "why is copyji slower",
+  "shuffle",
+  "Amdahl's law",
+  "lazy evaluation",
+  "context switch",
+  "BF16",
+  "prompt caching",
+  "egress"
+ ],
+ "tour": [
+  {
+   "t": 0,
+   "term": "cache"
+  },
+  {
+   "t": 4.6,
+   "term": "Spark"
+  },
+  {
+   "t": 9.2,
+   "toggle": 1
+  },
+  {
+   "t": 14.2,
+   "term": "agent"
+  },
+  {
+   "t": 18.4,
+   "topic": "dataflow"
+  },
+  {
+   "t": 22,
+   "toggle": 0
+  }
+ ]
+}

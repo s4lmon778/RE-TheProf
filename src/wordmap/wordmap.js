@@ -11,7 +11,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {warmComposer} from './kit/warm.js';
 import {buildAtlas} from './atlas.js';
-import {layoutFigure, loadMask, rng} from './layout.js';
+import {cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
 
 const SPAN = 0.42; // fraction of the slider each word spends travelling
 const LENS_R = 0.2; // magnifier radius in figure units
@@ -79,6 +79,10 @@ void main() {
   p.z += lens * 0.35;
   // the smallest type grows most, so everything under the lens reads at about the same size
   float grow = 1.0 + lens * clamp(0.075 / h, 1.25, 3.2);
+  float hiNow = mix(texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r, texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r, e);
+  hiNow *= mix(aWA.y, aWB.y, e); // only words in the figure pop, not the drifting background
+  grow *= 1.0 + hiNow * 0.45;     // highlighted concepts swell...
+  p.z += hiNow * 0.18;            // ...and lift toward the viewer
   vLens = lens;
 
   vec2 corner = position.xy;
@@ -91,7 +95,7 @@ void main() {
   vInB = aWB.y;
   float hiA = texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r;
   float hiB = texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r;
-  vHi = mix(hiA, hiB, e);
+  vHi = mix(hiA, hiB, e) * mix(0.3, 1.0, mix(aWA.y, aWB.y, e));
   gl_Position = projectionMatrix * modelViewMatrix * vec4(v, 1.0);
 }`;
 
@@ -124,12 +128,12 @@ void main() {
   float band = exp(-pow((yy - (1.0 - fract(uTime * 0.075)) * 1.3 + 0.15) * 9.0, 2.0));
   tone += band * 0.07 * inside;
   vec3 col = mix(vec3(0.16, 0.3, 0.4), tone, isFig);
-  col = mix(col, uAccent, vHi * 0.85);
+  col = mix(col, mix(uAccent, vec3(0.92, 0.99, 1.0), 0.25), vHi * 0.9);
   // ink follows the light: shadows sink into the black, lit planes stand out (like a printed
   // typographic portrait), which is what makes the features read
   float ink = mix(0.3, 1.0, smoothstep(0.04, 0.5, lum));
   float a = g * mix(0.12, smoothstep(0.05, 0.5, inside / max(isFig, 1e-3)) * ink, isFig);
-  a *= mix(1.0, 0.6 + 0.4 * max(vHi, vLens), uHiOn);
+  a *= mix(1.0, 0.22 + 0.78 * max(vHi, vLens), uHiOn); // everything else steps back
   a = max(a, g * vHi);
   // near-white blows out under bloom (teardown rule): keep the paper-white areas below the threshold
   col = mix(col, col * 0.86, smoothstep(0.72, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
@@ -159,9 +163,12 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
   const atlas = await buildAtlas(terms.map((t) => t.t));
   const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w}));
 
-  const [ma, mb] = await Promise.all([loadMask(figureA), loadMask(figureB)]);
-  const slotsA = layoutFigure(ma, tinfo, {seed: 11});
-  const slotsB = layoutFigure(mb, tinfo, {seed: 23});
+  // a missing figure (null) is the plain scatter cloud; a single figure is used for both ends
+  const load = (src) => (src ? loadMask(src) : Promise.resolve(cloudFigure()));
+  const [ma, mb] = await Promise.all([load(figureA), load(figureB === undefined ? figureA : figureB)]);
+  const lay = (fig, seed) => (fig.cloud ? layoutCloud(fig, tinfo, {seed}) : layoutFigure(fig, tinfo, {seed}));
+  const slotsA = lay(ma, 11);
+  const slotsB = lay(mb, 23);
   const DUST = 420;
   const N = Math.max(slotsA.length, slotsB.length) + DUST;
 
@@ -304,7 +311,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
     const wide = w / h > 1.15 && w > 900;
     view.w = w;
     view.h = h;
-    view.shift = wide ? -w * 0.21 : 0;
+    view.shift = wide ? -w * 0.165 : 0; // room for the headline on the left and the topic column on the right
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const fillH = wide ? 0.8 : 0.7;
     const distH = 1 / fillH / t;
