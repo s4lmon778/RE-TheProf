@@ -670,23 +670,24 @@ h4 {
   background: var(--paper-2);
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding: 96px 0;
+  padding: 76px 0 72px;
 }
 .steps {
-  margin: 30px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: s;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  max-width: 760px;
+  gap: 14px;
 }
 .steps li {
   min-width: 0;
   counter-increment: s;
   position: relative;
-  padding: 18px 20px 18px 64px;
+  padding: 16px 18px 16px 54px;
+  font-size: 15px;
+  line-height: 1.6;
   background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -695,24 +696,117 @@ h4 {
 .steps li::before {
   content: counter(s);
   position: absolute;
-  left: 20px;
-  top: 17px;
-  width: 28px;
-  height: 28px;
+  left: 18px;
+  top: 16px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font: 600 14px var(--mono);
+  font: 600 12.5px var(--mono);
   color: var(--paper);
   background: var(--ink);
+}
+.steps pre {
+  font-size: 12.5px;
+  padding: 11px 14px;
+}
+/* wide screens: the header reads across, part A's long step 2 runs down the right beside steps
+   1, 3 and 4, the two notes sit side by side, and part B's three steps make one row */
+.run-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 8px 56px;
+  align-items: end;
+}
+.run-head h2 {
+  margin-bottom: 0;
+}
+.run-head .run-lede {
+  margin: 0 0 6px;
+}
+.part-a {
+  /* steps 1, 3 and 4 down the left; step 2, then the two notes, down the right */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 's1 s2' 's3 s2' 's4 n';
+  gap: 14px;
+  align-items: start;
+  counter-reset: s;
+}
+.steps-a {
+  display: contents;
+}
+.steps-a li:nth-child(1) {
+  grid-area: s1;
+}
+.steps-a li:nth-child(2) {
+  grid-area: s2;
+  align-self: stretch;
+}
+.steps-a li:nth-child(3) {
+  grid-area: s3;
+}
+.steps-a li:nth-child(4) {
+  grid-area: s4;
+}
+.run-notes {
+  grid-area: n;
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+.run-notes .run-note {
+  margin: 0;
+  max-width: none;
+  padding-left: 14px;
+  border-left: 2px solid var(--rule);
+}
+.steps-b {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .run {
+    padding: 64px 0;
+  }
+  .run-head,
+  .part-a,
+  .steps-b {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .part-a {
+    grid-template-areas: 's1' 's2' 's3' 's4' 'n';
+  }
+  .steps li {
+    padding: 14px 14px 14px 44px;
+  }
+  .steps li::before {
+    left: 12px;
+    top: 14px;
+    width: 22px;
+    height: 22px;
+    font-size: 11.5px;
+  }
+  .steps pre {
+    margin-left: -30px; /* code gets the card's full width */
+  }
+  .run-part {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .run-part em {
+    flex-basis: 100%;
+    padding-left: 44px;
+  }
 }
 .steps b {
   color: var(--ink);
 }
 .templates {
-  margin: 28px 0 0;
+  margin: 20px 0 0;
   color: var(--ink-2);
-  max-width: 760px;
+  font-size: 15px;
 }
 
 /* agents.md viewer */
@@ -829,7 +923,7 @@ h4 {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 40px 0 16px;
+  margin: 36px 0 14px;
   font-size: 20px;
 }
 .run-part span {
