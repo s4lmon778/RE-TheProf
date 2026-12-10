@@ -70,7 +70,7 @@ export async function createSearch({concepts, data = `${BASE}data/`}) {
       for (let k = 0; k < dim; k++) s += v[k] * vecs[o + k];
       out.push({id: i, score: s / 127});
     }
-    return out.sort((a, b) => b.score - a.score).slice(0, 60);
+    return out.sort((a, b) => b.score - a.score); // the page filters by source, then keeps the nearest 60
   };
 
   /** Concepts mentioned by the query or by its top results (for the word map). */

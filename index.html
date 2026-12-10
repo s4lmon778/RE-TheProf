@@ -135,6 +135,7 @@ pip install -r requirements.txt</code></pre></li>
             <li><b>Build it.</b> Extracts every page, picks the concepts, cuts out your image, embeds the search index, then checks the result.<pre><code>npm run course</code></pre></li>
             <li><b>Open it.</b><pre><code>npm run dev</code></pre>Then go to <code>http://localhost:5173/RE-TheProf/course/</code>. <code>my-course/</code> and the built data are git-ignored, so nothing of yours is published unless you choose to.</li>
           </ol>
+          <p class="run-note">Want the search to pull from only some materials? On the page, pick categories or tick single documents under <b>Sources</b>. To set it in the build, add patterns to <code>"exclude"</code> (never indexed, e.g. <code>"readings/*"</code>) or name the categories it starts with in <code>"search_default"</code> (e.g. <code>["lectures", "exams"]</code>).</p>
           <p class="run-note">Concepts look off? Add junk words to <code>"ignore"</code> in <code>course.json</code>, or list your own in a <code>vocab.txt</code> (<code>"vocab": "vocab.txt"</code>), and run <code>npm run course</code> again.</p>
 
           <h3 class="run-part"><span>B</span> Generate practice exams <em>with an agent · optional</em></h3>

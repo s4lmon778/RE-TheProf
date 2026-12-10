@@ -469,6 +469,13 @@ def main():
         chunks.append({"id": len(chunks), "kind": kind, "doc": doc, "topic": "", "title": title, "page": page, "url": url, "text": text})
 
     files = sorted(p for p in mats.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED and not p.name.startswith((".", "~$")))
+    # "exclude": glob patterns (relative to materials/) the search should never pull from
+    import fnmatch
+    pats = [x.lower() for x in cfg.get("exclude", [])]
+    left_out = [p for p in files if any(fnmatch.fnmatch(p.relative_to(mats).as_posix().lower(), x) for x in pats)]
+    files = [p for p in files if p not in left_out]
+    if left_out:
+        print(f"excluded: {len(left_out)} files by \"exclude\" ({', '.join(p.name for p in left_out[:4])}{'…' if len(left_out) > 4 else ''})")
     skipped = sorted(p for p in mats.rglob("*") if p.is_file() and p.suffix.lower() not in SUPPORTED and not p.name.startswith("."))
     print(f"materials: {len(files)} files" + (f" ({len(skipped)} unsupported skipped: {', '.join(p.suffix for p in skipped[:5])})" if skipped else ""))
     for f in files:
@@ -553,6 +560,11 @@ def main():
     }
     if cfg.get("suggest"):
         site["suggest"] = cfg["suggest"]
+    # "search_default": the categories the search starts with (folder names or "exams"); the
+    # visitor can still change it on the page (category chips, or Sources for single documents)
+    if cfg.get("search_default"):
+        alias = {**KIND_OF_FOLDER, "exams": "exam", "exam": "exam", "practice": "exam", "other": "other"}
+        site["searchDefault"] = sorted({alias.get(x.lower(), x.lower()) for x in cfg["search_default"]})
     site["text"] = {k: v for k, v in site["text"].items() if v is not None}
 
     (OUT / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False), encoding="utf-8")

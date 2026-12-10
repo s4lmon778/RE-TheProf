@@ -581,6 +581,127 @@ h2 {
   border-color: var(--line-strong);
   background: rgba(140, 190, 255, 0.08);
 }
+.filters button.part {
+  color: var(--ink);
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+.filters button:hover {
+  color: var(--ink);
+}
+.filters .src-toggle {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.filters .src-toggle::after {
+  content: '▾';
+  margin-left: 6px;
+  display: inline-block;
+  transition: transform 0.25s var(--ease-state);
+}
+.filters .src-toggle[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: rgba(94, 231, 255, 0.4);
+}
+.filters .src-toggle[aria-expanded='true']::after {
+  transform: rotate(180deg);
+}
+.sources {
+  margin: 10px 0 0;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(10, 16, 26, 0.6);
+  animation: srcIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes srcIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.src-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px 22px;
+}
+.sources fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sources legend {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 0;
+  margin-bottom: 6px;
+}
+.sources label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.src-doc {
+  font: 400 12.5px var(--body);
+  color: var(--muted);
+  padding: 3px 0;
+}
+.src-doc:hover,
+.src-doc:has(input:checked) {
+  color: var(--ink);
+}
+.src-doc span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.src-doc i {
+  font: 500 11px var(--mono);
+  font-style: normal;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.sources input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: none;
+}
+.src-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font: 500 11.5px var(--mono);
+  color: var(--faint);
+}
+.src-foot span {
+  flex: 1;
+}
+.src-foot button {
+  font: 500 12px var(--body);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.src-foot button:hover {
+  color: var(--accent);
+  border-color: rgba(94, 231, 255, 0.4);
+}
 .filters button span {
   color: var(--faint);
   margin-left: 4px;

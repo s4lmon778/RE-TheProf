@@ -388,7 +388,6 @@ $('#stat-chunks').textContent = search.chunks.length.toLocaleString();
 statusEl.textContent = '';
 
 let mode = 'keyword';
-let kind = 'all';
 let last = {q: '', res: []};
 let shown = 12;
 const KIND_LABEL = {
@@ -402,35 +401,93 @@ const KIND_LABEL = {
   other: 'Material',
   ...(site.kindLabels || {}),
 };
-{
-  const FILTER = {lecture: 'Lectures', assignment: 'Assignments', 'course-page': 'Course site', exam: site.examFilterLabel || 'Practice finals', notes: 'Notes', reading: 'Readings', other: 'Other'};
-  const present = new Set(search.chunks.map((c) => (c.kind === 'solution' ? 'exam' : c.kind)));
-  filtersEl.innerHTML =
-    '<button type="button" data-kind="all" class="on">All</button>' +
-    Object.keys(FILTER)
-      .filter((k) => present.has(k))
-      .map((k) => `<button type="button" data-kind="${k}">${esc(FILTER[k])}</button>`)
-      .join('');
-}
+// ---- what the search pulls from: categories (multi-select) and, under "Sources", every single
+// document. One state: the set of selected documents. A category chip toggles all of its
+// documents and shows "part" when only some are picked; nothing picked means everything.
 const kindOf = (c) => (c.kind === 'solution' ? 'exam' : c.kind);
+const FILTER = {lecture: 'Lectures', assignment: 'Assignments', 'course-page': 'Course site', exam: site.examFilterLabel || 'Practice finals', notes: 'Notes', reading: 'Readings', other: 'Other'};
+const groups = Object.keys(FILTER)
+  .map((k) => ({k, label: FILTER[k], docs: [...new Set(search.chunks.filter((c) => kindOf(c) === k).map((c) => c.doc))]}))
+  .filter((g) => g.docs.length);
+const docKey = (c) => `${kindOf(c)}|${c.doc}`;
+const ALL = groups.flatMap((g) => g.docs.map((d) => `${g.k}|${d}`));
+const sel = new Set(ALL);
+// a course can start the search on some categories only (site.json "searchDefault")
+if (site.searchDefault?.length) {
+  const want = groups.filter((g) => site.searchDefault.includes(g.k));
+  if (want.length) {
+    sel.clear();
+    want.forEach((g) => g.docs.forEach((d) => sel.add(`${g.k}|${d}`)));
+  }
+}
+const sourcesEl = $('#sources');
+// an empty selection (after Clear) also means everything, until something is ticked
+const allOn = () => sel.size === 0 || sel.size === ALL.length;
+const groupState = (g) => {
+  const n = g.docs.filter((d) => sel.has(`${g.k}|${d}`)).length;
+  return n === 0 ? 'off' : n === g.docs.length ? 'on' : 'part';
+};
+filtersEl.innerHTML =
+  '<button type="button" data-kind="all" aria-pressed="true">All</button>' +
+  groups.map((g) => `<button type="button" data-kind="${g.k}" aria-pressed="false">${esc(g.label)}</button>`).join('') +
+  '<button type="button" class="src-toggle" id="src-toggle" aria-expanded="false" aria-controls="sources">Sources</button>';
+sourcesEl.innerHTML =
+  `<div class="src-grid">${groups
+    .map(
+      (g) => `<fieldset data-kind="${g.k}"><legend><label><input type="checkbox" data-group="${g.k}" /> ${esc(g.label)}</label></legend>${g.docs
+        .map((d) => `<label class="src-doc"><input type="checkbox" value="${esc(`${g.k}|${d}`)}" /> <span>${esc(d)}</span><i></i></label>`)
+        .join('')}</fieldset>`,
+    )
+    .join('')}</div><div class="src-foot"><span id="src-summary"></span><button type="button" data-act="all">Select all</button><button type="button" data-act="none">Clear</button></div>`;
+filtersEl.querySelectorAll('button[data-kind]').forEach((b) => (b.dataset.label = b.textContent));
+
+const syncFilters = (counts = {}, docCounts = {}, q = '') => {
+  filtersEl.querySelectorAll('button[data-kind]').forEach((b) => {
+    const k = b.dataset.kind;
+    const st = k === 'all' ? (allOn() ? 'on' : 'off') : allOn() ? 'off' : groupState(groups.find((g) => g.k === k));
+    b.classList.toggle('on', st === 'on');
+    b.classList.toggle('part', st === 'part');
+    b.setAttribute('aria-pressed', st === 'on' ? 'true' : st === 'part' ? 'mixed' : 'false');
+    const n = k === 'all' ? counts.all || 0 : counts[k] || 0;
+    b.innerHTML = `${esc(b.dataset.label)}${q ? `<span>${n}</span>` : ''}`;
+  });
+  const picked = allOn() ? 0 : sel.size;
+  $('#src-toggle').innerHTML = `Sources${picked ? `<span>${picked}/${ALL.length}</span>` : ''}`;
+  sourcesEl.querySelectorAll('input[data-group]').forEach((x) => {
+    const st = groupState(groups.find((g) => g.k === x.dataset.group));
+    x.checked = st === 'on';
+    x.indeterminate = st === 'part';
+  });
+  sourcesEl.querySelectorAll('.src-doc input').forEach((x) => {
+    x.checked = sel.has(x.value);
+    x.parentElement.querySelector('i').textContent = q ? docCounts[x.value] || 0 : '';
+  });
+  $('#src-summary').textContent = sel.size === 0 ? 'Nothing ticked: searching everything' : allOn() ? `All ${ALL.length} sources` : `${sel.size} of ${ALL.length} sources`;
+};
 
 const render = () => {
   const {q, res} = last;
-  const filtered = res.filter((r) => kind === 'all' || kindOf(search.chunks[r.id]) === kind);
   const counts = {all: res.length};
-  for (const r of res) counts[kindOf(search.chunks[r.id])] = (counts[kindOf(search.chunks[r.id])] || 0) + 1;
-  filtersEl.querySelectorAll('button').forEach((b) => {
-    const n = counts[b.dataset.kind] || 0;
-    b.innerHTML = `${b.dataset.label}${q ? `<span>${n}</span>` : ''}`;
-  });
+  const docCounts = {};
+  for (const r of res) {
+    const c = search.chunks[r.id];
+    counts[kindOf(c)] = (counts[kindOf(c)] || 0) + 1;
+    docCounts[docKey(c)] = (docCounts[docKey(c)] || 0) + 1;
+  }
+  let filtered = allOn() ? res : res.filter((r) => sel.has(docKey(search.chunks[r.id])));
+  if (mode === 'semantic') filtered = filtered.slice(0, 60); // nearest passages within the chosen sources
+  syncFilters(counts, docCounts, q);
   if (!q) {
     resultsEl.innerHTML = '';
     statusEl.textContent = '';
     return;
   }
+  const scope = allOn() ? '' : ` · in ${sel.size} of ${ALL.length} sources`;
   statusEl.textContent = filtered.length
-    ? `${filtered.length} passages · ${mode === 'semantic' ? 'ranked by meaning' : 'ranked by keyword match'}`
-    : `Nothing for “${q}”. ${mode === 'keyword' ? 'Try Semantic mode, which matches by meaning.' : 'Try a shorter phrase.'}`;
+    ? `${filtered.length} passages${scope} · ${mode === 'semantic' ? 'ranked by meaning' : 'ranked by keyword match'}`
+    : allOn()
+      ? `Nothing for “${q}”. ${mode === 'keyword' ? 'Try Semantic mode, which matches by meaning.' : 'Try a shorter phrase.'}`
+      : `Nothing for “${q}” in the chosen sources. Add more under Sources, or pick All.`;
   resultsEl.innerHTML = filtered
     .slice(0, shown)
     .map(({id}) => {
@@ -447,14 +504,42 @@ const render = () => {
     .join('');
   if (filtered.length > shown) resultsEl.insertAdjacentHTML('beforeend', `<li><button class="more" type="button" id="more">Show ${Math.min(12, filtered.length - shown)} more</button></li>`);
 };
-filtersEl.querySelectorAll('button').forEach((b) => (b.dataset.label = b.textContent));
+const setGroup = (k, on) => groups.find((g) => g.k === k).docs.forEach((d) => (on ? sel.add(`${k}|${d}`) : sel.delete(`${k}|${d}`)));
+const changed = () => {
+  shown = 12;
+  render();
+};
 filtersEl.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  kind = b.dataset.kind;
-  filtersEl.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-  shown = 12;
-  render();
+  if (b.id === 'src-toggle') {
+    const open = sourcesEl.hidden;
+    sourcesEl.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    return;
+  }
+  const k = b.dataset.kind;
+  if (k === 'all') ALL.forEach((x) => sel.add(x));
+  else if (sel.size === ALL.length) {
+    // from "everything", a category means "only this"
+    sel.clear();
+    setGroup(k, true);
+  } else setGroup(k, groupState(groups.find((g) => g.k === k)) !== 'on');
+  changed();
+});
+sourcesEl.addEventListener('change', (e) => {
+  const x = e.target;
+  if (x.dataset.group) setGroup(x.dataset.group, x.checked);
+  else if (x.checked) sel.add(x.value);
+  else sel.delete(x.value);
+  changed();
+});
+sourcesEl.addEventListener('click', (e) => {
+  const act = e.target.closest('button')?.dataset.act;
+  if (!act) return;
+  sel.clear();
+  if (act === 'all') ALL.forEach((x) => sel.add(x));
+  changed();
 });
 resultsEl.addEventListener('click', (e) => {
   if (e.target.id === 'more') {

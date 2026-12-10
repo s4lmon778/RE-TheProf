@@ -20,5 +20,7 @@
     "Amdahl's law",
     "context switch",
     "shuffle"
-  ]
+  ],
+  "exclude": [],
+  "search_default": []
 }
