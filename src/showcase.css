@@ -343,94 +343,63 @@ a {
 }
 
 .topics {
-  /* a rail of ticks down the right edge (like a chat outline) on its own frosted strip. Opening it
-     (pointer, keyboard or the tour) widens the strip into one outline panel: a highlight glides to
-     the row under the pointer, ticks swell near the pointer like a dock, and every row shows how
-     many concepts its topic has. */
+  /* a rail of ticks down the right edge (like a chat outline), straight on the word map. Opening it
+     (pointer, keyboard or the tour) slides the topic names out beside their ticks, with no panel
+     behind them. Each row, name and tick together, is one target, and the rows near the pointer
+     magnify like the macOS Dock (--g, 0..1, set per row from the pointer's distance). */
   position: absolute;
   right: clamp(14px, 2.4vw, 40px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 5;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   padding: 8px 0 10px;
-}
-.topics::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 100%;
-  z-index: -1;
-  border-radius: 14px;
-  border: 1px solid rgba(150, 180, 215, 0.12);
-  background: rgba(7, 11, 20, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
-}
-.topics.open::before {
-  width: calc(100% + var(--lw, 160px) + 18px);
-  background: rgba(7, 11, 20, 0.92);
-  border-color: rgba(150, 180, 215, 0.2);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --halo: 0 0 10px rgba(4, 7, 14, 0.95), 0 0 3px rgba(4, 7, 14, 0.9), 0 1px 1px rgba(4, 7, 14, 0.9);
 }
 .topics .cap {
-  margin: 0 10px 4px;
+  margin: 0 10px 6px;
   font: 500 9px/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: right;
   color: var(--faint);
+  text-shadow: var(--halo);
   pointer-events: none;
   transition: color 0.3s;
 }
 .topics.open .cap {
   color: var(--muted);
 }
-/* the gliding highlight behind the row under the pointer */
-.topics .hl {
-  position: absolute;
-  top: 0;
-  left: calc(-1 * (var(--lw, 160px) + 18px) + 6px);
-  right: 6px;
-  height: 24px;
-  z-index: 0;
-  border-radius: 8px;
-  background: linear-gradient(90deg, rgba(94, 231, 255, 0.04), rgba(94, 231, 255, 0.12));
-  box-shadow: inset 0 0 0 1px rgba(94, 231, 255, 0.2);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), height 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
-}
-.topics.open .hl.show {
-  opacity: 1;
-}
 .topics button {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   width: 60px;
-  height: 24px;
+  height: 26px;
   padding: 0 10px;
   border: 0;
   background: none;
   cursor: pointer;
+  --k: calc(1 + 0.5 * var(--g, 0)); /* how much this row is magnified */
+}
+.topics button.hot,
+.topics button.on {
+  z-index: 2; /* a magnified row draws over its neighbours */
 }
 .topics .tick {
   display: block;
-  width: calc(var(--w) * var(--s, 1));
+  width: calc(var(--w) * (1 + 0.9 * var(--g, 0)));
   height: 2px;
   border-radius: 2px;
-  background: rgba(176, 200, 228, 0.42);
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
+  background: rgba(176, 200, 228, 0.5);
+  box-shadow: 0 0 6px rgba(4, 7, 14, 0.8);
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
 }
 .topics.open .tick {
-  background: rgba(176, 200, 228, 0.55);
+  background: rgba(196, 214, 236, 0.65);
 }
 .topics button.hot .tick {
   height: 3px;
@@ -441,51 +410,71 @@ a {
   background: var(--accent);
   box-shadow: 0 0 10px rgba(94, 231, 255, 0.6);
 }
+/* the name: a hit area the full height of the row and as wide as the longest name, so the rows
+   make one solid target with the ticks; the visible text inside it is what magnifies */
 .topics .lbl {
   position: absolute;
-  right: calc(100% - 2px);
-  top: 50%;
+  right: 100%;
+  top: 0;
+  bottom: 0;
+  min-width: var(--lw, 0);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px 0 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.topics.open .lbl {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: calc(var(--i, 0) * 16ms);
+}
+.topics .in {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  white-space: nowrap;
   font: 500 12px var(--mono);
-  color: rgba(190, 206, 226, 0.6);
-  opacity: 0;
-  transform: translate(10px, -50%);
-  pointer-events: none;
-  transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s;
+  color: rgba(214, 226, 240, 0.78);
+  text-shadow: var(--halo);
+  transform-origin: 100% 50%;
+  transform: translateX(10px);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s;
+}
+.topics.open .in {
+  transform: scale(var(--k));
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s;
 }
 .topics .cnt {
   display: inline-block;
   min-width: 2.2ch;
   text-align: right;
   font: 400 10px var(--mono);
-  color: var(--faint);
+  color: rgba(150, 170, 196, 0.75);
   transition: color 0.15s;
 }
-.topics.open .lbl {
-  opacity: 1;
-  transform: translate(0, -50%);
-  transition-delay: calc(var(--i, 0) * 16ms);
-}
-.topics button.hot .lbl {
+.topics button.hot .in {
   color: #fff;
 }
 .topics button.hot .cnt {
   color: var(--muted);
 }
-.topics button.on .lbl {
+.topics button.on .in {
   color: var(--accent);
 }
 /* closed: only the active topic's name stays, as a small tag beside its tick */
 .topics:not(.open) button.on .lbl {
   opacity: 1;
-  transform: translate(0, -50%);
+}
+.topics:not(.open) button.on .in {
+  transform: none;
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(7, 11, 20, 0.85);
   border: 1px solid rgba(94, 231, 255, 0.35);
+  text-shadow: none;
 }
 .topics:not(.open) button.on .cnt {
   display: none;
@@ -1206,9 +1195,7 @@ h2 {
   .topics {
     gap: 6px;
   }
-  .topics::before,
   .topics .cap,
-  .topics .hl,
   .topics .tick {
     display: none;
   }
@@ -1220,6 +1207,7 @@ h2 {
   .topics .lbl,
   .topics:not(.open) button.on .lbl {
     position: static;
+    min-width: 0;
     opacity: 1;
     transform: none;
     pointer-events: auto;
@@ -1231,6 +1219,16 @@ h2 {
   }
   .topics:not(.open) button.on .cnt {
     display: inline-block;
+  }
+  .topics .in,
+  .topics.open .in,
+  .topics:not(.open) button.on .in {
+    transform: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-shadow: none;
+    color: inherit;
   }
   .topics button.on .lbl {
     color: var(--accent);

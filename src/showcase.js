@@ -135,7 +135,9 @@ viewer.addEventListener('close', () => ($('#viewer-frame').src = 'about:blank'))
 const topicsEl = $('#topics');
 const topicKeys = Object.keys(concepts.topics);
 // a rail of ticks down the right edge (like a chat outline): each tick's length is the topic's
-// share of concepts; hovering the rail slides the labels out, the active topic's tick lights up
+// share of concepts. Hovering it slides the names out, straight onto the word map with no panel;
+// each row (name and tick) is one hover and click target, and rows near the pointer magnify like
+// the macOS Dock.
 {
   const sizes = Object.fromEntries(topicKeys.map((k) => [k, concepts.terms.filter((t) => t.topic === k).length]));
   const most = Math.max(1, ...Object.values(sizes));
@@ -143,12 +145,11 @@ const topicKeys = Object.keys(concepts.topics);
     .filter((k) => sizes[k])
     .map(
       (k, i) =>
-        `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}, ${sizes[k]} concepts" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl"><span class="nm">${esc(concepts.topics[k])}</span><b class="cnt">${sizes[k]}</b></span><i class="tick"></i></button>`,
+        `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}, ${sizes[k]} concepts" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl"><span class="in"><span class="nm">${esc(concepts.topics[k])}</span><b class="cnt">${sizes[k]}</b></span></span><i class="tick"></i></button>`,
     )
     .join('');
   topicsEl.insertAdjacentHTML('afterbegin', '<p class="cap" aria-hidden="true">Topics</p>');
-  topicsEl.insertAdjacentHTML('beforeend', '<span class="hl" aria-hidden="true"></span>');
-  // the outline panel opens just wide enough for the longest topic name
+  // every name's hit area is as wide as the longest one, so the rows make one solid target
   requestAnimationFrame(() => {
     const lw = Math.max(0, ...[...topicsEl.querySelectorAll('.lbl')].map((l) => l.offsetWidth));
     topicsEl.style.setProperty('--lw', `${Math.ceil(lw)}px`);
@@ -169,52 +170,45 @@ let pinnedTopic = null;
 // the rail's open state is driven in one place, by the pointer, the keyboard and the tour alike
 const rail = (() => {
   const btns = [...topicsEl.querySelectorAll('button')];
-  const hl = topicsEl.querySelector('.hl');
   let hot = null;
   const open = (v) => topicsEl.classList.toggle('open', v);
-  // glide the highlight to a row; the first time it appears it does not slide in from the top
   const light = (b) => {
     if (hot === b) return;
     hot?.classList.remove('hot');
     hot = b;
-    if (!b) {
-      hl.classList.remove('show');
-      return;
-    }
-    b.classList.add('hot');
-    if (!hl.classList.contains('show')) {
-      hl.style.transition = 'none';
-      hl.style.transform = `translateY(${b.offsetTop}px)`;
-      hl.style.height = `${b.offsetHeight}px`;
-      void hl.offsetWidth;
-      hl.style.transition = '';
-      hl.classList.add('show');
-    } else {
-      hl.style.transform = `translateY(${b.offsetTop}px)`;
-      hl.style.height = `${b.offsetHeight}px`;
-    }
+    b?.classList.add('hot');
   };
-  // dock-style swell: ticks near the pointer grow, falling off over about two rows
+  // Dock magnification: each row swells by a bell curve of its distance to the pointer, about two
+  // rows wide. Only transforms change, never layout, so the rows stay put under the pointer.
+  const centre = (b) => b.offsetTop + b.offsetHeight / 2;
   const near = (y) => {
     for (const b of btns) {
-      const d = (y - (b.offsetTop + b.offsetHeight / 2)) / 28;
-      b.style.setProperty('--s', (1 + 0.85 * Math.exp(-d * d)).toFixed(3));
+      const d = (y - centre(b)) / 30;
+      b.style.setProperty('--g', Math.exp(-d * d).toFixed(3));
     }
   };
-  const relax = () => btns.forEach((b) => b.style.removeProperty('--s'));
+  // the row under the pointer, by position rather than by hit-testing, since magnified rows overlap
+  const at = (y) => btns.reduce((best, b) => (Math.abs(centre(b) - y) < Math.abs(centre(best) - y) ? b : best), btns[0]);
+  const relax = () => btns.forEach((b) => b.style.removeProperty('--g'));
   const close = () => {
     open(false);
     relax();
     light(null);
   };
-  return {btns, open, light, near, relax, close};
+  return {btns, open, light, near, at, relax, close};
 })();
-topicsEl.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && rail.open(true));
+topicsEl.addEventListener('pointerenter', (e) => {
+  if (e.pointerType === 'touch') return;
+  takeOver(); // the visitor has the rail now: the tour must not close it under the pointer
+  rail.open(true);
+});
 topicsEl.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
-  rail.open(true); // also after the tour hands over mid-hover
-  rail.near(e.clientY - topicsEl.getBoundingClientRect().top);
-  const b = e.target.closest('button');
+  takeOver(); // counts as input, so the tour does not come back while the pointer is here
+  rail.open(true);
+  const y = e.clientY - topicsEl.getBoundingClientRect().top;
+  rail.near(y);
+  const b = e.target.closest('button') && rail.at(y);
   if (b && !b.classList.contains('hot')) {
     rail.light(b);
     setTopic(b.dataset.topic);
@@ -225,7 +219,8 @@ topicsEl.addEventListener('pointerleave', () => {
   setTopic(pinnedTopic);
 });
 topicsEl.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
+  // a pointer click goes to the row under it (magnified rows overlap); a key press to the focused one
+  const b = e.target.closest('button') && (e.detail ? rail.at(e.clientY - topicsEl.getBoundingClientRect().top) : e.target.closest('button'));
   if (!b) return;
   pinnedTopic = pinnedTopic === b.dataset.topic ? null : b.dataset.topic;
   setTopic(pinnedTopic ?? b.dataset.topic);
