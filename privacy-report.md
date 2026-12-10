@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 110 files, 97.0 MB.
+Scanned `dist`: 118 files, 97.1 MB.
 
 **Result: PASS** (0 findings)
 
@@ -43,8 +43,8 @@ Scanned `dist`: 110 files, 97.0 MB.
 | `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
 | `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
 | `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
-| `assets/showcase-CtEXbRYE.css` | site build product | 43 KB |
-| `assets/showcase-DqSG5uAG.js` | site build product | 606 KB |
+| `assets/showcase-CUjxcp4w.js` | site build product | 607 KB |
+| `assets/showcase-yYn2o6KW.css` | site build product | 46 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
@@ -56,7 +56,15 @@ Scanned `dist`: 110 files, 97.0 MB.
 | `data/embeddings.json` | site build product | 0 KB |
 | `data/figure-doraemon.png` | site build product | 46 KB |
 | `data/figure-prof.png` | site build product | 55 KB |
-| `data/site.json` | site build product | 2 KB |
+| `data/site.json` | site build product | 3 KB |
+| `data/thumbs/DSC102_Practice_Final_A-p1.webp` | site build product | 10 KB |
+| `data/thumbs/DSC102_Practice_Final_A-p2.webp` | site build product | 10 KB |
+| `data/thumbs/DSC102_Practice_Final_B-p1.webp` | site build product | 10 KB |
+| `data/thumbs/DSC102_Practice_Final_B-p2.webp` | site build product | 9 KB |
+| `data/thumbs/DSC102_Practice_Final_C-p1.webp` | site build product | 10 KB |
+| `data/thumbs/DSC102_Practice_Final_C-p2.webp` | site build product | 9 KB |
+| `data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p1.webp` | site build product | 6 KB |
+| `data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p3.webp` | site build product | 16 KB |
 | `doraemon/index.html` | site build product | 6 KB |
 | `exams/DSC102_Practice_Final_A.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_B.pdf` | agent-generated practice exam (showcase) | 144 KB |

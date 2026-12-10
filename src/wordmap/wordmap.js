@@ -90,6 +90,9 @@ void main() {
   grow *= 1.0 + hiNow * mix(0.45, 0.16, mix(uCloudA, uCloudB, e));
   p.z += hiNow * 0.18;            // ...and lift toward the viewer
   vLens = lens;
+  // angled and vertical words turn level when you look at them: under the magnifier, and when
+  // highlighted (the hovered concept, its relatives, a topic), so every one reads left to right
+  rot *= 1.0 - smoothstep(0.0, 0.55, max(lens * 1.6, hiNow));
 
   vec2 corner = position.xy;
   vec3 v = p + vec3(rot2(rot) * (corner * vec2(w, h) * grow), 0.0);
@@ -391,15 +394,16 @@ export async function createWordMap({canvas, concepts, figureA, figureB, scaleA 
       if (inFig < 0.5 || (e > 0.05 && e < 0.95)) continue;
       const src = e < 0.5 ? aA : aB;
       const W = e < 0.5 ? aWA : aWB;
-      // into the word's own frame (words can sit at any angle)
+      // into the word's own frame (words can sit at any angle); an angled word under the pointer
+      // is drawn level, so it is caught in either pose
       const ang = aRot[i * 2 + (e < 0.5 ? 0 : 1)];
       const ox = fx - src[i * 3];
       const oy = fy - src[i * 3 + 1];
-      const lx = ox * Math.cos(ang) + oy * Math.sin(ang);
-      const ly = -ox * Math.sin(ang) + oy * Math.cos(ang);
-      const dx = Math.abs(lx) - W[i * 2] / 2;
-      const dy = Math.abs(ly) - src[i * 3 + 2] / 2;
-      const dd = Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2;
+      const hw = W[i * 2] / 2;
+      const hh = src[i * 3 + 2] / 2;
+      const box = (lx, ly) => Math.max(Math.abs(lx) - hw, 0) ** 2 + Math.max(Math.abs(ly) - hh, 0) ** 2;
+      let dd = box(ox, oy);
+      if (ang) dd = Math.min(dd, box(ox * Math.cos(ang) + oy * Math.sin(ang), -ox * Math.sin(ang) + oy * Math.cos(ang)));
       if (dd < bd) {
         bd = dd;
         best = i;

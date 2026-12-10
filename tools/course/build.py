@@ -493,6 +493,17 @@ def main():
     exams_out, sol_out = [], None
     if cfg.get("exams") or cfg.get("solutions"):
         (OUT / "exams").mkdir()
+
+    def thumbs(pdf: Path, pages=(1, 2)) -> list[str]:
+        """Page previews for an exam card (tools/thumbs.py); none if PyMuPDF or Pillow is missing."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        try:
+            from thumbs import render
+            return [WEB + "thumbs/" + t.name for t in render(pdf, OUT / "thumbs", pages)]
+        except Exception as err:  # noqa: BLE001 - previews are optional
+            print(f"  (no page previews for {pdf.name}: {err})")
+            return []
+
     for i, e in enumerate(cfg.get("exams") or []):
         src = rel(cfg, e["file"])
         shutil.copy2(src, OUT / "exams" / src.name)
@@ -500,7 +511,7 @@ def main():
         v = e.get("v") or chr(ord("A") + i)
         for page, title, text in extract(src):
             add("exam", f"Practice exam {v}", title, page, f"{href}#page={page}" if page else href, text)
-        exams_out.append({"v": v, "name": e.get("name", "Exam " + v), "href": href, "title": e.get("title", src.stem), "blurb": e.get("blurb", ""), "meta": e.get("meta", [])})
+        exams_out.append({"v": v, "name": e.get("name", "Exam " + v), "href": href, "title": e.get("title", src.stem), "blurb": e.get("blurb", ""), "meta": e.get("meta", []), "thumbs": thumbs(src, tuple(e.get("preview_pages", (1, 2))))})
     if cfg.get("solutions"):
         s = cfg["solutions"]
         src = rel(cfg, s["file"])
@@ -508,7 +519,7 @@ def main():
         href = WEB + "exams/" + src.name
         for page, title, text in extract(src):
             add("solution", "Worked solutions", title, page, f"{href}#page={page}" if page else href, text)
-        sol_out = {"v": s.get("v", "✓"), "href": href, "title": s.get("title", "Worked solutions"), "blurb": s.get("blurb", "")}
+        sol_out = {"v": s.get("v", "✓"), "href": href, "title": s.get("title", "Worked solutions"), "blurb": s.get("blurb", ""), "thumbs": thumbs(src, tuple(s.get("preview_pages", (1, 2))))}
     if not chunks:
         sys.exit("No text found in the materials. Add PDFs, HTML, Markdown, TXT or notebooks under materials/<kind>/.")
 

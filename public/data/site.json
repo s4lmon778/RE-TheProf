@@ -28,6 +28,10 @@
     "9 problems",
     "51 questions",
     "92 pts"
+   ],
+   "thumbs": [
+    "data/thumbs/DSC102_Practice_Final_A-p1.webp",
+    "data/thumbs/DSC102_Practice_Final_A-p2.webp"
    ]
   },
   {
@@ -39,6 +43,10 @@
     "9 problems",
     "51 questions",
     "92 pts"
+   ],
+   "thumbs": [
+    "data/thumbs/DSC102_Practice_Final_B-p1.webp",
+    "data/thumbs/DSC102_Practice_Final_B-p2.webp"
    ]
   },
   {
@@ -50,6 +58,10 @@
     "9 problems",
     "51 questions",
     "92 pts"
+   ],
+   "thumbs": [
+    "data/thumbs/DSC102_Practice_Final_C-p1.webp",
+    "data/thumbs/DSC102_Practice_Final_C-p2.webp"
    ]
   }
  ],
@@ -57,7 +69,11 @@
   "v": "A·B·C",
   "href": "exams/DSC102_Practice_Finals_Worked_Solutions.pdf",
   "title": "Worked solutions, all three finals",
-  "blurb": "All 153 answers with the reasoning, the takeaway and the trap, each linked to the lecture page it comes from."
+  "blurb": "All 153 answers with the reasoning, the takeaway and the trap, each linked to the lecture page it comes from.",
+  "thumbs": [
+   "data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p1.webp",
+   "data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p3.webp"
+  ]
  },
  "suggest": [
   "KV cache",

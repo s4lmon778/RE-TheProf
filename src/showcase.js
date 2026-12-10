@@ -62,10 +62,19 @@ if (!EXAMS.length && !SOL) {
   $('#finals').remove();
   document.querySelector('.topbar a[href="#finals"]')?.remove();
 } else {
+  // a stack of real pages from the PDF (pre-rendered thumbnails); it fans out on hover and opens
+  // the viewer on click. Without thumbnails the card shows its big outlined letter instead.
+  const peek = (f, title, ver) =>
+    f.thumbs?.length
+      ? `<button class="peek" type="button" data-view="${esc(f.href)}" data-title="${esc(title)}" aria-label="Preview ${esc(title)}">
+        ${[...f.thumbs].reverse().map((t, i, a) => `<img src="${esc(asset(t))}" alt="" loading="lazy" decoding="async" class="pg pg${a.length - 1 - i}" />`).join('')}
+        <span class="ver-badge">${esc(ver)}</span><span class="peek-hint">Preview ↗</span>
+      </button>`
+      : `<p class="ver">${esc(ver)}</p>`;
   $('#cards').innerHTML =
     EXAMS.map(
-      (f) => `<article class="card">
-      <p class="ver">${esc(f.v || '')}</p>
+      (f) => `<article class="card${f.thumbs?.length ? ' has-peek' : ''}">
+      ${peek(f, `${f.name || `Final ${f.v}`} · ${f.title}`, f.v || '')}
       <h3>${esc(f.name || `Final ${f.v}`)} · ${esc(f.title)}</h3>
       <p>${esc(f.blurb || '')}</p>
       ${f.meta?.length ? `<div class="meta">${f.meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
@@ -76,8 +85,8 @@ if (!EXAMS.length && !SOL) {
     </article>`,
     ).join('') +
     (SOL
-      ? `<article class="card sol">
-    <p class="ver">${esc(SOL.v || '✓')}</p>
+      ? `<article class="card sol${SOL.thumbs?.length ? ' has-peek' : ''}">
+    ${peek(SOL, SOL.title, SOL.v || '✓')}
     <div><h3>${esc(SOL.title)}</h3><p>${esc(SOL.blurb || '')}</p></div>
     <div class="acts">
       <button class="btn primary" data-view="${esc(SOL.href)}" data-title="${esc(SOL.title)}">View</button>
@@ -111,10 +120,19 @@ viewer.addEventListener('close', () => ($('#viewer-frame').src = 'about:blank'))
 // ------------------------------------------------------------------ topics
 const topicsEl = $('#topics');
 const topicKeys = Object.keys(concepts.topics);
-topicsEl.innerHTML = topicKeys
-  .filter((k) => concepts.terms.some((t) => t.topic === k))
-  .map((k) => `<button type="button" data-topic="${k}">${esc(concepts.topics[k])}</button>`)
-  .join('');
+// a rail of ticks down the right edge (like a chat outline): each tick's length is the topic's
+// share of concepts; hovering the rail slides the labels out, the active topic's tick lights up
+{
+  const sizes = Object.fromEntries(topicKeys.map((k) => [k, concepts.terms.filter((t) => t.topic === k).length]));
+  const most = Math.max(1, ...Object.values(sizes));
+  topicsEl.innerHTML = topicKeys
+    .filter((k) => sizes[k])
+    .map(
+      (k, i) =>
+        `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl">${esc(concepts.topics[k])}</span><i class="tick"></i></button>`,
+    )
+    .join('');
+}
 
 // ------------------------------------------------------------------ highlight priority: hover > topic > search
 const hi = {hover: null, topic: null, search: null};
@@ -348,7 +366,7 @@ const tourFrame = () => {
   } else if (s.topic) {
     const b = topicsEl.querySelector(`[data-topic="${s.topic}"]`);
     if (b) {
-      const r = b.getBoundingClientRect();
+      const r = (b.querySelector('.tick') || b).getBoundingClientRect();
       tx = r.left + r.width / 2;
       ty = r.top + r.height / 2;
       if (sinceStep > 1.3) setTopic(s.topic);

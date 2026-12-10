@@ -335,7 +335,7 @@ a {
 }
 
 .topics {
-  /* a column of topic labels down the right edge of the word map */
+  /* a rail of ticks down the right edge (like a chat outline); labels slide out on hover */
   position: absolute;
   right: clamp(14px, 2.4vw, 40px);
   top: 50%;
@@ -344,28 +344,76 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
-}
-.topics button:hover,
-.topics button.on {
-  transform: translateX(-4px);
+  padding: 8px 0;
 }
 .topics button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 52px; /* the hit area: generous, so the rail is easy to catch */
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.topics .tick {
+  display: block;
+  width: var(--w);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(170, 196, 224, 0.5);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
+}
+.topics:hover .tick {
+  background: rgba(190, 212, 236, 0.6);
+}
+.topics button:hover .tick,
+.topics button:focus-visible .tick,
+.topics button.on .tick {
+  width: calc(var(--w) + 14px);
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(94, 231, 255, 0.55);
+}
+.topics .lbl {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  white-space: nowrap;
   font: 500 12px var(--mono);
   color: var(--muted);
-  background: rgba(8, 13, 24, 0.6);
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(8, 13, 24, 0.82);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 11px;
-  cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.25s var(--ease-state);
+  opacity: 0;
+  transform: translate(8px, -50%);
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s, border-color 0.2s;
 }
-.topics button:hover,
-.topics button.on {
-  color: var(--accent);
-  border-color: rgba(94, 231, 255, 0.55);
-  background: rgba(94, 231, 255, 0.08);
+/* the whole outline appears while the pointer is on the rail, one after another */
+.topics:hover .lbl,
+.topics:focus-within .lbl {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+  transition-delay: calc(var(--i, 0) * 18ms);
+}
+.topics button.on .lbl {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.topics button:hover .lbl,
+.topics button:focus-visible .lbl,
+.topics button.on .lbl {
+  color: var(--ink);
+  border-color: rgba(94, 231, 255, 0.5);
+}
+.topics button:focus-visible {
+  outline: none;
 }
 
 .tourchip {
@@ -829,6 +877,108 @@ h2 {
   -webkit-text-stroke: 1px rgba(94, 231, 255, 0.55);
   margin: 0 0 18px;
 }
+/* page preview: a little stack of the real PDF pages */
+.peek {
+  position: relative;
+  display: block;
+  height: 190px;
+  margin: -6px -6px 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(94, 231, 255, 0.08), transparent 70%);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.peek .pg {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 58%;
+  aspect-ratio: 612 / 792;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform-origin: 50% 100%;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s;
+}
+.peek .pg0 {
+  transform: translateX(-56%) rotate(-3deg);
+  z-index: 2;
+}
+.peek .pg1 {
+  transform: translateX(-44%) rotate(4deg) translateY(6px);
+  filter: brightness(0.72);
+  z-index: 1;
+}
+.card:hover .peek .pg0,
+.peek:focus-visible .pg0 {
+  transform: translateX(-88%) rotate(-7deg) translateY(-4px);
+}
+.card:hover .peek .pg1,
+.peek:focus-visible .pg1 {
+  transform: translateX(-14%) rotate(6deg) translateY(-8px);
+  filter: brightness(1);
+}
+.peek::after {
+  /* the page runs off the bottom of the card: fade it into the card */
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  background: linear-gradient(transparent, rgba(10, 16, 29, 0.96));
+  z-index: 3;
+  pointer-events: none;
+}
+.ver-badge {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  z-index: 4;
+  font: 700 46px/1 var(--display);
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(94, 231, 255, 0.75);
+  text-shadow: 0 2px 18px rgba(4, 8, 16, 0.9);
+}
+.peek-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.card:hover .peek-hint,
+.peek:focus-visible .peek-hint {
+  opacity: 1;
+  transform: none;
+}
+.card.sol .peek {
+  flex: none;
+  width: 230px;
+  height: 140px;
+  margin: -8px 0;
+}
+.card.sol .peek .pg {
+  width: 40%;
+  top: 14px;
+  left: 64%;
+}
+.card.sol .ver-badge {
+  font-size: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek .pg {
+    transition: none;
+  }
+}
 .card h3 {
   font: 600 20px/1.25 var(--display);
   margin: 0 0 8px;
@@ -973,6 +1123,29 @@ h2 {
     justify-content: center;
     order: 2;
     padding: 8px 16px 28px;
+  }
+  /* phones have no hover: the rail becomes a row of labelled chips */
+  .topics {
+    gap: 6px;
+  }
+  .topics button {
+    width: auto;
+    height: auto;
+  }
+  .topics .tick {
+    display: none;
+  }
+  .topics .lbl {
+    position: static;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    border-radius: 999px;
+    padding: 6px 11px;
+  }
+  .topics:hover .lbl,
+  .topics button.on .lbl {
+    transform: none;
   }
   .tourchip {
     display: none;
