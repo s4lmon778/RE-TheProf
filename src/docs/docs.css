@@ -367,9 +367,6 @@ h4 {
 .key[aria-pressed='true'] .prog {
   opacity: 1;
 }
-.flow.held .key[aria-pressed='true'] .prog::after {
-  transform: scaleX(1); /* taken over: the line just shows the key is selected */
-}
 .key:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -463,43 +460,6 @@ h4 {
 .stage-count b {
   font-weight: 500;
   color: var(--accent);
-}
-.stage-play {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 11px 0 9px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: #fff;
-  font: 500 11px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-.stage-play:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.stage-play .i-pause,
-.stage-play .i-play {
-  display: none;
-  width: 9px;
-  height: 10px;
-}
-.stage-play .i-pause {
-  background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px 9px);
-}
-.stage-play .i-play {
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-.stage-play[aria-pressed='true'] .i-pause,
-.stage-play[aria-pressed='false'] .i-play {
-  display: block;
 }
 .details {
   display: grid; /* every phase sits in the same cell, so the panel never changes height */

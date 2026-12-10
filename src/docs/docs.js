@@ -32,9 +32,10 @@ copyBtn.addEventListener('click', async () => {
 // ------------------------------------------------------------------ pipeline walkthrough
 // The strip plays through the eight phases by itself, like the teardown kit's auto tour: the
 // active key lifts out, a hairline under it fills while it dwells, gates already passed fill in and
-// the next one pulses, and the panel below shows the phase and what its gate checks. Pointing at
-// the walkthrough freezes it; choosing a key takes over for a while; the button pauses it outright.
-// It only runs while it is on screen.
+// the next one pulses, and the panel below shows the phase and what its gate checks. While the
+// pointer (or keyboard focus) is on it, it stops where it is, line and all; pointing at a key shows
+// that phase. Leave and it plays on from there. A tap on a touch screen holds the phase a while,
+// since there is no "leave". It only runs while it is on screen.
 {
   const flow = document.querySelector('.flow');
   const keys = [...flow.querySelectorAll('.key')];
@@ -42,14 +43,13 @@ copyBtn.addEventListener('click', async () => {
   const groups = [...flow.querySelectorAll('.grp')];
   const details = [...flow.querySelectorAll('.detail')];
   const count = flow.querySelector('.stage-count b');
-  const play = flow.querySelector('.stage-play');
   const DWELL = 7000; // about a phase's description plus its gate, read at an easy pace
-  const HOLD = 20000; // after someone picks a phase, it waits this long before playing on
+  const HOLD = 15000; // after a tap on a touch screen, it waits this long before playing on
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = -1;
   let elapsed = 0;
-  let userPaused = reduced;
   let hovering = false;
+  let focused = false;
   let heldUntil = 0;
   let onScreen = false;
 
@@ -77,20 +77,13 @@ copyBtn.addEventListener('click', async () => {
     count.textContent = keys[i].dataset.n;
     flow.classList.toggle('looping', i === keys.length - 1);
   };
-  const paint = () => {
-    play.setAttribute('aria-pressed', String(!userPaused));
-    play.setAttribute('aria-label', userPaused ? 'Play the walkthrough' : 'Pause the walkthrough');
-    play.querySelector('.lbl').textContent = userPaused ? 'Paused' : 'Auto';
-  };
-  const take = (i) => {
-    show(i);
-    heldUntil = performance.now() + HOLD;
-  };
-
   keys.forEach((k, i) => {
-    k.addEventListener('click', () => take(i));
-    k.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && take(i));
-    k.addEventListener('focus', () => take(i));
+    k.addEventListener('pointerup', (e) => {
+      show(i);
+      if (e.pointerType !== 'mouse') heldUntil = performance.now() + HOLD;
+    });
+    k.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(i));
+    k.addEventListener('focus', () => show(i));
     k.addEventListener('keydown', (e) => {
       const j = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1}[e.key];
       if (j == null) return;
@@ -100,22 +93,17 @@ copyBtn.addEventListener('click', async () => {
   });
   flow.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (hovering = true));
   flow.addEventListener('pointerleave', () => (hovering = false));
-  play.addEventListener('click', () => {
-    userPaused = !userPaused;
-    heldUntil = 0;
-    paint();
-  });
+  flow.addEventListener('focusin', (e) => (focused = e.target.matches(':focus-visible'))); // keyboard only; a click's focus doesn't count
+  flow.addEventListener('focusout', (e) => (focused = flow.contains(e.relatedTarget)));
   new IntersectionObserver(([e]) => (onScreen = e.isIntersecting), {threshold: 0.35}).observe(flow);
 
   show(0, false);
-  paint();
   let last = performance.now();
   const tick = (now) => {
     const dt = Math.min(100, now - last);
     last = now;
-    const held = userPaused || now < heldUntil;
-    flow.classList.toggle('held', held);
-    if (onScreen && !held && !hovering && document.visibilityState === 'visible') {
+    const still = reduced || hovering || focused || now < heldUntil;
+    if (onScreen && !still && document.visibilityState === 'visible') {
       elapsed += dt;
       keys[cur].querySelector('.prog').style.setProperty('--p', Math.min(1, elapsed / DWELL).toFixed(4));
       if (elapsed >= DWELL) show((cur + 1) % keys.length);
