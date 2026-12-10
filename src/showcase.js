@@ -511,7 +511,25 @@ statusEl.textContent = '';
 
 let mode = 'keyword';
 let last = {q: '', res: []};
-let shown = 12;
+let page = 0;
+const PER = 12; // results per page
+// the pager sits under the list: ‹ 1 … 4 5 6 … 12 ›
+const pagerEl = document.createElement('nav');
+pagerEl.className = 'pager';
+pagerEl.setAttribute('aria-label', 'Result pages');
+pagerEl.hidden = true;
+resultsEl.after(pagerEl);
+const pageList = (n, cur) => {
+  const want = new Set([0, n - 1, cur - 1, cur, cur + 1]);
+  if (cur < 3) [1, 2, 3].forEach((i) => want.add(i));
+  if (cur > n - 4) [n - 2, n - 3, n - 4].forEach((i) => want.add(i));
+  const out = [];
+  [...want].filter((i) => i >= 0 && i < n).sort((a, b) => a - b).forEach((i, k, a) => {
+    if (k && i - a[k - 1] > 1) out.push(i - a[k - 1] === 2 ? i - 1 : null);
+    out.push(i);
+  });
+  return out;
+};
 const KIND_LABEL = {
   lecture: 'Lecture',
   assignment: 'Assignment',
@@ -602,16 +620,20 @@ const render = () => {
   if (!q) {
     resultsEl.innerHTML = '';
     statusEl.textContent = '';
+    pagerEl.hidden = true;
     return;
   }
+  const pages = Math.max(1, Math.ceil(filtered.length / PER));
+  page = Math.min(page, pages - 1);
+  const from = page * PER;
   const scope = allOn() ? '' : ` · in ${sel.size} of ${ALL.length} sources`;
   statusEl.textContent = filtered.length
-    ? `${filtered.length} passages${scope} · ${mode === 'semantic' ? 'ranked by meaning' : 'ranked by keyword match'}`
+    ? `${pages > 1 ? `${from + 1}–${Math.min(from + PER, filtered.length)} of ` : ''}${filtered.length} passages${scope} · ${mode === 'semantic' ? 'ranked by meaning' : 'ranked by keyword match'}`
     : allOn()
       ? `Nothing for “${q}”. ${mode === 'keyword' ? 'Try Semantic mode, which matches by meaning.' : 'Try a shorter phrase.'}`
       : `Nothing for “${q}” in the chosen sources. Add more under Sources, or pick All.`;
   resultsEl.innerHTML = filtered
-    .slice(0, shown)
+    .slice(from, from + PER)
     .map(({id}) => {
       const c = search.chunks[id];
       const href = /^https?:/.test(c.url) ? c.url : `${BASE}${c.url}`;
@@ -624,11 +646,23 @@ const render = () => {
       </a></li>`;
     })
     .join('');
-  if (filtered.length > shown) resultsEl.insertAdjacentHTML('beforeend', `<li><button class="more" type="button" id="more">Show ${Math.min(12, filtered.length - shown)} more</button></li>`);
+  pagerEl.hidden = pages < 2;
+  pagerEl.innerHTML =
+    pages < 2
+      ? ''
+      : `<button type="button" class="pg-step" data-page="${page - 1}" aria-label="Previous page"${page ? '' : ' disabled'}>‹</button>` +
+        pageList(pages, page)
+          .map((i) =>
+            i === null
+              ? '<span class="pg-gap" aria-hidden="true">…</span>'
+              : `<button type="button" data-page="${i}" aria-label="Page ${i + 1}"${i === page ? ' aria-current="page"' : ''}>${i + 1}</button>`,
+          )
+          .join('') +
+        `<button type="button" class="pg-step" data-page="${page + 1}" aria-label="Next page"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
 };
 const setGroup = (k, on) => groups.find((g) => g.k === k).docs.forEach((d) => (on ? sel.add(`${k}|${d}`) : sel.delete(`${k}|${d}`)));
 const changed = () => {
-  shown = 12;
+  page = 0;
   render();
 };
 filtersEl.addEventListener('click', (e) => {
@@ -663,11 +697,14 @@ sourcesEl.addEventListener('click', (e) => {
   if (act === 'all') ALL.forEach((x) => sel.add(x));
   changed();
 });
-resultsEl.addEventListener('click', (e) => {
-  if (e.target.id === 'more') {
-    shown += 12;
-    render();
-  }
+pagerEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-page]');
+  if (!b || b.disabled || b.getAttribute('aria-current')) return;
+  page = +b.dataset.page;
+  render();
+  // keep the reader at the top of the new page, and keep the keyboard on the pager
+  if (statusEl.getBoundingClientRect().top < 0) statusEl.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+  pagerEl.querySelector('[aria-current]')?.focus({preventScroll: true});
 });
 
 let seq = 0;
@@ -680,7 +717,7 @@ async function runQuery(q, setInput = false) {
   q = q.trim();
   syncHash(q);
   const my = ++seq;
-  shown = 12;
+  page = 0;
   if (!q) {
     last = {q: '', res: []};
     hi.search = null;
