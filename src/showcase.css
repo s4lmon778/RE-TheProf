@@ -1294,15 +1294,97 @@ h2 {
     radial-gradient(circle at 12px 8px, currentColor 0 1.7px, transparent 2.3px);
 }
 
-/* course page with nothing built yet: the loading card explains how to build it */
+/* course page with nothing built yet: the controls that need data go away, and a card where the
+   word map would be says how to build it */
+.showcase.empty .morph,
+.showcase.empty .stats,
+.showcase.empty .hint,
+.showcase.empty .topics,
+.showcase.empty .tourchip,
+.showcase.empty #search,
+.showcase.empty #finals,
+.showcase.empty .topbar nav a[href='#search'],
+.showcase.empty .topbar nav a[href='#finals'] {
+  display: none;
+}
 .showcase.empty .loading {
   opacity: 1;
-  max-width: 560px;
-  line-height: 1.6;
-  text-align: left;
   pointer-events: auto;
 }
-.showcase.empty .loading code {
+.loading.empty-card {
+  inset: auto;
+  right: clamp(20px, 6vw, 96px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(460px, 42vw);
+  display: block;
+  padding: 28px 28px 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  font: 400 15px/1.6 var(--body);
+  letter-spacing: normal;
+  color: var(--muted);
+  text-align: left;
+  z-index: 6;
+}
+.loading.empty-card > * {
+  /* the loading box is a centring grid elsewhere; in the card everything sits on the left edge */
+  justify-self: stretch;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  text-align: left;
+}
+.loading.empty-card > .btn {
+  display: inline-block;
+}
+.empty-card .eyebrow {
+  margin: 0 0 10px;
+}
+.empty-card h2 {
+  margin: 0 0 10px;
+  font: 600 24px/1.2 var(--display);
+  color: var(--ink);
+}
+.empty-card p {
+  margin: 0 0 14px;
+}
+.empty-card pre {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.35);
+  overflow-x: auto;
+}
+.empty-card pre code {
+  font: 500 13px/1.7 var(--mono);
+  color: var(--ink);
+}
+.empty-card p code {
   font: 500 13px var(--mono);
   color: var(--accent);
+}
+.empty-card .fine {
+  font-size: 13px;
+  color: var(--faint);
+}
+@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  /* narrow screens: the card flows under the copy instead of floating beside it */
+  .loading.empty-card {
+    position: relative;
+    order: 2;
+    right: auto;
+    top: auto;
+    transform: none;
+    width: auto;
+    margin: 28px 20px 48px;
+  }
+  .showcase.empty #wordmap {
+    display: none;
+  }
 }

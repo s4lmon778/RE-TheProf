@@ -17,7 +17,21 @@ try {
 } catch (err) {
   console.error(err);
   document.body.classList.add('empty');
-  $('#loading').innerHTML = document.body.dataset.empty || 'The course data could not load.';
+  const box = $('#loading');
+  if (document.body.dataset.empty === 'course') {
+    // a self-built course page with nothing built yet: say how to build it, in place of the word map
+    box.classList.add('empty-card');
+    box.innerHTML = `<p class="eyebrow">Nothing built yet</p>
+      <h2>Build your course to fill this page.</h2>
+      <p>The word map, search and exams all come from <code>my-course/</code>. In your clone of the repo:</p>
+      <pre><code>cp -r examples/sample-course my-course
+npm run course
+npm run dev</code></pre>
+      <p class="fine">Then open <code>/course/</code> on the dev server. Your course stays on your machine.</p>
+      <a class="btn primary" href="../#run">How to build yours →</a>`;
+  } else {
+    box.textContent = 'The course data could not load.';
+  }
   throw err;
 }
 const asset = (rel) => (/^https?:/.test(rel) ? rel : `${BASE}${rel}`);
