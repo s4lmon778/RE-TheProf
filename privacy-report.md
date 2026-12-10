@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 118 files, 97.1 MB.
+Scanned `dist`: 128 files, 97.2 MB.
 
 **Result: PASS** (0 findings)
 
@@ -9,6 +9,7 @@ Scanned `dist`: 118 files, 97.1 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
+| `apple-touch-icon.png` | site build product | 8 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
@@ -34,8 +35,8 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-C80_iCDf.js` | site build product | 72 KB |
-| `assets/main-uu9qlAas.css` | site build product | 24 KB |
+| `assets/main-NBMiUmW8.js` | site build product | 72 KB |
+| `assets/main-p5p6CfbI.css` | site build product | 24 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -43,13 +44,13 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
 | `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
 | `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
-| `assets/showcase-2WCOZf7W.js` | site build product | 609 KB |
-| `assets/showcase-pPPKqNFn.css` | site build product | 48 KB |
+| `assets/showcase-Cy7NOfpn.css` | site build product | 48 KB |
+| `assets/showcase-etMkwTdj.js` | site build product | 609 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
 | `assets/transformers.web-BH4Y3vex.js` | site build product | 580 KB |
-| `course/index.html` | site build product | 5 KB |
+| `course/index.html` | site build product | 6 KB |
 | `data/chunks.json` | site build product | 698 KB |
 | `data/concepts.json` | site build product | 24 KB |
 | `data/embeddings.bin` | site build product | 406 KB |
@@ -65,13 +66,21 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `data/thumbs/DSC102_Practice_Final_C-p2.webp` | site build product | 9 KB |
 | `data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p1.webp` | site build product | 6 KB |
 | `data/thumbs/DSC102_Practice_Finals_Worked_Solutions-p3.webp` | site build product | 16 KB |
-| `doraemon/index.html` | site build product | 6 KB |
+| `doraemon/index.html` | site build product | 7 KB |
 | `exams/DSC102_Practice_Final_A.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_B.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Final_C.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Finals_Worked_Solutions.pdf` | agent-generated practice exam (showcase) | 164 KB |
-| `favicon.svg` | site build product | 0 KB |
-| `index.html` | site build product | 14 KB |
+| `favicon-16.png` | site build product | 1 KB |
+| `favicon-32.png` | site build product | 2 KB |
+| `favicon.ico` | site build product | 3 KB |
+| `favicon.svg` | site build product | 1 KB |
+| `icon-192.png` | site build product | 8 KB |
+| `icon-512.png` | site build product | 26 KB |
+| `icon-maskable-512.png` | site build product | 19 KB |
+| `index.html` | site build product | 15 KB |
+| `logo-light.svg` | site build product | 1 KB |
+| `logo.svg` | site build product | 1 KB |
 | `materials/Course_Info/assignments.html` | course-material (public course site) | 16 KB |
 | `materials/Course_Info/Home.html` | course-material (public course site) | 20 KB |
 | `materials/Course_Info/lectures.html` | course-material (public course site) | 18 KB |
@@ -126,3 +135,4 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `materials/page-text/PA3/Instructions.txt` | course-material text (extracted from public course pages) | 3 KB |
 | `materials/page-text/PA4/Instructions.txt` | course-material text (extracted from public course pages) | 2 KB |
 | `materials/page-text/PA5/Instructions.txt` | course-material text (extracted from public course pages) | 1 KB |
+| `site.webmanifest` | site build product | 1 KB |

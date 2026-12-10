@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#04060c"/><circle cx="32" cy="32" r="19" fill="none" stroke="#5ee7ff" stroke-width="4"/><circle cx="32" cy="32" r="6" fill="#5ee7ff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="210 212 832 832"><style>.ring{fill:none;stroke:#14223b}.arrow,.bars{fill:#14223b}@media (prefers-color-scheme:dark){.ring{stroke:#e9ecf2}.arrow,.bars{fill:#e9ecf2}}</style>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d675"/><stop offset=".55" stop-color="#c99a33"/><stop offset="1" stop-color="#a97b1f"/></linearGradient></defs>
+<path class="ring" d="M957.5,459.1 A372.0,372.0 0 1 1 777.3,288.2" stroke-width="78" stroke-linecap="butt"/>
+<path class="arrow" d="M818.5,195.5 L937.3,410.0 L731.3,391.5 Q817.6,309.1 818.5,195.5Z"/>
+<path d="M565,774 C561,722 541,692 515,660 A144,144 0 1 1 735,660 C709,692 689,722 685,774" fill="none" stroke="url(#g)" stroke-width="50" stroke-linecap="butt"/>
+<g class="bars"><rect x="546" y="792" width="160" height="34" rx="17"/><rect x="571" y="842" width="110" height="30" rx="15"/></g>
+</svg>

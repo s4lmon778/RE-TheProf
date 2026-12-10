@@ -86,9 +86,17 @@ a {
   pointer-events: auto;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font: 600 15px var(--display);
   letter-spacing: 0.02em;
   text-decoration: none;
+}
+.brand .mark {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 .topbar nav {
   display: flex;
