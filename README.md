@@ -16,7 +16,7 @@ then writes new practice exams with every answer tied to the slide it comes from
 [![Deploy](https://github.com/s4lmon778/RE-TheProf/actions/workflows/pages.yml/badge.svg)](https://github.com/s4lmon778/RE-TheProf/actions/workflows/pages.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-14223b)
 
-<a href="https://s4lmon778.github.io/RE-TheProf/doraemon/"><img src=".github/readme/showcase.jpg" alt="RE-TheDoraemonMan: 195 DSC102 concepts set in the shape of the professor" width="100%"></a>
+<a href="https://s4lmon778.github.io/RE-TheProf/doraemon/"><img src=".github/readme/showcase.jpg" alt="RE-TheDoraemonMan: 195 DSC102 concepts set in the shape of Doraemon" width="100%"></a>
 
 <table>
   <tr>
