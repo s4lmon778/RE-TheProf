@@ -129,10 +129,11 @@ const topicKeys = Object.keys(concepts.topics);
     .filter((k) => sizes[k])
     .map(
       (k, i) =>
-        `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl">${esc(concepts.topics[k])}</span><i class="tick"></i></button>`,
+        `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}, ${sizes[k]} concepts" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl"><span class="nm">${esc(concepts.topics[k])}</span><b class="cnt">${sizes[k]}</b></span><i class="tick"></i></button>`,
     )
     .join('');
   topicsEl.insertAdjacentHTML('afterbegin', '<p class="cap" aria-hidden="true">Topics</p>');
+  topicsEl.insertAdjacentHTML('beforeend', '<span class="hl" aria-hidden="true"></span>');
   // the outline panel opens just wide enough for the longest topic name
   requestAnimationFrame(() => {
     const lw = Math.max(0, ...[...topicsEl.querySelectorAll('.lbl')].map((l) => l.offsetWidth));
@@ -151,16 +152,96 @@ const setTopic = (k) => {
   applyHi();
 };
 let pinnedTopic = null;
-topicsEl.addEventListener('mouseover', (e) => {
+// the rail's open state is driven in one place, by the pointer, the keyboard and the tour alike
+const rail = (() => {
+  const btns = [...topicsEl.querySelectorAll('button')];
+  const hl = topicsEl.querySelector('.hl');
+  let hot = null;
+  const open = (v) => topicsEl.classList.toggle('open', v);
+  // glide the highlight to a row; the first time it appears it does not slide in from the top
+  const light = (b) => {
+    if (hot === b) return;
+    hot?.classList.remove('hot');
+    hot = b;
+    if (!b) {
+      hl.classList.remove('show');
+      return;
+    }
+    b.classList.add('hot');
+    if (!hl.classList.contains('show')) {
+      hl.style.transition = 'none';
+      hl.style.transform = `translateY(${b.offsetTop}px)`;
+      hl.style.height = `${b.offsetHeight}px`;
+      void hl.offsetWidth;
+      hl.style.transition = '';
+      hl.classList.add('show');
+    } else {
+      hl.style.transform = `translateY(${b.offsetTop}px)`;
+      hl.style.height = `${b.offsetHeight}px`;
+    }
+  };
+  // dock-style swell: ticks near the pointer grow, falling off over about two rows
+  const near = (y) => {
+    for (const b of btns) {
+      const d = (y - (b.offsetTop + b.offsetHeight / 2)) / 28;
+      b.style.setProperty('--s', (1 + 0.85 * Math.exp(-d * d)).toFixed(3));
+    }
+  };
+  const relax = () => btns.forEach((b) => b.style.removeProperty('--s'));
+  const close = () => {
+    open(false);
+    relax();
+    light(null);
+  };
+  return {btns, open, light, near, relax, close};
+})();
+topicsEl.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && rail.open(true));
+topicsEl.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  rail.open(true); // also after the tour hands over mid-hover
+  rail.near(e.clientY - topicsEl.getBoundingClientRect().top);
   const b = e.target.closest('button');
-  if (b) setTopic(b.dataset.topic);
+  if (b && !b.classList.contains('hot')) {
+    rail.light(b);
+    setTopic(b.dataset.topic);
+  }
 });
-topicsEl.addEventListener('mouseleave', () => setTopic(pinnedTopic));
+topicsEl.addEventListener('pointerleave', () => {
+  rail.close();
+  setTopic(pinnedTopic);
+});
 topicsEl.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   pinnedTopic = pinnedTopic === b.dataset.topic ? null : b.dataset.topic;
+  setTopic(pinnedTopic ?? b.dataset.topic);
+});
+// keyboard: tab in, arrow keys move through the outline, Escape closes it
+topicsEl.addEventListener('focusin', (e) => {
+  const b = e.target.closest('button');
+  if (!b || !b.matches(':focus-visible')) return;
+  rail.open(true);
+  rail.light(b);
+  rail.near(b.offsetTop + b.offsetHeight / 2);
+  setTopic(b.dataset.topic);
+});
+topicsEl.addEventListener('focusout', (e) => {
+  if (topicsEl.contains(e.relatedTarget) || topicsEl.matches(':hover')) return;
+  rail.close();
   setTopic(pinnedTopic);
+});
+topicsEl.addEventListener('keydown', (e) => {
+  const i = rail.btns.indexOf(document.activeElement);
+  if (i < 0) return;
+  const j = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rail.btns.length - 1}[e.key];
+  if (j != null) {
+    e.preventDefault();
+    rail.btns[(j + rail.btns.length) % rail.btns.length].focus();
+  } else if (e.key === 'Escape') {
+    document.activeElement.blur();
+    rail.close();
+    setTopic(pinnedTopic);
+  }
 });
 
 // ------------------------------------------------------------------ tooltip
@@ -298,6 +379,7 @@ function takeOver() {
   if (!tour.on) return;
   tour.on = false;
   cur.classList.remove('on', 'press');
+  rail.close();
   setTopic(pinnedTopic);
   hoverTerm(null);
   showTip(null);
@@ -342,6 +424,7 @@ const tourFrame = () => {
     hoverTerm(null);
     showTip(null);
     setTopic(null);
+    rail.close();
   }
   let tx = tour.x;
   let ty = tour.y;
@@ -375,6 +458,12 @@ const tourFrame = () => {
       const r = (b.querySelector('.tick') || b).getBoundingClientRect();
       tx = r.left + r.width / 2;
       ty = r.top + r.height / 2;
+      if (sinceStep > 0.9) {
+        // the tour shows the outline the way a visitor would see it
+        rail.open(true);
+        rail.near(tour.y - topicsEl.getBoundingClientRect().top);
+        rail.light(b);
+      }
       if (sinceStep > 1.3) setTopic(s.topic);
       press = sinceStep > 1.2 && sinceStep < 1.45;
     }

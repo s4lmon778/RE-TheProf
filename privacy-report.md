@@ -34,8 +34,8 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-BndI0Gyt.js` | site build product | 70 KB |
-| `assets/main-DagR364w.css` | site build product | 24 KB |
+| `assets/main-C80_iCDf.js` | site build product | 72 KB |
+| `assets/main-uu9qlAas.css` | site build product | 24 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -43,8 +43,8 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
 | `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
 | `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
-| `assets/showcase-0CcsQwgL.js` | site build product | 607 KB |
-| `assets/showcase-pi2UkUgU.css` | site build product | 47 KB |
+| `assets/showcase-2WCOZf7W.js` | site build product | 609 KB |
+| `assets/showcase-pPPKqNFn.css` | site build product | 48 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
@@ -71,7 +71,7 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `exams/DSC102_Practice_Final_C.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Finals_Worked_Solutions.pdf` | agent-generated practice exam (showcase) | 164 KB |
 | `favicon.svg` | site build product | 0 KB |
-| `index.html` | site build product | 15 KB |
+| `index.html` | site build product | 14 KB |
 | `materials/Course_Info/assignments.html` | course-material (public course site) | 16 KB |
 | `materials/Course_Info/Home.html` | course-material (public course site) | 20 KB |
 | `materials/Course_Info/lectures.html` | course-material (public course site) | 18 KB |

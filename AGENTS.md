@@ -4,7 +4,7 @@ You are an agent helping a student build realistic practice exams for one course
 
 This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below are in `pipeline/templates/`.
 
-**Your job is the practice exams, not the website.** The course site (word map, search, exam viewer) is built by a script the student runs themselves (`npm run course`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*).
+**Your job is the practice exams, not the website.** The course site (word map, search, exam viewer) is built by a script the student runs themselves (`npm run course`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
 
 ### Where things live
 
@@ -14,6 +14,7 @@ This file is the whole exam pipeline. Work through the phases in order. Each pha
 | `my-course/private/` | the student's own work, grades, notes | you only, never quoted in outputs; the site builder never reads it |
 | `my-course/work/` | your catalog, extracted text, profile, blueprint, generators, `exams.json` | you |
 | `my-course/exams/` | the finished exam and solution PDFs | the student, and the site builder |
+| `my-course/course.json` | the site's settings (part A of *Run it*) | the site builder; you touch only `"exams"` and `"solutions"`, and only after a yes |
 
 ---
 
@@ -125,7 +126,26 @@ my-course/work/
   verification.json                     # audit result
 ```
 
-Then stop. To show the exams on their course site, the student lists the PDFs under `"exams"` and `"solutions"` in `my-course/course.json` (if they ask, you may write those entries: file, title, a one-line blurb) and reruns `npm run course`.
+### Offer to put them on the site
+
+Once the Phase 7 gate has passed and the files above exist, ask the student exactly one yes/no question, and wait for the answer:
+
+> The practice exams are ready in `my-course/exams/`. Add them to your course site? (yes/no)
+
+- **No** (or no answer): stop. Tell them they can add the exams later by answering yes in a new session, or by hand in `my-course/course.json`.
+- **Yes**: do only this, then stop.
+  1. Check that `my-course/course.json` exists. If it does not, the student has not built the site yet (part A of *Run it*): say so and stop; do not create the site for them.
+  2. In `my-course/course.json`, set `"exams"` to one entry per version and `"solutions"` to the worked-solutions PDF. Paths are relative to `my-course/`. Take the numbers from `exams.json`; write the blurb in plain words (what the version leans on, its scenarios), never anything from `my-course/private/`:
+     ```json
+     "exams": [
+       {"file": "exams/Practice_Final_A.pdf", "name": "Final A", "title": "Mechanisms and bottlenecks",
+        "blurb": "Leans on why things are slow.", "meta": ["9 problems", "51 questions", "92 pts"]}
+     ],
+     "solutions": {"file": "exams/Practice_Finals_Worked_Solutions.pdf", "title": "Worked solutions, all versions",
+       "blurb": "Every answer with the reasoning, each linked to the lecture page it comes from."}
+     ```
+     Leave every other key in the file as it is.
+  3. Run `npm run course`. Report its summary line (it should say `exams: 3   solutions: yes`) and tell the student to open `/course/` with `npm run dev`. If the build fails, show the error and stop; do not edit the site's code to make it pass.
 
 ## Adapting this to your course
 

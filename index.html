@@ -88,18 +88,6 @@
         </div>
       </section>
 
-      <section class="why wrap">
-        <div>
-          <p class="kicker">Why it works</p>
-          <h2>Agent-made courses leave patterns an agent can learn.</h2>
-        </div>
-        <div class="why-body">
-          <p>The course this was built on teaches with agents: it has a lecture on agent usage, and its assignments ask students to work with a local AI coding agent. The student who built this also noticed that much of the course material appeared to be agent-assisted, the exams included.</p>
-          <p>Material produced that way tends to be regular. Stems follow templates, the same scenario types recur, and wrong answers come from a small set of misconceptions. Those regularities are exactly what phase 3 measures, so the generated exams land close to the real ones.</p>
-          <p>The pipeline doesn't depend on that, though. It works for any course with a published syllabus and a few past exams; the less evidence you have, the more the profile says so.</p>
-        </div>
-      </section>
-
       <section class="run" id="run">
         <div class="wrap">
           <p class="kicker">Run it yourself</p>
@@ -123,7 +111,7 @@ pip install -r requirements.txt</code></pre></li>
           <ol class="steps">
             <li><b>Start any coding agent in the repo.</b> Claude Code, Codex, Cursor: anything that reads <code>AGENTS.md</code>. Keep your own graded work in <code>my-course/private/</code>.<pre class="prompt"><code>Read AGENTS.md. Run phases 1–3 on my-course/ and show me the professor profile before generating anything.</code></pre></li>
             <li><b>Review the profile, then let it finish.</b> The profile is the one thing worth checking by hand. Phases 4–7 run on their gates and leave answer-free exams plus worked solutions in <code>my-course/exams/</code>.</li>
-            <li><b>Put them on your site.</b> List the PDFs under <code>"exams"</code> and <code>"solutions"</code> in <code>course.json</code> and run <code>npm run course</code> again.</li>
+            <li><b>Answer yes to put them on your site.</b> When the exams pass their audit, the agent asks one question: add them to the site you built in part A? Say <b>yes</b> and it lists the PDFs in <code>course.json</code> and runs <code>npm run course</code> for you; nothing else on the site changes. Say <b>no</b> and the PDFs simply stay in <code>my-course/exams/</code>.</li>
           </ol>
           <p class="templates">Templates for every phase are in <a href="https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline"><code>pipeline/templates</code></a>: catalog, professor profile, blueprint, a runnable question generator, a LaTeX exam layout and the audit checklist.</p>
         </div>

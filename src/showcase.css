@@ -335,8 +335,10 @@ a {
 }
 
 .topics {
-  /* a rail of ticks down the right edge (like a chat outline). It sits on its own frosted strip so
-     it reads over the drifting words; hovering it widens the strip into one outline panel. */
+  /* a rail of ticks down the right edge (like a chat outline) on its own frosted strip. Opening it
+     (pointer, keyboard or the tour) widens the strip into one outline panel: a highlight glides to
+     the row under the pointer, ticks swell near the pointer like a dock, and every row shows how
+     many concepts its topic has. */
   position: absolute;
   right: clamp(14px, 2.4vw, 40px);
   top: 50%;
@@ -359,14 +361,13 @@ a {
   background: rgba(7, 11, 20, 0.62);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
-.topics:hover::before,
-.topics:has(:focus-visible)::before {
-  width: calc(100% + var(--lw, 160px) + 14px);
-  background: rgba(7, 11, 20, 0.9);
+.topics.open::before {
+  width: calc(100% + var(--lw, 160px) + 18px);
+  background: rgba(7, 11, 20, 0.92);
   border-color: rgba(150, 180, 215, 0.2);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
 .topics .cap {
   margin: 0 10px 4px;
@@ -376,14 +377,37 @@ a {
   text-align: right;
   color: var(--faint);
   pointer-events: none;
+  transition: color 0.3s;
+}
+.topics.open .cap {
+  color: var(--muted);
+}
+/* the gliding highlight behind the row under the pointer */
+.topics .hl {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * (var(--lw, 160px) + 18px) + 6px);
+  right: 6px;
+  height: 24px;
+  z-index: 0;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(94, 231, 255, 0.04), rgba(94, 231, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(94, 231, 255, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), height 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+}
+.topics.open .hl.show {
+  opacity: 1;
 }
 .topics button {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  width: 60px; /* every row spans the strip, so the rail is easy to catch */
-  height: 22px;
+  width: 60px;
+  height: 24px;
   padding: 0 10px;
   border: 0;
   background: none;
@@ -391,23 +415,20 @@ a {
 }
 .topics .tick {
   display: block;
-  width: var(--w);
+  width: calc(var(--w) * var(--s, 1));
   height: 2px;
   border-radius: 2px;
   background: rgba(176, 200, 228, 0.42);
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
 }
-.topics:hover .tick {
-  background: rgba(176, 200, 228, 0.6);
+.topics.open .tick {
+  background: rgba(176, 200, 228, 0.55);
 }
-.topics button:hover .tick,
-.topics button:focus-visible .tick {
-  width: calc(var(--w) + 6px);
+.topics button.hot .tick {
   height: 3px;
   background: #fff;
 }
 .topics button.on .tick {
-  width: calc(var(--w) + 6px);
   height: 3px;
   background: var(--accent);
   box-shadow: 0 0 10px rgba(94, 231, 255, 0.6);
@@ -416,35 +437,50 @@ a {
   position: absolute;
   right: calc(100% - 2px);
   top: 50%;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   white-space: nowrap;
   font: 500 12px var(--mono);
-  color: var(--muted);
+  color: rgba(190, 206, 226, 0.6);
   opacity: 0;
   transform: translate(10px, -50%);
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s;
+  transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s;
 }
-.topics:hover .lbl,
-.topics:has(:focus-visible) .lbl {
+.topics .cnt {
+  display: inline-block;
+  min-width: 2.2ch;
+  text-align: right;
+  font: 400 10px var(--mono);
+  color: var(--faint);
+  transition: color 0.15s;
+}
+.topics.open .lbl {
   opacity: 1;
   transform: translate(0, -50%);
-  transition-delay: calc(var(--i, 0) * 14ms);
+  transition-delay: calc(var(--i, 0) * 16ms);
 }
-.topics button:hover .lbl,
-.topics button:focus-visible .lbl {
-  color: var(--ink);
+.topics button.hot .lbl {
+  color: #fff;
+}
+.topics button.hot .cnt {
+  color: var(--muted);
 }
 .topics button.on .lbl {
   color: var(--accent);
 }
-/* away from the rail, only the active topic's name stays, as a small tag beside its tick */
-.topics:not(:hover):not(:has(:focus-visible)) button.on .lbl {
+/* closed: only the active topic's name stays, as a small tag beside its tick */
+.topics:not(.open) button.on .lbl {
   opacity: 1;
   transform: translate(0, -50%);
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(7, 11, 20, 0.85);
   border: 1px solid rgba(94, 231, 255, 0.35);
+}
+.topics:not(.open) button.on .cnt {
+  display: none;
 }
 .topics button:focus-visible {
   outline: none;
@@ -1164,15 +1200,17 @@ h2 {
   }
   .topics::before,
   .topics .cap,
+  .topics .hl,
   .topics .tick {
     display: none;
   }
   .topics button {
     width: auto;
     height: auto;
+    padding: 0;
   }
   .topics .lbl,
-  .topics:not(:hover):not(:has(:focus-visible)) button.on .lbl {
+  .topics:not(.open) button.on .lbl {
     position: static;
     opacity: 1;
     transform: none;
@@ -1182,6 +1220,9 @@ h2 {
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 6px 11px;
+  }
+  .topics:not(.open) button.on .cnt {
+    display: inline-block;
   }
   .topics button.on .lbl {
     color: var(--accent);

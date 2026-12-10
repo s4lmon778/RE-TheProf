@@ -495,18 +495,6 @@ h4 {
   color: var(--accent);
 }
 
-/* why */
-.why {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 56px;
-  padding: 104px 0;
-}
-.why-body p {
-  margin: 0 0 16px;
-  color: var(--ink-2);
-}
-
 /* run */
 .run {
   background: var(--paper-2);
@@ -651,11 +639,9 @@ h4 {
   }
   .idea,
   .phases,
-  .why,
   .result {
     grid-template-columns: 1fr;
   }
-  .why,
   .result {
     gap: 24px;
   }
