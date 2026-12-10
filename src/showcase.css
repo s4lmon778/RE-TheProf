@@ -359,18 +359,18 @@ a {
   --halo: 0 0 10px rgba(4, 7, 14, 0.95), 0 0 3px rgba(4, 7, 14, 0.9), 0 1px 1px rgba(4, 7, 14, 0.9);
 }
 .topics .cap {
-  margin: 0 10px 6px;
-  font: 500 9px/1 var(--mono);
-  letter-spacing: 0.16em;
+  margin: 0 10px 10px;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   text-align: right;
-  color: var(--faint);
-  text-shadow: var(--halo);
+  color: var(--accent);
+  text-shadow: var(--halo), 0 0 12px rgba(94, 231, 255, 0.35);
   pointer-events: none;
   transition: color 0.3s;
 }
 .topics.open .cap {
-  color: var(--muted);
+  color: #a9f3ff;
 }
 .topics button {
   position: relative;
@@ -392,14 +392,15 @@ a {
 .topics .tick {
   display: block;
   width: calc(var(--w) * (1 + 0.9 * var(--g, 0)));
-  height: 2px;
+  height: 2.5px;
   border-radius: 2px;
-  background: rgba(176, 200, 228, 0.5);
-  box-shadow: 0 0 6px rgba(4, 7, 14, 0.8);
+  background: rgba(226, 238, 252, 0.92);
+  /* a dark rim and halo lift the tick off the bright words behind it */
+  box-shadow: 0 0 0 1px rgba(4, 7, 14, 0.7), 0 0 8px 1px rgba(4, 7, 14, 0.95);
   transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, height 0.2s, box-shadow 0.2s;
 }
 .topics.open .tick {
-  background: rgba(196, 214, 236, 0.65);
+  background: #f1f7ff;
 }
 .topics button.hot .tick {
   height: 3px;
@@ -408,7 +409,7 @@ a {
 .topics button.on .tick {
   height: 3px;
   background: var(--accent);
-  box-shadow: 0 0 10px rgba(94, 231, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(4, 7, 14, 0.7), 0 0 10px rgba(94, 231, 255, 0.6);
 }
 /* the name: a hit area the full height of the row and as wide as the longest name, so the rows
    make one solid target with the ticks; the visible text inside it is what magnifies */
