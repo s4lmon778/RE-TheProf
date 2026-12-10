@@ -132,6 +132,12 @@ const topicKeys = Object.keys(concepts.topics);
         `<button type="button" data-topic="${k}" aria-label="${esc(concepts.topics[k])}" style="--w:${Math.round(10 + 22 * Math.sqrt(sizes[k] / most))}px;--i:${i}"><span class="lbl">${esc(concepts.topics[k])}</span><i class="tick"></i></button>`,
     )
     .join('');
+  topicsEl.insertAdjacentHTML('afterbegin', '<p class="cap" aria-hidden="true">Topics</p>');
+  // the outline panel opens just wide enough for the longest topic name
+  requestAnimationFrame(() => {
+    const lw = Math.max(0, ...[...topicsEl.querySelectorAll('.lbl')].map((l) => l.offsetWidth));
+    topicsEl.style.setProperty('--lw', `${Math.ceil(lw)}px`);
+  });
 }
 
 // ------------------------------------------------------------------ highlight priority: hover > topic > search
