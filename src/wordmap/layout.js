@@ -84,7 +84,10 @@ const G = 512; // occupancy grid over the figure square
  * Returns slots [{x, y, w, h, rot, term}] in figure space (x, y in [-1, 1], y up).
  * w is the word's length along its baseline, rot is 0 or ±π/2.
  */
-export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertical = 0.2, tiers = TIERS} = {}) {
+// Options for a portrait (per figure in site.json "layout"): `edges` lays short words along the
+// strongest contours first (rims, eyes, mouth, jaw) so the type itself draws the features; `flow`
+// turns the larger words to follow the local contour; a smaller `gapK` packs the type tighter.
+export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertical = 0.2, tiers = TIERS, flow = false, edges = false, edgeMin = 0.35} = {}) {
   const R = rng(seed);
   const cell = 2 / G;
   const ins = new Uint8Array(G * G);
@@ -138,6 +141,57 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
       occ.fill(1, y * G + Math.max(0, Math.floor(x0)), y * G + Math.min(G, Math.ceil(x1)));
   };
 
+  // ---- flow field: the structure tensor of the image's luminance, smoothed. Its tangent runs along
+  // contours (the rim of the glasses, the jaw, the hairline); its coherence says how strongly.
+  const gxA = new Float32Array(G * G), gyA = new Float32Array(G * G);
+  for (let y = 1; y < G - 1; y++)
+    for (let x = 1; x < G - 1; x++) {
+      const L = (dx, dy) => lit[(y + dy) * G + x + dx];
+      gxA[y * G + x] = L(1, -1) + 2 * L(1, 0) + L(1, 1) - L(-1, -1) - 2 * L(-1, 0) - L(-1, 1);
+      gyA[y * G + x] = L(-1, 1) + 2 * L(0, 1) + L(1, 1) - L(-1, -1) - 2 * L(0, -1) - L(1, -1);
+    }
+  const sat = (f) => {
+    const S = new Float64Array((G + 1) * (G + 1));
+    for (let y = 0; y < G; y++) {
+      let row = 0;
+      for (let x = 0; x < G; x++) {
+        row += f(y * G + x);
+        S[(y + 1) * (G + 1) + x + 1] = S[y * (G + 1) + x + 1] + row;
+      }
+    }
+    return (x0, y0, x1, y1) => S[y1 * (G + 1) + x1] - S[y0 * (G + 1) + x1] - S[y1 * (G + 1) + x0] + S[y0 * (G + 1) + x0];
+  };
+  const sXX = sat((k) => gxA[k] * gxA[k]), sYY = sat((k) => gyA[k] * gyA[k]), sXY = sat((k) => gxA[k] * gyA[k]);
+  const mag = new Float32Array(G * G);
+  for (let k = 0; k < G * G; k++) mag[k] = Math.hypot(gxA[k], gyA[k]);
+  // world-space angle of the contour through a cell (grid y points down, world y up), and its coherence
+  const tangent = (cx, cy, r = 7) => {
+    const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+    const x1 = Math.min(G, Math.ceil(cx + r)), y1 = Math.min(G, Math.ceil(cy + r));
+    const jxx = sXX(x0, y0, x1, y1), jyy = sYY(x0, y0, x1, y1), jxy = sXY(x0, y0, x1, y1);
+    const grad = 0.5 * Math.atan2(2 * jxy, jxx - jyy); // gradient direction, grid coords
+    let a = -(grad + Math.PI / 2); // along the contour, world coords
+    while (a > Math.PI / 2) a -= Math.PI;
+    while (a <= -Math.PI / 2) a += Math.PI;
+    const coh = Math.sqrt((jxx - jyy) ** 2 + 4 * jxy * jxy) / (jxx + jyy + 1e-6);
+    return [a, coh, (jxx + jyy) / ((x1 - x0) * (y1 - y0))];
+  };
+  // a word box at any angle: half extents (hw, hh) in cells, centre (cx, cy), world angle a
+  const rotCells = (cx, cy, hw, hh, a, fn) => {
+    const c = Math.cos(a), s = Math.sin(a);
+    const ex = Math.abs(c) * hw + Math.abs(s) * hh, ey = Math.abs(s) * hw + Math.abs(c) * hh;
+    for (let y = Math.floor(cy - ey); y < Math.ceil(cy + ey); y++)
+      for (let x = Math.floor(cx - ex); x < Math.ceil(cx + ex); x++) {
+        const dx = x + 0.5 - cx, dy = -(y + 0.5 - cy); // world-up
+        if (Math.abs(dx * c + dy * s) > hw || Math.abs(-dx * s + dy * c) > hh) continue;
+        if (fn(x, y) === false) return false;
+      }
+    return true;
+  };
+  const freeRot = (cx, cy, hw, hh, a) =>
+    rotCells(cx, cy, hw, hh, a, (x, y) => x >= 0 && y >= 0 && x < G && y < G && ins[y * G + x] && !occ[y * G + x]);
+  const markRot = (cx, cy, hw, hh, a) => rotCells(cx, cy, hw, hh, a, (x, y) => void (x >= 0 && y >= 0 && x < G && y < G && (occ[y * G + x] = 1)));
+
   const pool = terms.map((t) => ({...t, pBig: 0.02 + t.w * t.w, pSmall: 0.15 + Math.pow(t.w, 1.6)}));
   const pickTerm = (big, maxLen, h, used) => {
     let tot = 0;
@@ -161,6 +215,29 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
     slots.push({x, y, w: len, h, rot, term});
   };
 
+  // ---- contour words: short, fine words laid along the strongest edges first (rims, eyes, mouth,
+  // jaw, hairline), each turned to follow the contour, so the features are drawn by the type itself
+  if (edges) {
+    const h = 0.0125;
+    const gap = (h * gapK) / cell;
+    const cand = [];
+    for (let y = 2; y < G - 2; y += 2) for (let x = 2; x < G - 2; x += 2) if (ins[y * G + x] && mag[y * G + x] > edgeMin) cand.push(y * G + x);
+    cand.sort((a, b) => mag[b] - mag[a]);
+    for (const k of cand) {
+      if (occ[k]) continue;
+      const gx = k % G, gy = Math.floor(k / G);
+      const [a, coh] = tangent(gx, gy, 4);
+      if (coh < 0.45) continue;
+      const t = pickTerm(false, h * 7, h);
+      if (!t) continue;
+      const len = t.aspect * h;
+      const hw = len / 2 / cell + gap, hh = h / 2 / cell + gap;
+      if (!freeRot(gx, gy, hw, hh, a)) continue;
+      markRot(gx, gy, hw, hh, a);
+      slots.push({x: (gx / G) * 2 - 1, y: 1 - (gy / G) * 2, w: len, h, rot: a, term: t.i});
+    }
+  }
+
   for (const tier of tiers) {
     const {h} = tier;
     const gap = (h * gapK) / cell;
@@ -173,10 +250,25 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
         if (!ins[k] || occ[k]) continue;
         // bright planes (cheeks, forehead, Doraemon's white face) get the big type
         if (R() > 1 - tier.bright + tier.bright * Math.pow(lit[k], 1.3)) continue;
-        const rot = h < 0.035 && R() < vertical ? (R() < 0.5 ? 1 : -1) * Math.PI / 2 : 0;
+        let rot = h < 0.035 && R() < vertical ? (R() < 0.5 ? 1 : -1) * Math.PI / 2 : 0;
+        if (flow) {
+          // follow the local contour where there is one; level elsewhere
+          const [a, coh, energy] = tangent(gx, gy, 10);
+          rot = coh > 0.35 && energy > 0.004 ? a : rot;
+        }
         const t = pickTerm(true, 2, h, used);
         if (!t) break;
         const len = t.aspect * h;
+        if (rot !== 0 && Math.abs(Math.abs(rot) - Math.PI / 2) > 1e-6) {
+          const hw0 = len / 2 / cell + gap, hh0 = h / 2 / cell + gap;
+          if (!freeRot(gx, gy, hw0, hh0, rot)) continue;
+          const pad = Math.max(hw0, hh0);
+          if (spread(gx - pad * 0.7, gy - pad * 0.7, gx + pad * 0.7, gy + pad * 0.7) > tier.flat * 1.3) continue;
+          markRot(gx, gy, hw0, hh0, rot);
+          slots.push({x: (gx / G) * 2 - 1, y: 1 - (gy / G) * 2, w: len, h, rot, term: t.i});
+          used?.add(t.i);
+          continue;
+        }
         const hw = (rot ? h : len) / 2 / cell + gap;
         const hh = (rot ? len : h) / 2 / cell + gap;
         if (!free(gx - hw, gy - hh, gx + hw, gy + hh, 2)) continue;

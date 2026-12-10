@@ -3,7 +3,14 @@
   {
    "label": "The Prof",
    "src": "data/figure-prof.png",
-   "icon": "prof"
+   "icon": "prof",
+   "scale": 1.2,
+   "lift": 0,
+   "layout": {
+    "edges": true,
+    "flow": true,
+    "gapK": 0.1
+   }
   },
   {
    "label": "Doraemon",
@@ -47,7 +54,7 @@
   }
  ],
  "solutions": {
-  "v": "A\u00b7B\u00b7C",
+  "v": "A·B·C",
   "href": "exams/DSC102_Practice_Finals_Worked_Solutions.pdf",
   "title": "Worked solutions, all three finals",
   "blurb": "All 153 answers with the reasoning, the takeaway and the trap, each linked to the lecture page it comes from."

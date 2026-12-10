@@ -23,14 +23,14 @@ OUT = ROOT / "public" / "data"
 S = 256
 
 
-def portrait(src: Path, sat_max: int = 28) -> Image.Image:
+def portrait(src: Path, sat_max: int = 28, lum_min: int = 170, tone: bool = False, gamma: float = 1.0) -> Image.Image:
     im = Image.open(src).convert("RGBA")
     a = np.array(im).astype(np.int32)
     h, w, _ = a.shape
     rgb = a[..., :3]
     lum = rgb.mean(-1)
     sat = rgb.max(-1) - rgb.min(-1)
-    bgish = ((lum > 170) & (sat < sat_max)) | (a[..., 3] < 40)
+    bgish = ((lum > lum_min) & (sat < sat_max)) | (a[..., 3] < 40)
     bg = np.zeros((h, w), bool)
     q = deque([(y, x) for y in range(h) for x in (0, w - 1)] + [(y, x) for x in range(w) for y in (0, h - 1)])
     while q:
@@ -48,7 +48,16 @@ def portrait(src: Path, sat_max: int = 28) -> Image.Image:
     fig.putalpha(alpha)
     canvas.paste(fig, ((side - w) // 2, (side - h) // 2))
     out = canvas.resize((S, S), Image.LANCZOS)
-    return enhance(out) if sat_max <= 28 else out
+    if sat_max > 28:
+        return out
+    out = enhance(out)
+    if gamma != 1.0:
+        # deepen the mid-tones (skin) while the highlights (teeth, glints) stay white, so the
+        # smile and the lit planes separate instead of all blooming to the same white
+        a = np.array(out).astype(np.float32)
+        a[..., :3] = 255.0 * np.power(a[..., :3] / 255.0, gamma)
+        out = Image.fromarray(a.astype(np.uint8), "RGBA")
+    return local_tone(out) if tone else out
 
 
 def enhance(im: Image.Image) -> Image.Image:
@@ -63,6 +72,24 @@ def enhance(im: Image.Image) -> Image.Image:
     out = rgb.convert("RGBA")
     out.putalpha(im.getchannel("A"))
     return out
+
+
+def local_tone(im: Image.Image, lift: float = 0.3, radius: float = 9) -> Image.Image:
+    """Brighten large dark regions (hair) as a whole while keeping every pixel's ratio to its
+    surroundings, so fine dark detail inside bright areas (glasses rims, eyes, the line of the mouth)
+    stays dark. The word map then draws this as-is, with no shadow lift of its own ("lift": 0)."""
+    a = np.array(im).astype(np.float32) / 255.0
+    m = (a[..., 3] > 0.5).astype(np.float32)
+    lum = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    k = np.exp(-0.5 * (np.arange(-3 * radius, 3 * radius + 1) / radius) ** 2)
+    k /= k.sum()
+    conv = lambda x, ax: np.apply_along_axis(lambda v: np.convolve(v, k, mode="same"), ax, x)
+    blur = lambda x: conv(conv(x, 0), 1)
+    base = blur(lum * m) / np.maximum(blur(m), 1e-3)  # local brightness, ignoring the backdrop
+    target = base + lift * np.power(np.clip(1.0 - base, 0, 1), 1.6)
+    gain = target / np.maximum(base, 0.03)
+    a[..., :3] = np.clip(a[..., :3] * gain[..., None], 0, 1)
+    return Image.fromarray((a * 255).astype(np.uint8), "RGBA")
 
 
 def doraemon() -> Image.Image:
@@ -104,7 +131,9 @@ def doraemon() -> Image.Image:
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) > 1:
-        portrait(Path(sys.argv[1])).save(OUT / "figure-prof.png", optimize=True)
+        # pale backdrop keyed on low saturation (it shades down to ~150 near the shoulder); mid-tones
+        # deepened and the hair tone-mapped locally (site.json sets "lift": 0 for this figure)
+        portrait(Path(sys.argv[1]), sat_max=16, lum_min=120, tone=True, gamma=1.35).save(OUT / "figure-prof.png", optimize=True)
     dora = portrait(Path(sys.argv[2]), sat_max=60) if len(sys.argv) > 2 else doraemon()
     dora.save(OUT / "figure-doraemon.png", optimize=True)
     for f in ("figure-prof.png", "figure-doraemon.png"):

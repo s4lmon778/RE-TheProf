@@ -400,7 +400,7 @@ def build_figure(src: Path, enhance_tones: bool) -> bool:
     from PIL import Image, ImageFilter
 
     sys.path.insert(0, str(ROOT / "tools"))
-    from shapes import enhance  # noqa: E402
+    from shapes import enhance, local_tone  # noqa: E402
 
     im = Image.open(src).convert("RGBA")
     im.thumbnail((640, 640), Image.LANCZOS)
@@ -437,7 +437,12 @@ def build_figure(src: Path, enhance_tones: bool) -> bool:
     sq.paste(fig, ((side - w) // 2, (side - h) // 2))
     out = sq.resize((256, 256), Image.LANCZOS)
     if enhance_tones:
+        # the treatment that made the showcase portrait read: stretch, deepen the mid-tones so
+        # highlights separate, then lift dark regions locally (the page skips its own lift: "lift": 0)
         out = enhance(out)
+        a = np.array(out).astype(np.float32)
+        a[..., :3] = 255.0 * np.power(a[..., :3] / 255.0, 1.35)
+        out = local_tone(Image.fromarray(a.astype(np.uint8), "RGBA"))
     out.save(OUT / "figure.png", optimize=True)
     return True
 
@@ -507,7 +512,13 @@ def main():
         if not fig.exists():
             sys.exit(f"figure not found: {fig}")
         build_figure(fig, cfg.get("figure_enhance", True))
-        figures.insert(0, {"label": cfg.get("figure_label", "Figure"), "src": WEB + "figure.png", "icon": cfg.get("figure_icon", "prof")})
+        enh = cfg.get("figure_enhance", True)
+        figures.insert(0, {
+            "label": cfg.get("figure_label", "Figure"), "src": WEB + "figure.png", "icon": cfg.get("figure_icon", "prof"),
+            "scale": cfg.get("figure_scale", 1.0),
+            # contour words + flow-aligned words + tight packing: the portrait settings of the showcase
+            **({"lift": 0, "layout": {"edges": True, "flow": True, "gapK": 0.1}} if enh else {}),
+        })
 
     name = cfg.get("course", "Your course")
     # the course + term tag that goes into every title, e.g. "DSC102 FA2026"

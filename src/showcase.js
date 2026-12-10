@@ -198,6 +198,12 @@ try {
     concepts,
     figureA: figures[0].src ? asset(figures[0].src) : null,
     figureB: twoShapes ? (figures[1].src ? asset(figures[1].src) : null) : undefined,
+    scaleA: figures[0].scale || 1,
+    scaleB: (twoShapes ? figures[1] : figures[0]).scale || 1,
+    liftA: figures[0].lift ?? 1,
+    liftB: (twoShapes ? figures[1] : figures[0]).lift ?? 1,
+    layoutA: figures[0].layout || {},
+    layoutB: (twoShapes ? figures[1] : figures[0]).layout || {},
   });
   $('#loading').classList.add('done');
 } catch (err) {

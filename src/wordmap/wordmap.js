@@ -34,6 +34,7 @@ attribute vec2 aTerm;   // term index in A, in B
 attribute vec2 aRot;    // baseline angle in A, in B (0 or ±pi/2)
 attribute vec2 aLay;    // under-layer (1) or front (0), in A, in B
 uniform float uMix, uTime, uLens, uCloudA, uCloudB;
+uniform vec2 uScale;
 uniform vec2 uMouse;
 uniform sampler2D uHi;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
@@ -94,8 +95,8 @@ void main() {
   vec3 v = p + vec3(rot2(rot) * (corner * vec2(w, h) * grow), 0.0);
   vUvA = mix(aUvA.xy, aUvA.zw, corner + 0.5);
   vUvB = mix(aUvB.xy, aUvB.zw, corner + 0.5);
-  vFigA = (pa.xy + rot2(aRot.x) * (corner * vec2(aWA.x, hA))) * 0.5 + 0.5;
-  vFigB = (pb.xy + rot2(aRot.y) * (corner * vec2(aWB.x, hB))) * 0.5 + 0.5;
+  vFigA = (pa.xy + rot2(aRot.x) * (corner * vec2(aWA.x, hA))) / uScale.x * 0.5 + 0.5;
+  vFigB = (pb.xy + rot2(aRot.y) * (corner * vec2(aWB.x, hB))) / uScale.y * 0.5 + 0.5;
   vInA = aWA.y;
   vInB = aWB.y;
   float hiA = texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r;
@@ -107,6 +108,7 @@ void main() {
 const FRAG = /* glsl */ `
 uniform sampler2D uAtlas, uFigA, uFigB;
 uniform float uTime, uHiOn;
+uniform vec2 uLift;
 uniform vec3 uAccent;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
 varying float vE, vInA, vInB, vHi, vLens, vLay;
@@ -132,7 +134,7 @@ void main() {
   // dark ink instead of fading into the background
   float lt = lum + 0.3 * dark;
   vec3 hue = c / max(lum, 0.03);
-  vec3 tone = mix(c, clamp(mix(vec3(lt), hue * lt, 0.5), 0.0, 1.0), dark);
+  vec3 tone = mix(c, clamp(mix(vec3(lt), hue * lt, 0.5), 0.0, 1.0), dark * mix(uLift.x, uLift.y, vE));
   // a slow scan band sweeping down the figure (nothing dead-still)
   float yy = mix(vFigA.y, vFigB.y, vE);
   float band = exp(-pow((yy - (1.0 - fract(uTime * 0.075)) * 1.3 + 0.15) * 9.0, 2.0));
@@ -174,7 +176,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export async function createWordMap({canvas, concepts, figureA, figureB, accent = '#5ee7ff'}) {
+export async function createWordMap({canvas, concepts, figureA, figureB, scaleA = 1, scaleB = 1, liftA = 1, liftB = 1, layoutA = {}, layoutB = {}, accent = '#5ee7ff'}) {
   const terms = concepts.terms;
   const atlas = await buildAtlas(terms.map((t) => t.t));
   const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w}));
@@ -182,9 +184,9 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
   // a missing figure (null) is the plain scatter cloud; a single figure is used for both ends
   const load = (src) => (src ? loadMask(src) : Promise.resolve(cloudFigure()));
   const [ma, mb] = await Promise.all([load(figureA), load(figureB === undefined ? figureA : figureB)]);
-  const lay = (fig, seed) => (fig.cloud ? layoutCloud(fig, tinfo, {seed}) : layoutFigure(fig, tinfo, {seed}));
-  const slotsA = lay(ma, 11);
-  const slotsB = lay(mb, 23);
+  const lay = (fig, seed, x = {}) => (fig.cloud ? layoutCloud(fig, tinfo, {seed}) : layoutFigure(fig, tinfo, {seed, ...x}));
+  const slotsA = lay(ma, 11, layoutA);
+  const slotsB = lay(mb, 23, layoutB);
   // a second, finer layer of words set back behind the portrait: it fills the gaps between the
   // front words with more of the picture and gives the figure depth (it shifts with the parallax)
   const under = (fig, seed) => (fig.cloud ? [] : layoutFigure(fig, tinfo, {seed, tiers: UNDER_TIERS, gapK: 0.3, vertical: 0}));
@@ -222,8 +224,9 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
     let term;
     if (s) {
       term = s.term;
-      A.set([s.x, s.y, s.h], i * 3);
-      W.set([s.w, 1], i * 2);
+      const sc = ti ? scaleB : scaleA; // a figure can be drawn larger than the unit square
+      A.set([s.x * sc, s.y * sc, s.h * sc], i * 3);
+      W.set([s.w * sc, 1], i * 2);
       aRot[i * 2 + ti] = s.rot;
       aLay[i * 2 + ti] = i < U ? 1 : 0;
     } else {
@@ -277,6 +280,8 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
     uTime: {value: 0},
     uLens: {value: 0},
     uCloudA: {value: ma.cloud ? 1 : 0},
+    uScale: {value: new THREE.Vector2(scaleA, scaleB)},
+    uLift: {value: new THREE.Vector2(liftA, liftB)},
     uCloudB: {value: mb.cloud ? 1 : 0},
     uMouse: {value: new THREE.Vector2(9, 9)},
     uHi: {value: hiTex},
@@ -386,11 +391,14 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
       if (inFig < 0.5 || (e > 0.05 && e < 0.95)) continue;
       const src = e < 0.5 ? aA : aB;
       const W = e < 0.5 ? aWA : aWB;
-      const side = aRot[i * 2 + (e < 0.5 ? 0 : 1)] !== 0;
-      const len = W[i * 2] / 2;
-      const thick = src[i * 3 + 2] / 2;
-      const dx = Math.abs(fx - src[i * 3]) - (side ? thick : len);
-      const dy = Math.abs(fy - src[i * 3 + 1]) - (side ? len : thick);
+      // into the word's own frame (words can sit at any angle)
+      const ang = aRot[i * 2 + (e < 0.5 ? 0 : 1)];
+      const ox = fx - src[i * 3];
+      const oy = fy - src[i * 3 + 1];
+      const lx = ox * Math.cos(ang) + oy * Math.sin(ang);
+      const ly = -ox * Math.sin(ang) + oy * Math.cos(ang);
+      const dx = Math.abs(lx) - W[i * 2] / 2;
+      const dy = Math.abs(ly) - src[i * 3 + 2] / 2;
       const dd = Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2;
       if (dd < bd) {
         bd = dd;
