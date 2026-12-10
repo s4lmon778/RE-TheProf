@@ -68,26 +68,63 @@
 
           <figure class="flow" aria-label="Pipeline: gather, extract, model the professor, blueprint, generate, typeset, audit, practise. Practice results feed back into generation.">
             <div class="rail">
-              <div class="grp"><p class="eb">SOURCES</p><div class="keys"><button type="button" class="key" data-n="01" aria-pressed="false"><span class="n">01</span><span class="k">Gather</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="02" aria-pressed="false"><span class="n">02</span><span class="k">Extract</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
-              <div class="grp"><p class="eb">THE MODEL</p><div class="keys"><button type="button" class="key" data-n="03" aria-pressed="false"><span class="n">03</span><span class="k">Model prof</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="04" aria-pressed="false"><span class="n">04</span><span class="k">Blueprint</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
-              <div class="grp"><p class="eb">THE EXAMS</p><div class="keys"><button type="button" class="key" data-n="05" aria-pressed="false"><span class="n">05</span><span class="k">Generate</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="06" aria-pressed="false"><span class="n">06</span><span class="k">Typeset</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
-              <div class="grp"><p class="eb">TRUST + USE</p><div class="keys"><button type="button" class="key" data-n="07" aria-pressed="false"><span class="n">07</span><span class="k">Audit</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="08" aria-pressed="false"><span class="n">08</span><span class="k">Practise</span></button></div></div>
+              <div class="grp"><p class="eb">SOURCES</p><div class="keys"><button type="button" class="key" data-n="01" aria-pressed="false" aria-controls="ph-01"><i class="prog" aria-hidden="true"></i><span class="n">01</span><span class="k">Gather</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="02" aria-pressed="false" aria-controls="ph-02"><i class="prog" aria-hidden="true"></i><span class="n">02</span><span class="k">Extract</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">THE MODEL</p><div class="keys"><button type="button" class="key" data-n="03" aria-pressed="false" aria-controls="ph-03"><i class="prog" aria-hidden="true"></i><span class="n">03</span><span class="k">Model prof</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="04" aria-pressed="false" aria-controls="ph-04"><i class="prog" aria-hidden="true"></i><span class="n">04</span><span class="k">Blueprint</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">THE EXAMS</p><div class="keys"><button type="button" class="key" data-n="05" aria-pressed="false" aria-controls="ph-05"><i class="prog" aria-hidden="true"></i><span class="n">05</span><span class="k">Generate</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="06" aria-pressed="false" aria-controls="ph-06"><i class="prog" aria-hidden="true"></i><span class="n">06</span><span class="k">Typeset</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">TRUST + USE</p><div class="keys"><button type="button" class="key" data-n="07" aria-pressed="false" aria-controls="ph-07"><i class="prog" aria-hidden="true"></i><span class="n">07</span><span class="k">Audit</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="08" aria-pressed="false" aria-controls="ph-08"><i class="prog" aria-hidden="true"></i><span class="n">08</span><span class="k">Practise</span></button></div></div>
             </div>
             <svg class="thread" aria-hidden="true"><path class="th" /><circle class="pulse" r="3.5" /><text class="th-t"></text></svg>
             <p class="loop-m">↺ 08 feeds back into 05: weak spots re-weight the next run.</p>
-            <p class="readout" aria-live="polite"><i class="gt" aria-hidden="true"></i><span class="ro-n"></span><span class="ro-t"></span></p>
+            <div class="stage">
+              <div class="stage-bar">
+                <span class="stage-count" aria-hidden="true"><b>01</b> / 08</span>
+                <button class="stage-play" type="button" aria-pressed="true" aria-label="Pause the walkthrough"><span class="i-pause" aria-hidden="true"></span><span class="i-play" aria-hidden="true"></span><span class="lbl">Auto</span></button>
+              </div>
+              <div class="details" aria-live="polite">
+              <article class="detail" id="ph-01" data-n="01">
+                <p class="d-n" aria-hidden="true">01</p>
+                <div class="d-body"><h3>Gather</h3><p>Mirror the public course site, slides, assignment specs and every exam signal you're allowed to use. Record URL, SHA-256 and a category for each file.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>every file hashes to its record; private files are flagged and never quoted.</p></aside>
+              </article>
+              <article class="detail" id="ph-02" data-n="02" hidden>
+                <p class="d-n" aria-hidden="true">02</p>
+                <div class="d-body"><h3>Extract</h3><p>Text per slide, with page numbers, so every later claim can cite <code>L4|22-28</code>. Split released practice into a question bank.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>random pages' extracted text matches what the rendered page shows.</p></aside>
+              </article>
+              <article class="detail" id="ph-03" data-n="03" hidden>
+                <p class="d-n" aria-hidden="true">03</p>
+                <div class="d-body"><h3>Model the professor</h3><p>Blueprint, formats, scenario style, conventions, scope, weighting, layout, and above all the <b>distractor catalogue</b>: the specific confusions his wrong answers are built from.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>every row cites a document and page; at least six named distractor patterns.</p></aside>
+              </article>
+              <article class="detail" id="ph-04" data-n="04" hidden>
+                <p class="d-n" aria-hidden="true">04</p>
+                <div class="d-body"><h3>Blueprint</h3><p>Problems, point weights in order, lecture areas and the distractor patterns each problem uses.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>totals match the announced exam exactly.</p></aside>
+              </article>
+              <article class="detail" id="ph-05" data-n="05" hidden>
+                <p class="d-n" aria-hidden="true">05</p>
+                <div class="d-body"><h3>Generate</h3><p>Parametric generators with seeded RNGs and exact fractions. Each wrong option comes from a named misconception. Three versions, frozen to <code>exams.json</code>.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>schema valid, unique options, correct option present, weights match.</p></aside>
+              </article>
+              <article class="detail" id="ph-06" data-n="06" hidden>
+                <p class="d-n" aria-hidden="true">06</p>
+                <div class="d-body"><h3>Typeset</h3><p>Match the real exam's paper, font, margins, cover and bubbles. Worked solutions link each answer to its lecture page.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p>every page rendered and inspected; nothing clipped.</p></aside>
+              </article>
+              <article class="detail" id="ph-07" data-n="07" hidden>
+                <p class="d-n" aria-hidden="true">07</p>
+                <div class="d-body"><h3>Audit</h3><p>Independent recomputation and simulation, citation grounding, key consistency, answer-free student copies, and a privacy sweep.</p></div>
+                <aside class="d-gate"><p class="d-k"><i class="gt" aria-hidden="true"></i>Gate</p><p><code>verification.json</code> says passed, with file hashes.</p></aside>
+              </article>
+              <article class="detail" id="ph-08" data-n="08" hidden>
+                <p class="d-n" aria-hidden="true">08</p>
+                <div class="d-body"><h3>Practise</h3><p>Take a version timed, grade it, and note which traps caught you. The next run leans on those patterns.</p></div>
+                <aside class="d-gate loop"><p class="d-k"><i class="lp" aria-hidden="true">↺</i>Loop</p><p>No gate: the traps that caught you re-weight the next run, from phase 05 on.</p></aside>
+              </article>
+              </div>
+            </div>
           </figure>
 
-          <ol class="phases">
-            <li><span class="pn">01</span><div><h4>Gather</h4><p>Mirror the public course site, slides, assignment specs and every exam signal you're allowed to use. Record URL, SHA-256 and a category for each file.</p><p class="gate">Gate: every file hashes to its record; private files are flagged and never quoted.</p></div></li>
-            <li><span class="pn">02</span><div><h4>Extract</h4><p>Text per slide, with page numbers, so every later claim can cite <code>L4|22-28</code>. Split released practice into a question bank.</p><p class="gate">Gate: random pages' extracted text matches what the rendered page shows.</p></div></li>
-            <li class="key"><span class="pn">03</span><div><h4>Model the professor</h4><p>Blueprint, formats, scenario style, conventions, scope, weighting, layout, and above all the <b>distractor catalogue</b>: the specific confusions his wrong answers are built from.</p><p class="gate">Gate: every row cites a document and page; at least six named distractor patterns.</p></div></li>
-            <li><span class="pn">04</span><div><h4>Blueprint</h4><p>Problems, point weights in order, lecture areas and the distractor patterns each problem uses.</p><p class="gate">Gate: totals match the announced exam exactly.</p></div></li>
-            <li><span class="pn">05</span><div><h4>Generate</h4><p>Parametric generators with seeded RNGs and exact fractions. Each wrong option comes from a named misconception. Three versions, frozen to <code>exams.json</code>.</p><p class="gate">Gate: schema valid, unique options, correct option present, weights match.</p></div></li>
-            <li><span class="pn">06</span><div><h4>Typeset</h4><p>Match the real exam's paper, font, margins, cover and bubbles. Worked solutions link each answer to its lecture page.</p><p class="gate">Gate: every page rendered and inspected; nothing clipped.</p></div></li>
-            <li><span class="pn">07</span><div><h4>Audit</h4><p>Independent recomputation and simulation, citation grounding, key consistency, answer-free student copies, and a privacy sweep.</p><p class="gate">Gate: <code>verification.json</code> says passed, with file hashes.</p></div></li>
-            <li><span class="pn">08</span><div><h4>Practise</h4><p>Take a version timed, grade it, and note which traps caught you. The next run leans on those patterns.</p></div></li>
-          </ol>
         </div>
       </section>
 
