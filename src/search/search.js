@@ -4,12 +4,22 @@ import MiniSearch from 'minisearch';
 
 const BASE = import.meta.env.BASE_URL;
 
+const STOP = new Set('a an the and or of to in on for with by from as at is are was were be it its this that what why how when which who do does did can i you we not vs'.split(' '));
+
 export async function createSearch({concepts, data = `${BASE}data/`}) {
   const chunks = await fetch(`${data}chunks.json`).then((r) => r.json());
   const mini = new MiniSearch({
     fields: ['title', 'text', 'doc'],
     storeFields: [],
-    searchOptions: {boost: {title: 2.5, doc: 1.2}, fuzzy: 0.18, prefix: true, combineWith: 'OR'},
+    // every word of the query must match (filler words and one-letter fragments such as the "s" of
+    // "Amdahl's" are ignored); prefix matching from 4 letters, typo tolerance from 5
+    searchOptions: {
+      boost: {title: 2.5, doc: 1.2},
+      processTerm: (t) => (t.length < 2 || STOP.has(t.toLowerCase()) ? null : t.toLowerCase()),
+      prefix: (t) => t.length >= 4,
+      fuzzy: (t) => (t.length >= 5 ? 0.18 : 0),
+      combineWith: 'AND',
+    },
   });
   mini.addAll(chunks);
 
@@ -48,7 +58,9 @@ export async function createSearch({concepts, data = `${BASE}data/`}) {
   const keyword = (q) => {
     const ql = q.trim().toLowerCase();
     const names = aliasOf.get(ql);
-    const res = names ? mini.search({combineWith: 'OR', queries: names}) : mini.search(q);
+    // a known concept: any of its names, each matched as a whole phrase
+    let res = names ? mini.search({combineWith: 'OR', queries: names.map((n) => ({combineWith: 'AND', queries: [n]}))}) : mini.search(q);
+    if (!res.length) res = mini.search(q, {combineWith: 'OR'}); // nothing has every word: any word
     const phrases = (names || [ql]).filter((n) => n.includes(' ')).map((n) => n.toLowerCase());
     return res
       .map((r) => {
