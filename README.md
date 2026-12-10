@@ -1,50 +1,45 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo-light.svg">
+  <img src="public/logo.svg" width="84" alt="RE-TheProf logo">
+</picture>
+
 # RE-TheProf
 
-**Reverse-engineer the professor.** An agent pipeline that learns how a professor writes exams from the course's own materials (blueprint, formats, distractor habits, layout) and writes realistic practice exams with every answer tied to a slide.
+**Reverse-engineer the professor.**<br>
+An agent pipeline that learns how a professor writes exams from the course's own materials,<br>
+then writes new practice exams with every answer tied to the slide it comes from.
 
-- **Site:** https://s4lmon778.github.io/RE-TheProf/
-- **Showcase, RE-TheDoraemonMan:** https://s4lmon778.github.io/RE-TheProf/doraemon/ — DSC102 (UCSD, Fall 2026): 195 course concepts set in the shape of the professor (or Doraemon), a search engine over the whole course, and the three generated practice finals with worked solutions.
+[**Website**](https://s4lmon778.github.io/RE-TheProf/) &nbsp;·&nbsp; [**Live showcase**](https://s4lmon778.github.io/RE-TheProf/doraemon/) &nbsp;·&nbsp; [**AGENTS.md**](AGENTS.md)
 
-## Run it yourself
+[![Deploy](https://github.com/s4lmon778/RE-TheProf/actions/workflows/pages.yml/badge.svg)](https://github.com/s4lmon778/RE-TheProf/actions/workflows/pages.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-14223b)
 
-Two parts, and only the second needs an agent.
+<a href="https://s4lmon778.github.io/RE-TheProf/doraemon/"><img src=".github/readme/showcase.jpg" alt="RE-TheDoraemonMan: 195 DSC102 concepts set in the shape of the professor" width="100%"></a>
 
-**A. Build your course site (no agent).** Needs Node 20+ and Python 3.10+.
+<table>
+  <tr>
+    <td width="33%"><img src=".github/readme/search.jpg" alt="Search over the whole course"></td>
+    <td width="33%"><img src=".github/readme/exams.jpg" alt="Three generated practice finals"></td>
+    <td width="33%"><img src=".github/readme/pipeline.jpg" alt="The eight-phase pipeline"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Search</b> every slide, spec and page</sub></td>
+    <td align="center"><sub><b>Three finals</b> in the professor's style</sub></td>
+    <td align="center"><sub><b>Eight phases</b>, each ending in a gate</sub></td>
+  </tr>
+</table>
+
+</div>
+
+## Quick start
 
 ```sh
-git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf
-npm ci
-pip install -r requirements.txt
-cp -r examples/sample-course my-course   # then put your files in my-course/materials/<lectures|assignments|pages|readings|notes>/
-npm run course                           # extract, concepts, optional figure, search index, check
-npm run dev                              # open http://localhost:5173/RE-TheProf/course/
+git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf && npm ci && pip install -r requirements.txt
+cp -r examples/sample-course my-course && npm run course && npm run dev
 ```
 
-Edit `my-course/course.json` for the course and term (`"course": "DSC102", "term": "FA2026"` puts "DSC102 FA2026" in every title), an optional image for the word map (`"figure"`; without one it is a plain word cloud), an `"ignore"` list or a `vocab.txt` for the concepts, and the exams to show. Two more optional keys shape the search: `"exclude"` (glob patterns under `materials/` that are never indexed, e.g. `"readings/*"`) and `"search_default"` (the categories it starts with, e.g. `["lectures", "exams"]`). Visitors can still pick categories, or single documents under **Sources**, on the page. Each exam card shows a preview of the PDF's first two pages, rendered at build time (`"preview_pages": [1, 3]` on an exam picks other pages). The same inputs always give the same site. `my-course/` and `public/course-data/` are git-ignored.
+That builds your own course site, no agent needed. To generate exams, point any coding agent at [`AGENTS.md`](AGENTS.md). The full guide is on the [website](https://s4lmon778.github.io/RE-TheProf/#run).
 
-**B. Generate practice exams (agent, optional).** Open any coding agent (Claude Code, Codex, Cursor…) in the repo and point it at [`AGENTS.md`](AGENTS.md). It writes a professor profile (review it), then exams and worked solutions into `my-course/exams/`. When they pass their audit it asks one yes/no question: add them to your part-A site? On yes it lists them in `course.json` and runs `npm run course` for you, touching nothing else. Templates for every phase are in [`pipeline/templates`](pipeline/templates).
-
-## How the showcase is built
-
-| Path | What |
-|---|---|
-| `content-manifest.json` | The allowlist. Only files listed here are published, each verified by SHA-256 against the public course site's hashes. |
-| `tools/ingest.py` | Copies allowlisted files into `public/`; scrubs the generated PDFs (local links → hosted lecture pages, metadata reset). |
-| `tools/privacy_check.py` | The privacy gate. Scans every built file (PDF text, metadata, link targets, zip members) and every tracked repo file; CI refuses to deploy on any finding. |
-| `tools/extract.py`, `concepts.py`, `vocab.txt` | Page-level text chunks for search; the curated course vocabulary for the word map. |
-| `tools/shapes.py`, `tools/embed.mjs` | The two figures the words form; MiniLM embeddings for semantic search. |
-| `src/wordmap/` | three.js instanced word map: per-letter colour sampled from the figure, curl-noise morph, magnifier lens. |
-| `src/search/` | MiniSearch keyword search + in-browser semantic search (transformers.js). |
-
-```
-npm install
-npm run dev          # http://localhost:5173/RE-TheProf/
-npm run build && npm run privacy
-```
-
-## Credits and rights
-
-- Course materials under `public/materials/` belong to their authors and are mirrored unmodified from the public DSC102 course site. The practice finals are agent-generated and unofficial. Not affiliated with UC San Diego.
-- The word-map rendering follows the teardown kit's live-page rules and reuses its shader warm-up (`src/wordmap/kit/warm.js`, from [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion), MIT).
-- Doraemon is a character © Fujiko Pro. The word map traces a piece of Doraemon artwork as a non-commercial fan tribute in a student project; no rights are claimed.
-- Code in this repository (outside `public/materials/` and `public/exams/`) is MIT licensed.
+<sub>Course materials in `public/materials/` belong to their authors, mirrored from the public DSC102 course site; the practice finals are agent-generated and unofficial. Not affiliated with UC San Diego. Doraemon © Fujiko Pro, traced as a non-commercial fan tribute. Shader warm-up from [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion) (MIT). Code outside `public/materials/` and `public/exams/` is [MIT](LICENSE).</sub>
