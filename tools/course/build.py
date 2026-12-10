@@ -554,10 +554,10 @@ def main():
             + (", set in the shape of the figure you gave it" if fig else ", scattered as a word map")
             + ". Hover to read them, click one to search every page of the course.",
             "searchEyebrow": f"Search engine · {tag}",
-            "searchTitle": f"Ask {tag} anything.",
-            "searchSub": f"A word, a phrase or a whole concept. Results come from every {tag} material you gave the pipeline"
-            + (" and the practice exams" if exams_out else "")
-            + ", and open at the right page.",
+            "searchTitle": f"Ask anything about {tag}.",
+            "searchSub": f"Search a word, a phrase or a whole concept across all of {tag}"
+            + (", practice exams included" if exams_out else "")
+            + ". Every result opens at the page it comes from.",
             "examsEyebrow": f"The output · {tag}",
             "examsTitle": cfg.get("exams_title", f"{count} {tag} Practice Exam{'s' if n != 1 else ''}, written in their voice."),
             "examsSub": cfg.get("exams_sub"),
