@@ -36,7 +36,8 @@ then writes new practice exams with every answer tied to the slide it comes from
 ## Quick start
 
 ```sh
-git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf && npm ci && pip install -r requirements.txt
+git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf
+npm ci && pip install -r requirements.txt
 cp -r examples/sample-course my-course && npm run course && npm run dev
 ```
 
