@@ -85,28 +85,11 @@ export async function createSearch({concepts, data = `${BASE}data/`}) {
     return out.sort((a, b) => b.score - a.score); // the page filters by source, then keeps the nearest 60
   };
 
-  /** Concepts mentioned by the query or by its top results (for the word map). */
-  const conceptsFor = (q, results) => {
-    const hits = new Set();
-    const ql = q.toLowerCase();
-    const texts = [ql, ...results.slice(0, 8).map((r) => (chunks[r.id].title + ' ' + chunks[r.id].text).toLowerCase())];
-    concepts.terms.forEach((t, i) => {
-      const names = [t.t, ...(t.aka || [])].map((n) => n.toLowerCase());
-      if (names.some((n) => ql.includes(n) || n.includes(ql))) hits.add(i);
-    });
-    if (hits.size < 3)
-      concepts.terms.forEach((t, i) => {
-        if (texts.slice(1, 4).some((tx) => tx.includes(t.t.toLowerCase())) && t.w > 0.35) hits.add(i);
-      });
-    return [...hits].slice(0, 24);
-  };
-
   return {
     chunks,
     keyword,
     semantic,
     loadSemantic,
-    conceptsFor,
     get semanticReady() {
       return !!sem;
     },

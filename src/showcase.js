@@ -136,8 +136,9 @@ const topicsEl = $('#topics');
 const topicKeys = Object.keys(concepts.topics);
 // a rail of ticks down the right edge (like a chat outline): each tick's length is the topic's
 // share of concepts. Hovering it slides the names out, straight onto the word map with no panel;
-// each row (name and tick) is one hover and click target, and rows near the pointer magnify like
-// the macOS Dock.
+// each row (name and tick) is one hover target, and rows near the pointer magnify like the macOS
+// Dock. A topic lights the map only while it is hovered (or focused, or shown by the tour): nothing
+// is pinned, so nothing can stay lit after the pointer has gone.
 {
   const sizes = Object.fromEntries(topicKeys.map((k) => [k, concepts.terms.filter((t) => t.topic === k).length]));
   const most = Math.max(1, ...Object.values(sizes));
@@ -156,17 +157,17 @@ const topicKeys = Object.keys(concepts.topics);
   });
 }
 
-// ------------------------------------------------------------------ highlight priority: hover > topic > search
-const hi = {hover: null, topic: null, search: null};
+// ------------------------------------------------------------------ highlight priority: hovered word > topic
+// The map lights up only for what is under the pointer right now (or what the tour points at).
+const hi = {hover: null, topic: null};
 let wm = null;
-const applyHi = () => wm?.setHighlights(hi.hover ?? hi.topic ?? hi.search ?? []);
+const applyHi = () => wm?.setHighlights(hi.hover ?? hi.topic ?? []);
 const termsOfTopic = (k) => concepts.terms.flatMap((t, i) => (t.topic === k ? [i] : []));
 const setTopic = (k) => {
   hi.topic = k ? termsOfTopic(k) : null;
   topicsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.topic === k));
   applyHi();
 };
-let pinnedTopic = null;
 // the rail's open state is driven in one place, by the pointer, the keyboard and the tour alike
 const rail = (() => {
   const btns = [...topicsEl.querySelectorAll('button')];
@@ -197,13 +198,23 @@ const rail = (() => {
   };
   return {btns, open, light, near, at, relax, close};
 })();
+let kb = false; // the rail is open from the keyboard (focus), not the pointer
+let tapTimer = 0;
+/** Close the rail and drop its topic: the one way out, whatever opened it. */
+const release = () => {
+  clearTimeout(tapTimer);
+  kb = false;
+  rail.close();
+  setTopic(null);
+};
+const mouseLike = (e) => e.pointerType !== 'touch';
 topicsEl.addEventListener('pointerenter', (e) => {
-  if (e.pointerType === 'touch') return;
+  if (!mouseLike(e)) return;
   takeOver(); // the visitor has the rail now: the tour must not close it under the pointer
   rail.open(true);
 });
 topicsEl.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
+  if (!mouseLike(e)) return;
   takeOver(); // counts as input, so the tour does not come back while the pointer is here
   rail.open(true);
   const y = e.clientY - topicsEl.getBoundingClientRect().top;
@@ -212,32 +223,39 @@ topicsEl.addEventListener('pointermove', (e) => {
   if (b && !b.classList.contains('hot')) {
     rail.light(b);
     setTopic(b.dataset.topic);
+  } else if (!b && topicsEl.querySelector('.hot')) {
+    // between the heading and the first row: nothing is hovered
+    rail.light(null);
+    setTopic(null);
   }
 });
-topicsEl.addEventListener('pointerleave', () => {
-  rail.close();
-  setTopic(pinnedTopic);
-});
-topicsEl.addEventListener('click', (e) => {
-  // a pointer click goes to the row under it (magnified rows overlap); a key press to the focused one
-  const b = e.target.closest('button') && (e.detail ? rail.at(e.clientY - topicsEl.getBoundingClientRect().top) : e.target.closest('button'));
+topicsEl.addEventListener('pointerleave', (e) => mouseLike(e) && !kb && release());
+// a mouse press must not focus a row (focus would hold the rail open after the pointer leaves)
+topicsEl.addEventListener('mousedown', (e) => e.preventDefault());
+// touch has no hover: a tap shows the topic briefly, then it clears by itself
+topicsEl.addEventListener('pointerup', (e) => {
+  if (mouseLike(e)) return;
+  const b = e.target.closest('button');
   if (!b) return;
-  pinnedTopic = pinnedTopic === b.dataset.topic ? null : b.dataset.topic;
-  setTopic(pinnedTopic ?? b.dataset.topic);
+  clearTimeout(tapTimer);
+  if (b.classList.contains('on')) return setTopic(null);
+  setTopic(b.dataset.topic);
+  tapTimer = setTimeout(() => setTopic(null), 3000);
 });
-// keyboard: tab in, arrow keys move through the outline, Escape closes it
+// keyboard: tab in, arrow keys move through the outline, Escape or tabbing out closes it
 topicsEl.addEventListener('focusin', (e) => {
   const b = e.target.closest('button');
   if (!b || !b.matches(':focus-visible')) return;
+  takeOver();
+  kb = true;
   rail.open(true);
   rail.light(b);
   rail.near(b.offsetTop + b.offsetHeight / 2);
   setTopic(b.dataset.topic);
 });
 topicsEl.addEventListener('focusout', (e) => {
-  if (topicsEl.contains(e.relatedTarget) || topicsEl.matches(':hover')) return;
-  rail.close();
-  setTopic(pinnedTopic);
+  if (topicsEl.contains(e.relatedTarget)) return;
+  release();
 });
 topicsEl.addEventListener('keydown', (e) => {
   const i = rail.btns.indexOf(document.activeElement);
@@ -248,8 +266,7 @@ topicsEl.addEventListener('keydown', (e) => {
     rail.btns[(j + rail.btns.length) % rail.btns.length].focus();
   } else if (e.key === 'Escape') {
     document.activeElement.blur();
-    rail.close();
-    setTopic(pinnedTopic);
+    release();
   }
 });
 
@@ -358,7 +375,7 @@ if (wm) {
 }
 
 // ------------------------------------------------------------------ auto tour (teardown live-page rule)
-// Left alone, the page tours itself with a cursor; any click, drag, key or pointer move on the map
+// Left alone, the page tours itself with a cursor; any click, drag, key, wheel or mouse move
 // hands control to the visitor, and 25 s of quiet hands it back.
 const IDLE = 25;
 const LOOP = 27;
@@ -389,7 +406,7 @@ function takeOver() {
   tour.on = false;
   cur.classList.remove('on', 'press');
   rail.close();
-  setTopic(pinnedTopic);
+  setTopic(null);
   hoverTerm(null);
   showTip(null);
   paintChip();
@@ -409,6 +426,43 @@ chip.addEventListener('click', (e) => {
 });
 for (const ev of ['keydown', 'wheel', 'pointerdown']) addEventListener(ev, (e) => !e.target.closest?.('#tourchip') && takeOver(), {passive: true});
 paintChip();
+
+// safety nets: a missed pointerleave (a fast flick off the window, a scroll under a still pointer,
+// a tab switch) must never leave the rail open or a highlight on the map
+const dropHover = () => {
+  if (!hi.hover) return;
+  hoverTerm(null);
+  showTip(null);
+  wm?.pointerLeave();
+};
+const clearAll = () => {
+  if (tour.on) return;
+  if (!kb) release();
+  dropHover();
+};
+addEventListener(
+  'pointermove',
+  (e) => {
+    if (e.pointerType === 'touch') return;
+    // any real mouse movement, anywhere on the page, hands the tour over (not only on the map)
+    if (tour.on) return takeOver();
+    if (!kb && topicsEl.classList.contains('open') && !topicsEl.contains(e.target)) release();
+    if (e.target !== canvas) dropHover();
+  },
+  {passive: true},
+);
+document.addEventListener('mouseout', (e) => !e.relatedTarget && clearAll());
+addEventListener('blur', clearAll);
+document.addEventListener('visibilitychange', () => document.hidden && clearAll());
+addEventListener(
+  'scroll',
+  () => {
+    if (tour.on) return;
+    if (!kb && topicsEl.classList.contains('open') && !topicsEl.matches(':hover')) release();
+    if (!canvas.matches(':hover')) dropHover();
+  },
+  {passive: true},
+);
 
 const switchAt = (v) => {
   const r = morph.getBoundingClientRect();
@@ -720,8 +774,6 @@ async function runQuery(q, setInput = false) {
   page = 0;
   if (!q) {
     last = {q: '', res: []};
-    hi.search = null;
-    applyHi();
     suggestEl.hidden = false;
     render();
     return;
@@ -745,8 +797,6 @@ async function runQuery(q, setInput = false) {
   }
   if (my !== seq) return;
   last = {q, res};
-  hi.search = search.conceptsFor(q, res);
-  applyHi();
   render();
 }
 let deb;
