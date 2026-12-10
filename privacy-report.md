@@ -34,8 +34,8 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-C-BODdXk.css` | site build product | 22 KB |
-| `assets/main-CHnh9QfV.js` | site build product | 68 KB |
+| `assets/main-BndI0Gyt.js` | site build product | 70 KB |
+| `assets/main-DagR364w.css` | site build product | 24 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -71,7 +71,7 @@ Scanned `dist`: 118 files, 97.1 MB.
 | `exams/DSC102_Practice_Final_C.pdf` | agent-generated practice exam (showcase) | 144 KB |
 | `exams/DSC102_Practice_Finals_Worked_Solutions.pdf` | agent-generated practice exam (showcase) | 164 KB |
 | `favicon.svg` | site build product | 0 KB |
-| `index.html` | site build product | 16 KB |
+| `index.html` | site build product | 15 KB |
 | `materials/Course_Info/assignments.html` | course-material (public course site) | 16 KB |
 | `materials/Course_Info/Home.html` | course-material (public course site) | 20 KB |
 | `materials/Course_Info/lectures.html` | course-material (public course site) | 18 KB |

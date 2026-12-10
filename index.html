@@ -63,35 +63,16 @@
           <h2>Eight phases. Each ends in a gate.</h2>
           <p class="sub">A gate is a check that must pass before the next phase starts. The gates are what make the output trustworthy enough to study from.</p>
 
-          <figure class="flow" aria-label="Pipeline diagram">
-            <svg viewBox="0 0 1040 250" role="img" aria-labelledby="flow-t">
-              <title id="flow-t">Gather, extract, model the professor, blueprint, generate, typeset, audit, practise; the practice results feed back into generation.</title>
-              <defs>
-                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9488" /></marker>
-                <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0e7c86" /></marker>
-              </defs>
-              <g class="lane-label"><text x="20" y="22">SOURCES</text><text x="290" y="22">THE MODEL</text><text x="560" y="22">THE EXAMS</text><text x="830" y="22">TRUST + USE</text></g>
-              <g class="nodes">
-                <g transform="translate(20,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">01</text><text x="14" y="52">Gather</text></g>
-                <g transform="translate(155,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">02</text><text x="14" y="52">Extract</text></g>
-                <g transform="translate(290,40)" class="key"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">03</text><text x="14" y="52">Model prof</text></g>
-                <g transform="translate(425,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">04</text><text x="14" y="52">Blueprint</text></g>
-                <g transform="translate(560,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">05</text><text x="14" y="52">Generate</text></g>
-                <g transform="translate(695,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">06</text><text x="14" y="52">Typeset</text></g>
-                <g transform="translate(830,40)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">07</text><text x="14" y="52">Audit</text></g>
-                <g transform="translate(830,160)"><rect width="110" height="74" rx="10" /><text x="14" y="28" class="n">08</text><text x="14" y="52">Practise</text></g>
-              </g>
-              <g class="edges" marker-end="url(#ah)">
-                <path d="M130,77 H151" /><path d="M265,77 H286" /><path d="M400,77 H421" /><path d="M535,77 H556" /><path d="M670,77 H691" /><path d="M805,77 H826" />
-                <path d="M885,114 V156" />
-              </g>
-              <path class="loop" d="M830,197 H615 V118" marker-end="url(#ah2)" />
-              <text class="loop-t" x="640" y="214">weak spots re-weight the next run (kept private)</text>
-              <g class="gates">
-                <circle cx="140.5" cy="77" r="4" /><circle cx="275.5" cy="77" r="4" /><circle cx="410.5" cy="77" r="4" /><circle cx="545.5" cy="77" r="4" /><circle cx="680.5" cy="77" r="4" /><circle cx="815.5" cy="77" r="4" /><circle cx="885" cy="135" r="4" />
-              </g>
-              <g class="legend" transform="translate(20,200)"><circle cx="5" cy="-4" r="4" /><text x="16" y="0">gate: must pass to continue</text></g>
-            </svg>
+          <figure class="flow" aria-label="Pipeline: gather, extract, model the professor, blueprint, generate, typeset, audit, practise. Practice results feed back into generation.">
+            <div class="rail">
+              <div class="grp"><p class="eb">SOURCES</p><div class="keys"><button type="button" class="key" data-n="01" aria-pressed="false"><span class="n">01</span><span class="k">Gather</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="02" aria-pressed="false"><span class="n">02</span><span class="k">Extract</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">THE MODEL</p><div class="keys"><button type="button" class="key" data-n="03" aria-pressed="false"><span class="n">03</span><span class="k">Model prof</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="04" aria-pressed="false"><span class="n">04</span><span class="k">Blueprint</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">THE EXAMS</p><div class="keys"><button type="button" class="key" data-n="05" aria-pressed="false"><span class="n">05</span><span class="k">Generate</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="06" aria-pressed="false"><span class="n">06</span><span class="k">Typeset</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i></div></div>
+              <div class="grp"><p class="eb">TRUST + USE</p><div class="keys"><button type="button" class="key" data-n="07" aria-pressed="false"><span class="n">07</span><span class="k">Audit</span></button><i class="gt" title="Gate: must pass to continue" aria-hidden="true"></i><button type="button" class="key" data-n="08" aria-pressed="false"><span class="n">08</span><span class="k">Practise</span></button></div></div>
+            </div>
+            <svg class="thread" aria-hidden="true"><path class="th" /><circle class="pulse" r="3.5" /><text class="th-t"></text></svg>
+            <p class="loop-m">↺ 08 feeds back into 05: weak spots re-weight the next run.</p>
+            <p class="readout" aria-live="polite"><i class="gt" aria-hidden="true"></i><span class="ro-n"></span><span class="ro-t"></span></p>
           </figure>
 
           <ol class="phases">
