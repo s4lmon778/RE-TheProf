@@ -40,12 +40,13 @@ export async function loadMask(url) {
 // `flat` is the most tonal variation (std of luminance) a word may sit on: big type only goes
 // on even planes, so eyes, glasses and mouths are drawn by the fine type around them.
 const TIERS = [
-  {h: 0.075, tries: 160, bright: 0.9, flat: 0.035, unique: true},
-  {h: 0.054, tries: 450, bright: 0.7, flat: 0.045, unique: true},
-  {h: 0.038, tries: 1300, bright: 0.4, flat: 0.06},
-  {h: 0.027, tries: 2600, bright: 0.1, flat: 0.085},
-  {h: 0.019, scan: true},
-  {h: 0.0135, scan: true},
+  {h: 0.06, tries: 45, bright: 0.95, flat: 0.03, unique: true},
+  {h: 0.042, tries: 200, bright: 0.8, flat: 0.04, unique: true},
+  {h: 0.03, tries: 900, bright: 0.5, flat: 0.05},
+  {h: 0.021, tries: 2600, bright: 0.15, flat: 0.07},
+  {h: 0.015, scan: true},
+  {h: 0.0115, scan: true},
+  {h: 0.0088, scan: true},
 ]
 /** The default figure when a course gives no image: an oval with a soft two-tone gradient. */
 export function cloudFigure(accent = [94, 231, 255], second = [167, 139, 250]) {
@@ -70,7 +71,7 @@ export function cloudFigure(accent = [94, 231, 255], second = [167, 139, 250]) {
   return {mask, lum, image: c, cloud: true};
 }
 
-const G = 384; // occupancy grid over the figure square
+const G = 512; // occupancy grid over the figure square
 
 /**
  * terms: [{i, aspect, w}] (aspect = glyph width / glyph height, w = weight 0..1)
@@ -166,7 +167,7 @@ export function layoutFigure({mask, lum}, terms, {seed = 7, gapK = 0.16, vertica
         if (!ins[k] || occ[k]) continue;
         // bright planes (cheeks, forehead, Doraemon's white face) get the big type
         if (R() > 1 - tier.bright + tier.bright * Math.pow(lit[k], 1.3)) continue;
-        const rot = h < 0.07 && R() < vertical ? (R() < 0.5 ? 1 : -1) * Math.PI / 2 : 0;
+        const rot = h < 0.035 && R() < vertical ? (R() < 0.5 ? 1 : -1) * Math.PI / 2 : 0;
         const t = pickTerm(true, 2, h, used);
         if (!t) break;
         const len = t.aspect * h;

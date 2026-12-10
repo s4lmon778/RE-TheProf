@@ -123,7 +123,12 @@ void main() {
   c = clamp((c - 0.45) * 1.12 + 0.45, 0.0, 1.0); // a touch more contrast so features separate
   // the type is the picture: true colour from the image, with the deepest shadows (hair, outlines)
   // lifted just enough to stay legible as dark ink against the night background
-  vec3 tone = c + vec3(0.03, 0.06, 0.09) * pow(clamp(1.0 - lum, 0.0, 1.0), 2.0);
+  float dark = pow(clamp(1.0 - lum, 0.0, 1.0), 1.6);
+  // shadows (hair, glasses) get a brightness floor that keeps their hue, so they print as solid
+  // dark ink instead of fading into the background
+  float lt = lum + 0.3 * dark;
+  vec3 hue = c / max(lum, 0.03);
+  vec3 tone = mix(c, clamp(mix(vec3(lt), hue * lt, 0.5), 0.0, 1.0), dark);
   // a slow scan band sweeping down the figure (nothing dead-still)
   float yy = mix(vFigA.y, vFigB.y, vE);
   float band = exp(-pow((yy - (1.0 - fract(uTime * 0.075)) * 1.3 + 0.15) * 9.0, 2.0));
@@ -132,7 +137,7 @@ void main() {
   col = mix(col, mix(uAccent, vec3(0.92, 0.99, 1.0), 0.25), vHi * 0.9);
   // ink follows the light: shadows sink into the black, lit planes stand out (like a printed
   // typographic portrait), which is what makes the features read
-  float ink = mix(0.3, 1.0, smoothstep(0.04, 0.5, lum));
+  float ink = mix(0.82, 1.0, smoothstep(0.04, 0.45, lum));
   float a = g * mix(0.12, smoothstep(0.05, 0.5, inside / max(isFig, 1e-3)) * ink, isFig);
   a *= mix(1.0, 0.22 + 0.78 * max(vHi, vLens), uHiOn); // everything else steps back
   a = max(a, g * vHi);

@@ -510,17 +510,27 @@ def main():
         figures.insert(0, {"label": cfg.get("figure_label", "Figure"), "src": WEB + "figure.png", "icon": cfg.get("figure_icon", "prof")})
 
     name = cfg.get("course", "Your course")
-    eyebrow = " · ".join(x for x in (name, cfg.get("school"), cfg.get("term")) if x)
+    # the course + term tag that goes into every title, e.g. "DSC102 FA2026"
+    tag = cfg.get("tag") or " ".join(x for x in (name, cfg.get("term")) if x)
+    eyebrow = " · ".join(x for x in (tag, cfg.get("school")) if x)
+    n = len(exams_out)
+    count = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] if n <= 10 else str(n)
     site = {
         "text": {
-            "pageTitle": f"{' '.join(cfg.get('site_title', ['RE-The', 'Prof']))} · {name}",
+            "pageTitle": f"{''.join(cfg.get('site_title', ['RE-The', 'Prof']))} · {tag}",
             "eyebrow": eyebrow,
             "title": cfg.get("site_title", ["RE‑The", "Prof"]),
             "lede": cfg.get("lede")
-            or f"{len(concepts['terms'])} concepts from {name}"
+            or f"{len(concepts['terms'])} concepts from {tag}"
             + (", set in the shape of the figure you gave it" if fig else ", scattered as a word map")
             + ". Hover to read them, click one to search every page of the course.",
-            "examsTitle": cfg.get("exams_title", f"{len(exams_out)} practice exam{'s' if len(exams_out) != 1 else ''}, written in their voice."),
+            "searchEyebrow": f"Search engine · {tag}",
+            "searchTitle": f"Ask {tag} anything.",
+            "searchSub": f"A word, a phrase or a whole concept. Results come from every {tag} material you gave the pipeline"
+            + (" and the practice exams" if exams_out else "")
+            + ", and open at the right page.",
+            "examsEyebrow": f"The output · {tag}",
+            "examsTitle": cfg.get("exams_title", f"{count} {tag} Practice Exam{'s' if n != 1 else ''}, written in their voice."),
             "examsSub": cfg.get("exams_sub"),
             "examsAreas": cfg.get("exams_areas", ""),
             "footer": cfg.get("footer"),

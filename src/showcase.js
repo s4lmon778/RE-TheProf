@@ -30,6 +30,8 @@ const t = site.text || {};
 setText('.hero .eyebrow', t.eyebrow);
 if (t.title) $('.hero h1').innerHTML = [].concat(t.title).map(esc).join('<br />');
 setText('#lede-text', t.lede);
+setText('#search .eyebrow', t.searchEyebrow);
+setText('#search h2', t.searchTitle);
 setText('#search .sub', t.searchSub);
 if (t.searchPlaceholder) $('#q').placeholder = t.searchPlaceholder;
 setText('#finals .eyebrow', t.examsEyebrow);
