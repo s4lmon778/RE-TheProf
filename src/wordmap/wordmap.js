@@ -11,10 +11,11 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {warmComposer} from './kit/warm.js';
 import {buildAtlas} from './atlas.js';
-import {cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
+import {UNDER_TIERS, cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
 
 const SPAN = 0.42; // fraction of the slider each word spends travelling
 const LENS_R = 0.2; // magnifier radius in figure units
+const UNDER_Z = '0.16'; // how far the under-layer sits behind the front words
 const TIERS = [
   {pr: 2, bloom: true},
   {pr: 1.5, bloom: true},
@@ -31,11 +32,12 @@ attribute vec2 aWB;
 attribute vec4 aRnd;
 attribute vec2 aTerm;   // term index in A, in B
 attribute vec2 aRot;    // baseline angle in A, in B (0 or ±pi/2)
+attribute vec2 aLay;    // under-layer (1) or front (0), in A, in B
 uniform float uMix, uTime, uLens, uCloudA, uCloudB;
 uniform vec2 uMouse;
 uniform sampler2D uHi;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
-varying float vE, vInA, vInB, vHi, vLens;
+varying float vE, vInA, vInB, vHi, vLens, vLay;
 
 mat2 rot2(float a) {
   float c = cos(a), s = sin(a);
@@ -52,8 +54,10 @@ void main() {
   float local = clamp((uMix - d) / ${SPAN.toFixed(3)}, 0.0, 1.0);
   float e = local * local * (3.0 - 2.0 * local);
   vE = e;
-  vec3 pa = aWA.y > 0.5 ? vec3(aA.xy, 0.0) : dust(aA, aRnd.y);
-  vec3 pb = aWB.y > 0.5 ? vec3(aB.xy, 0.0) : dust(aB, aRnd.z);
+  vec3 pa = aWA.y > 0.5 ? vec3(aA.xy, -${UNDER_Z} * aLay.x) : dust(aA, aRnd.y);
+  vec3 pb = aWB.y > 0.5 ? vec3(aB.xy, -${UNDER_Z} * aLay.y) : dust(aB, aRnd.z);
+  float lay = mix(aLay.x, aLay.y, e);
+  vLay = lay;
   vec3 p = mix(pa, pb, e);
   float hA = aWA.y > 0.5 ? aA.z : 0.022;
   float hB = aWB.y > 0.5 ? aB.z : 0.022;
@@ -74,13 +78,13 @@ void main() {
   vec2 dv = p.xy - uMouse;
   float r = length(dv);
   float lens = uLens * (1.0 - smoothstep(0.0, ${LENS_R.toFixed(3)}, r));
-  lens *= lens;
+  lens *= lens * (1.0 - lay); // the lens parts the front words and reveals the layer beneath
   p.xy += (r > 1e-4 ? dv / r : vec2(0.0)) * lens * ${(LENS_R * 0.55).toFixed(3)};
   p.z += lens * 0.35;
   // the smallest type grows most, so everything under the lens reads at about the same size
   float grow = 1.0 + lens * clamp(0.075 / h, 1.25, 3.2);
   float hiNow = mix(texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r, texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r, e);
-  hiNow *= mix(aWA.y, aWB.y, e); // only words in the figure pop, not the drifting background
+  hiNow *= mix(aWA.y, aWB.y, e) * (1.0 - 0.6 * lay); // only words in the figure pop, not the drifting background
   // highlighted concepts swell (less in the packed word cloud, where they would collide)...
   grow *= 1.0 + hiNow * mix(0.45, 0.16, mix(uCloudA, uCloudB, e));
   p.z += hiNow * 0.18;            // ...and lift toward the viewer
@@ -105,7 +109,7 @@ uniform sampler2D uAtlas, uFigA, uFigB;
 uniform float uTime, uHiOn;
 uniform vec3 uAccent;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
-varying float vE, vInA, vInB, vHi, vLens;
+varying float vE, vInA, vInB, vHi, vLens, vLay;
 
 void main() {
   float g = mix(texture2D(uAtlas, vUvA).a, texture2D(uAtlas, vUvB).a, vE);
@@ -141,6 +145,12 @@ void main() {
   float a = g * mix(0.12, smoothstep(0.05, 0.5, inside / max(isFig, 1e-3)) * ink, isFig);
   a *= mix(1.0, 0.22 + 0.78 * max(vHi, vLens), uHiOn); // everything else steps back
   a = max(a, g * vHi);
+  // the under-layer sits back in the haze: dimmer, a little cooler, never blooming
+  // (bright tones are pulled down most, so white areas don't bloom into solid blobs)
+  float lit = dot(col, vec3(0.333));
+  vec3 back = mix(vec3(0.07, 0.12, 0.17), col * mix(0.85, 0.5, smoothstep(0.3, 0.9, lit)), 0.68);
+  col = mix(col, back, vLay * (1.0 - vHi));
+  a *= mix(1.0, mix(0.55, 0.22, smoothstep(0.45, 0.85, lit)), vLay);
   // near-white blows out under bloom (teardown rule): keep the paper-white areas below the threshold
   col = mix(col, col * 0.86, smoothstep(0.72, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
   gl_FragColor = vec4(min(col, vec3(0.98)), a);
@@ -175,8 +185,18 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
   const lay = (fig, seed) => (fig.cloud ? layoutCloud(fig, tinfo, {seed}) : layoutFigure(fig, tinfo, {seed}));
   const slotsA = lay(ma, 11);
   const slotsB = lay(mb, 23);
+  // a second, finer layer of words set back behind the portrait: it fills the gaps between the
+  // front words with more of the picture and gives the figure depth (it shifts with the parallax)
+  const under = (fig, seed) => (fig.cloud ? [] : layoutFigure(fig, tinfo, {seed, tiers: UNDER_TIERS, gapK: 0.3, vertical: 0}));
+  const underA = under(ma, 41);
+  const underB = under(mb, 43);
+  const U = Math.max(underA.length, underB.length);
+  const F = Math.max(slotsA.length, slotsB.length);
   const DUST = 420;
-  const N = Math.max(slotsA.length, slotsB.length) + DUST;
+  const N = U + F + DUST;
+  const pad = (a, n) => a.concat(new Array(n - a.length).fill(null));
+  const allA = pad(underA, U).concat(pad(slotsA, F));
+  const allB = pad(underB, U).concat(pad(slotsB, F));
 
   // ---------------------------------------------------------------- instance data
   const R = rng(5);
@@ -189,6 +209,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
   const aRnd = new Float32Array(N * 4);
   const aTerm = new Float32Array(N * 2);
   const aRot = new Float32Array(N * 2);
+  const aLay = new Float32Array(N * 2); // 1 = under-layer, per figure
   const dustTerm = () => {
     // dust prefers heavier concepts
     let t;
@@ -204,6 +225,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
       A.set([s.x, s.y, s.h], i * 3);
       W.set([s.w, 1], i * 2);
       aRot[i * 2 + ti] = s.rot;
+      aLay[i * 2 + ti] = i < U ? 1 : 0;
     } else {
       term = dustTerm();
       const h = 0.022;
@@ -217,8 +239,8 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
     T[i * 2 + ti] = term;
   };
   for (let i = 0; i < N; i++) {
-    fill(slotsA, i, aA, aUvA, aWA, aTerm, 0);
-    fill(slotsB, i, aB, aUvB, aWB, aTerm, 1);
+    fill(allA, i, aA, aUvA, aWA, aTerm, 0);
+    fill(allB, i, aB, aUvB, aWB, aTerm, 1);
     aRnd.set([R(), R(), R(), R()], i * 4);
   }
 
@@ -236,6 +258,7 @@ export async function createWordMap({canvas, concepts, figureA, figureB, accent 
   attr('aRnd', aRnd, 4);
   attr('aTerm', aTerm, 2);
   attr('aRot', aRot, 2);
+  attr('aLay', aLay, 2);
   geo.instanceCount = N;
 
   const hiData = new Uint8Array(256 * 4);

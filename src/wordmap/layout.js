@@ -48,6 +48,12 @@ const TIERS = [
   {h: 0.0115, scan: true},
   {h: 0.0088, scan: true},
 ]
+// The layer beneath: fine type swept across the whole figure, ignoring the front words, so the
+// gaps between them are filled with more of the picture one step further back.
+export const UNDER_TIERS = [
+  {h: 0.0125, scan: true},
+  {h: 0.0092, scan: true},
+];
 /** The default figure when a course gives no image: an oval with a soft two-tone gradient. */
 export function cloudFigure(accent = [94, 231, 255], second = [167, 139, 250]) {
   const c = document.createElement('canvas');
