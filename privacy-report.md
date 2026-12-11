@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 128 files, 97.2 MB.
+Scanned `dist`: 127 files, 97.2 MB.
 
 **Result: PASS** (0 findings)
 
@@ -10,6 +10,8 @@ Scanned `dist`: 128 files, 97.2 MB.
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
 | `apple-touch-icon.png` | site build product | 8 KB |
+| `assets/doraemon-DP7v4F0C.js` | site build product | 612 KB |
+| `assets/doraemon-Fwn1cVuH.css` | site build product | 50 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
 | `assets/inter-greek-ext-wght-normal-DlzME5K_.woff2` | site build product | 11 KB |
@@ -35,8 +37,8 @@ Scanned `dist`: 128 files, 97.2 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-BiKbLZUM.js` | site build product | 73 KB |
-| `assets/main-gXntsdx4.css` | site build product | 27 KB |
+| `assets/main-BRcln89f.css` | site build product | 27 KB |
+| `assets/main-D9UZg-3c.js` | site build product | 73 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -44,13 +46,10 @@ Scanned `dist`: 128 files, 97.2 MB.
 | `assets/oswald-latin-ext-wght-normal-Dj_1K-Kw.woff2` | site build product | 24 KB |
 | `assets/oswald-latin-wght-normal-CzS3kehr.woff2` | site build product | 28 KB |
 | `assets/oswald-vietnamese-wght-normal-Tdf5mmdl.woff2` | site build product | 8 KB |
-| `assets/showcase-DTOk4JXN.js` | site build product | 611 KB |
-| `assets/showcase-Fwn1cVuH.css` | site build product | 50 KB |
 | `assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2` | site build product | 19 KB |
 | `assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2` | site build product | 22 KB |
 | `assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2` | site build product | 7 KB |
 | `assets/transformers.web-BH4Y3vex.js` | site build product | 580 KB |
-| `course/index.html` | site build product | 6 KB |
 | `data/chunks.json` | site build product | 698 KB |
 | `data/concepts.json` | site build product | 24 KB |
 | `data/embeddings.bin` | site build product | 406 KB |

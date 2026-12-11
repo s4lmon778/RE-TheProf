@@ -11,7 +11,6 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         doraemon: resolve(import.meta.dirname, 'doraemon/index.html'),
-        course: resolve(import.meta.dirname, 'course/index.html'),
       },
     },
   },

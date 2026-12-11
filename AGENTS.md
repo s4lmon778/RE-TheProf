@@ -4,7 +4,7 @@ You are an agent helping a student build realistic practice exams for one course
 
 This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below are in `pipeline/templates/`.
 
-**Your job is the practice exams, not the website.** The course site (word map, search, exam viewer) is built by a script the student runs themselves (`npm run course`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
+**Your job is the practice exams, not the website.** The student's showcase page (word map, search, exam viewer) is built by a script they run themselves (`npm run course`, into `my-site/`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
 
 ### Where things live
 
@@ -145,7 +145,7 @@ Once the Phase 7 gate has passed and the files above exist, ask the student exac
        "blurb": "Every answer with the reasoning, each linked to the lecture page it comes from."}
      ```
      Leave every other key in the file as it is.
-  3. Run `npm run course`. Report its summary line (it should say `exams: 3   solutions: yes`) and tell the student to open `/course/` with `npm run dev`. If the build fails, show the error and stop; do not edit the site's code to make it pass.
+  3. Run `npm run course`. Report its summary line (it should say `exams: 3   solutions: yes`) and tell the student to look at the page with `npm run course:preview` (http://localhost:4173/); the rebuilt `my-site/` is ready to publish again. If the build fails, show the error and stop; do not edit the site's code to make it pass.
 
 ## Adapting this to your course
 

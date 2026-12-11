@@ -6,4 +6,6 @@ __pycache__/
 tools/ingest-report.json
 # your own course: inputs and the built data stay local unless you choose to publish them
 my-course/
+.course-build/
+my-site/
 public/course-data/

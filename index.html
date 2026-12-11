@@ -132,19 +132,25 @@
           <div class="run-head">
             <div><p class="kicker">Run it yourself</p>
             <h2>Two parts. Only one needs an agent.</h2></div>
-            <p class="run-lede">Your course site is built by a script: same inputs, same site, whoever runs it. An agent is only needed to write the practice exams, and you can do that part later or never.</p>
+            <p class="run-lede">You get one page: a showcase like RE-TheDoraemonMan, for your course and your professor, built by a script into a folder you can host anywhere. An agent is only needed to write the practice exams, and you can do that part later or never.</p>
           </div>
 
-          <h3 class="run-part"><span>A</span> Build your course site <em>no agent · a few minutes</em></h3>
+          <h3 class="run-part"><span>A</span> Build your showcase page <em>no agent · a few minutes</em></h3>
           <div class="part-a">
           <ol class="steps steps-a">
-            <li><b>Get the code.</b> Needs Node 20+ and Python 3.10+.<pre><code>git clone https://github.com/s4lmon778/RE-TheProf
+            <li><b>Get the code.</b> Needs Node 20+ and Python 3.10+.<pre><code>git clone --depth 1 https://github.com/s4lmon778/RE-TheProf
 cd RE-TheProf
 npm ci
 pip install -r requirements.txt</code></pre></li>
             <li><b>Add your course.</b> Start from the sample, then swap in your own files.<pre><code>cp -r examples/sample-course my-course</code></pre>Put materials you're allowed to use under <code>my-course/materials/</code> in folders named <code>lectures</code>, <code>assignments</code>, <code>pages</code>, <code>readings</code> or <code>notes</code> (PDF, HTML, Markdown, text, notebooks). Edit <code>my-course/course.json</code>: <code>"course"</code> and <code>"term"</code> (they go into every title, e.g. <em>Ask anything about COURSE 101 TERM</em>), and optionally an image for the word map (<code>"figure": "me.png"</code>). Without one, the word map is a plain word cloud.</li>
-            <li><b>Build it.</b> Extracts every page, picks the concepts, cuts out your image, embeds the search index, then checks the result.<pre><code>npm run course</code></pre></li>
-            <li><b>Open it.</b><pre><code>npm run dev</code></pre>Then go to <code>http://localhost:5173/RE-TheProf/course/</code>. <code>my-course/</code> and the built data are git-ignored, so nothing of yours is published unless you choose to.</li>
+            <li><b>Build your page.</b> Extracts every page, picks the concepts, cuts out your image and embeds the search index, then builds your showcase page, and only that page, into <code>my-site/</code>.<pre><code>npm run course</code></pre></li>
+            <li><b>Look at it.</b><pre><code>npm run course:preview</code></pre>Then open <code>http://localhost:4173/</code>. <code>my-course/</code> and <code>my-site/</code> are git-ignored: nothing of yours is published unless you choose to.</li>
+            <li><b>Publish it.</b> <code>my-site/</code> is a plain folder of static files that works at any address. For GitHub Pages, push it to a new repository of yours:<pre><code>cd my-site
+git init -b main
+git add -A
+git commit -m "Course page"
+git remote add origin https://github.com/YOU/REPO.git
+git push -u origin main</code></pre>Then in that repository: Settings → Pages → Deploy from a branch → <code>main</code>, <code>/ (root)</code>. Only publish materials you're allowed to share.</li>
           </ol>
           <div class="run-notes">
           <p class="run-note">Want the search to pull from only some materials? On the page, pick categories or tick single documents under <b>Sources</b>. To set it in the build, add patterns to <code>"exclude"</code> (never indexed, e.g. <code>"readings/*"</code>) or name the categories it starts with in <code>"search_default"</code> (e.g. <code>["lectures", "exams"]</code>). Exam cards preview each PDF's first two pages; <code>"preview_pages"</code> on an exam picks others.</p>

@@ -10,7 +10,7 @@
     "embed": "node tools/embed.mjs",
     "privacy": "python tools/privacy_check.py dist",
     "course": "node tools/course/run.mjs",
-    "course:check": "python tools/course/build.py --check"
+    "course:preview": "vite preview --config vite.course.config.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

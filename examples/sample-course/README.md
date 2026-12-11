@@ -4,8 +4,8 @@ A placeholder course: three lectures and one assignment that only mark where you
 plus a placeholder concept list. Build it once to see the site work, then replace everything:
 
     cp -r examples/sample-course my-course
-    npm run course
-    npm run dev        # then open http://localhost:5173/RE-TheProf/course/
+    npm run course            # builds your page into my-site/
+    npm run course:preview    # then open http://localhost:4173/
 
 In `my-course/course.json`, replace the placeholders:
 

@@ -1,4 +1,4 @@
-"""Build the site data for any course: my-course/ -> public/course-data/
+"""Build the site data for any course: my-course/ -> .course-build/public/course-data/
 
 One deterministic command turns a folder of course materials into everything the course page
 (course/index.html) needs: the materials themselves, a search index, a concept word map, an
@@ -30,7 +30,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "public" / "course-data"
+# staged apart from public/ (the RE-TheProf site's own files), so your page gets only your course
+OUT = ROOT / ".course-build" / "public" / "course-data"
 WEB = "course-data/"  # URL prefix of OUT, relative to the site base
 MAX_CHUNK = 1800
 SUPPORTED = {".pdf", ".html", ".htm", ".md", ".markdown", ".txt", ".ipynb"}
@@ -600,7 +601,7 @@ def check() -> int:
         concepts = json.loads((OUT / "concepts.json").read_text(encoding="utf-8"))
         site = json.loads((OUT / "site.json").read_text(encoding="utf-8"))
         if meta["count"] != len(chunks) or (OUT / "embeddings.bin").stat().st_size != meta["count"] * meta["dim"]:
-            problems.append("embeddings do not match chunks.json: run  node tools/embed.mjs public/course-data")
+            problems.append("embeddings do not match chunks.json: run  npm run course  again")
         if not 1 <= len(concepts["terms"]) <= 256:
             problems.append(f"concepts.json has {len(concepts['terms'])} terms (needs 1-256)")
         for c in chunks:
@@ -617,7 +618,7 @@ def check() -> int:
     if problems:
         print("course build: NOT OK\n  " + "\n  ".join(problems))
         return 1
-    print(f"course build: OK ({len(chunks)} passages, {len(concepts['terms'])} concepts, {len(site.get('exams', []))} exams). Run  npm run dev  and open  http://localhost:5173/RE-TheProf/course/")
+    print(f"course data: OK ({len(chunks)} passages, {len(concepts['terms'])} concepts, {len(site.get('exams', []))} exams)")
     return 0
 
 

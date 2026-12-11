@@ -36,11 +36,11 @@ then writes new practice exams with every answer tied to the slide it comes from
 ## Quick start
 
 ```sh
-git clone https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf
+git clone --depth 1 https://github.com/s4lmon778/RE-TheProf && cd RE-TheProf
 npm ci && pip install -r requirements.txt
-cp -r examples/sample-course my-course && npm run course && npm run dev
+cp -r examples/sample-course my-course && npm run course && npm run course:preview
 ```
 
-That builds your own course site, no agent needed. To generate exams, point any coding agent at [`AGENTS.md`](AGENTS.md). The full guide is on the [website](https://s4lmon778.github.io/RE-TheProf/#run).
+That builds your own showcase page, and only that page, into `my-site/`: a static folder you can host anywhere. No agent needed. To generate exams, point any coding agent at [`AGENTS.md`](AGENTS.md). The full guide is on the [website](https://s4lmon778.github.io/RE-TheProf/#run).
 
 <sub>Course materials in `public/materials/` belong to their authors, mirrored from the public DSC102 course site; the practice finals are agent-generated and unofficial. Not affiliated with UC San Diego. Doraemon © Fujiko Pro, traced as a non-commercial fan tribute. Shader warm-up from [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion) (MIT). Code outside `public/materials/` and `public/exams/` is [MIT](LICENSE).</sub>

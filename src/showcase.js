@@ -26,9 +26,9 @@ try {
       <p>The word map, search and exams all come from <code>my-course/</code>. In your clone of the repo:</p>
       <pre><code>cp -r examples/sample-course my-course
 npm run course
-npm run dev</code></pre>
-      <p class="fine">Then open <code>/course/</code> on the dev server. Your course stays on your machine.</p>
-      <a class="btn primary" href="../#run">How to build yours →</a>`;
+npm run course:preview</code></pre>
+      <p class="fine">Then open <code>http://localhost:4173/</code>. Your page is built into <code>my-site/</code>.</p>
+      <a class="btn primary" href="https://s4lmon778.github.io/RE-TheProf/#run">How to build yours →</a>`;
   } else {
     box.textContent = 'The course data could not load.';
   }
@@ -54,6 +54,8 @@ setText('#finals-sub', t.examsSub);
 setText('#finals-areas', t.examsAreas);
 setText('#foot-text', t.footer);
 if (t.pageTitle) document.title = t.pageTitle;
+// a self-built page carries its own name in the top bar
+if (document.body.dataset.empty === 'course' && t.title) setText('#brand span', [].concat(t.title).join('').replace(/\u2011/g, '-'));
 if (site.stat3 === null) $('#stat3').remove();
 else if (site.stat3) {
   setText('#stat3 dt', site.stat3.label);
