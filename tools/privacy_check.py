@@ -119,6 +119,8 @@ def main_repo() -> int:
     for rel in filter(None, files):
         if rel in ("tools/privacy_check.py", "privacy-report.md"):
             continue  # the patterns themselves (obfuscated) / this tool's own output
+        if not (ROOT / rel).is_file():
+            continue  # deleted in the working tree: it will not be committed
         scan_file(ROOT / rel, rel, hits)
         n += 1
     hits = [h for h in hits if not known_ok(h[0], h[2])]
