@@ -52,40 +52,41 @@ def make_question(rng: Random, qid: str, points: int, stem: str, answer: F, wron
 
 
 # --------------------------------------------------------------------------- families
-def stride_question(rng: Random, qid: str, points: int) -> dict:
-    elem = rng.choice([4, 8])
-    cols = rng.choice([256, 512, 1024])
-    answer = F(elem * cols)  # bytes between consecutive elements of a column, row-major
+def rate_question(rng: Random, qid: str, points: int) -> dict:
+    done = rng.choice([12, 18, 24, 30])
+    took = rng.choice([3, 4, 6])
+    later = rng.choice([5, 8, 10])
+    answer = F(done, took) * later  # same rate, longer time
     return make_question(
         rng, qid, points,
-        stem=(f"A row-major array has {cols} columns of {elem}-byte elements. "
-              f"A loop walks down one column. What is the stride between consecutive accesses, in bytes?"),
+        stem=(f"A process completes {done} items in {took} minutes at a steady rate. "
+              f"How many items does it complete in {later} minutes?"),
         answer=answer,
-        wrong={"byte vs element stride": F(cols), "row-major vs column-major": F(elem), "off by one row": F(elem * (cols + 1))},
-        unit="bytes",
-        detail=f"Consecutive column elements are one row apart: {cols} elements × {elem} B = {answer} B.",
-        takeaway="Stride in bytes = elements skipped × element size.",
-        ref="L1|pages-on-strided-access",
+        wrong={"inverted ratio": F(took, done) * later, "unscaled answer": F(done, took), "added instead of scaled": F(done + later)},
+        unit="items",
+        detail=f"Rate = {done}/{took} items per minute; × {later} minutes = {fmt(answer)} items.",
+        takeaway="Find the rate first, then scale it.",
+        ref="L1|<pages>",
     )
 
 
-def shard_average_question(rng: Random, qid: str, points: int) -> dict:
-    sizes = [rng.randint(2, 9) * 100 for _ in range(3)]
+def weighted_average_question(rng: Random, qid: str, points: int) -> dict:
+    sizes = [rng.randint(2, 9) * 10 for _ in range(3)]
     means = [F(rng.randint(10, 60)) for _ in range(3)]
     answer = sum(n * m for n, m in zip(sizes, means)) / sum(sizes)
     return make_question(
         rng, qid, points,
-        stem=(f"Three shards hold {sizes[0]}, {sizes[1]} and {sizes[2]} rows with local means "
-              f"{means[0]}, {means[1]} and {means[2]}. What is the global mean?"),
+        stem=(f"Three groups of {sizes[0]}, {sizes[1]} and {sizes[2]} have means "
+              f"{means[0]}, {means[1]} and {means[2]}. What is the mean of all of them together?"),
         answer=answer,
         wrong={"averaging averages": sum(means) / 3, "forgetting the count": sum(means)},
         detail="Merge sums and counts: Σ nᵢ·meanᵢ / Σ nᵢ.",
-        takeaway="An average is not algebraic on its own; carry (sum, count).",
-        ref="L6|pages-on-partial-aggregates",
+        takeaway="Carry (sum, count), not the averages.",
+        ref="L2|<pages>",
     )
 
 
-FAMILIES = {"stride": stride_question, "shard_average": shard_average_question}
+FAMILIES = {"rate": rate_question, "weighted_average": weighted_average_question}
 
 
 # --------------------------------------------------------------------------- driver

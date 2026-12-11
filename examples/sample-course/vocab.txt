@@ -1,45 +1,20 @@
-# Optional: your own concept list. One per line, aliases after "|". "[key] Label" starts a topic.
-# Terms that never occur in the materials are dropped automatically. Delete this file (and the
-# "vocab" line in course.json) to let the builder pick concepts by itself.
-[memory] Caches & locality
-memory hierarchy
-cache|caches
-cache line|cache lines
-cache hit
-cache miss|cache misses
-hit rate
-DRAM
-registers
-spatial locality
-temporal locality
-locality
-stride
-row-major
-column-major|column by column
-access pattern
-[os] Processes & threads
-process|processes
-thread|threads
-address space
-context switch
-scheduler
-time slice
-lock
-race condition
-shared memory
-CPU-bound
-I/O-bound
-[parallel] Parallelism
-speedup
-Amdahl's law
-serial fraction
-task parallelism
-task graph
-data parallelism
-shard|shards
-MapReduce
-map phase
-shuffle
-reduce phase
-straggler|stragglers
-worker|workers
+# Optional: your own concept list. One concept per line, aliases after "|".
+# "[key] Label" starts a topic; the concepts under it belong to that topic.
+# Concepts that never occur in the materials are dropped automatically. Delete this file (and the
+# "vocab" line in course.json) to let the builder pick concepts from your materials by itself.
+# The entries below are placeholders that match the placeholder lectures: replace them.
+[topic-one] Topic One
+concept alpha|alpha
+concept beta|beta
+concept gamma|gamma
+concept delta|delta
+[topic-two] Topic Two
+concept epsilon|epsilon
+concept zeta|zeta
+concept eta|eta
+concept theta|theta
+[topic-three] Topic Three
+concept iota|iota
+concept kappa|kappa
+concept lambda|lambda
+concept mu|mu

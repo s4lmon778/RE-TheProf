@@ -59,13 +59,13 @@ Fill `templates/prof_profile.md`. The profile is a *structural* model of the exa
 | Formats | true/false, single-best-answer, "None of the rest", numeric with units | past exams |
 | Scenario style | e.g. one shared practical scenario per problem, followed by linked calculations | past exams |
 | Distractor habits | the specific confusions wrong options are built from, each with an example | past exam answer keys |
-| Conventions | units (1 GB = 10^9 B?), rounding, notation, assumptions stated in the stem | exam instructions |
+| Conventions | units and their conversions, rounding, notation, assumptions stated in the stem | exam instructions |
 | Scope | topics in, topics explicitly out ("optional", "enrichment") | slides, prep sheet |
 | Weighting | how much each lecture area is worth | prep sheet, slide counts |
 | Layout | paper size, font, margins, bubble style, cover page, headers | rendered pages of a real exam |
 | Authoring habits | if the professor visibly uses agents or templates for course material, the regularities that leaves (consistent stems, parametric variants) | course pages, assignments |
 
-**Distractor catalogue.** This is the most valuable part of the profile. For every past question you have, ask which misconception each wrong option targets. Name the pattern (for example *byte stride vs element stride*, *first response vs completion time*, *averaging averages*) and keep two or three examples of each. New questions reuse these patterns.
+**Distractor catalogue.** This is the most valuable part of the profile. For every past question you have, ask which misconception each wrong option targets. Name the pattern (for example *<swapped two related terms>*, *<forgot a unit conversion>*, *<averaged the averages>*) and keep two or three examples of each. New questions reuse these patterns.
 
 **Gate:** every row of the profile cites at least one document and page. The distractor catalogue has at least six named patterns.
 
@@ -81,7 +81,7 @@ Write **parametric generators**, not fixed questions (`templates/question_genera
 
 - One generator per question family. It draws numbers from a seeded RNG (`Random(base_seed + version)`), computes the answer exactly, and builds distractors from the catalogued patterns, so each wrong option is wrong for a reason.
 - Every question record carries: `id, stem, options, correct, answer, points, detail (why), takeaway, trap (which distractor pattern), ref (L#|pages)`.
-- Make 3 versions. Each version reuses the blueprint but changes the scenario, the numbers and one assumption per problem (a different edge in a task graph, a warm vs cold cache, a different number of workers).
+- Make 3 versions. Each version reuses the blueprint but changes the scenario, the numbers and one assumption per problem (a different starting condition, a different input size, one rule changed in the stem).
 - Put a correct "None of the rest" in now and then, as the real exam does, and never more often than the evidence suggests.
 - Freeze the result to `exams.json`. Everything downstream reads this file and nothing else.
 
@@ -100,7 +100,7 @@ Write **parametric generators**, not fixed questions (`templates/question_genera
 Run `templates/audit_checklist.md` in full. In short:
 
 1. **Grounding:** every `ref` resolves to an existing page whose text contains the key term of the question.
-2. **Arithmetic:** recompute every numeric answer independently of the generator (a separate implementation, for example a simulation of the schedule or the cache).
+2. **Arithmetic:** recompute every numeric answer independently of the generator (a separate implementation, for example a step-by-step simulation of anything the question runs in order).
 3. **Key consistency:** the bubble marked correct in the solutions equals `answer` in `exams.json`, for every question in every version.
 4. **Blueprint:** totals and point distribution match.
 5. **Answer-free:** the student copy contains no answers, no highlighted options and no hidden text layers.
@@ -138,8 +138,8 @@ Once the Phase 7 gate has passed and the files above exist, ask the student exac
   2. In `my-course/course.json`, set `"exams"` to one entry per version and `"solutions"` to the worked-solutions PDF. Paths are relative to `my-course/`. Take the numbers from `exams.json`; write the blurb in plain words (what the version leans on, its scenarios), never anything from `my-course/private/`:
      ```json
      "exams": [
-       {"file": "exams/Practice_Final_A.pdf", "name": "Final A", "title": "Mechanisms and bottlenecks",
-        "blurb": "Leans on why things are slow.", "meta": ["9 problems", "51 questions", "92 pts"]}
+       {"file": "exams/Practice_Final_A.pdf", "name": "Final A", "title": "<what this version leans on>",
+        "blurb": "<one plain sentence about its scenarios>", "meta": ["<n> problems", "<n> questions", "<n> pts"]}
      ],
      "solutions": {"file": "exams/Practice_Finals_Worked_Solutions.pdf", "title": "Worked solutions, all versions",
        "blurb": "Every answer with the reasoning, each linked to the lecture page it comes from."}

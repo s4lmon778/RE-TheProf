@@ -16,7 +16,7 @@
       "url": "https://example.edu/course/exams/final-prep.pdf",
       "sha256": "<hex>",
       "category": "exam-signal",
-      "notes": "Announces 9 problems / 51 questions / 92 points"
+      "notes": "Announces <n> problems / <n> questions / <n> points"
     },
     {
       "path": "Private/graded-midterm.pdf",

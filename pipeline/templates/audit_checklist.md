@@ -9,7 +9,7 @@ Run every item for every version. Write the results to `verification.json`.
 
 ## Correctness
 - [ ] Every numeric answer recomputed by an independent implementation (not the generator's function).
-- [ ] Schedules and caches checked by simulation (step the clock, replay the access sequence).
+- [ ] Anything that runs in order (a schedule, a sequence of states) checked by simulating it step by step.
 - [ ] Exactly one option is correct; options are unique; "None of the rest" is correct only when no listed value is.
 
 ## Consistency

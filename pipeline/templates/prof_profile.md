@@ -2,46 +2,45 @@
 
 > A structural model of how this course's exams are written. Every row cites evidence (`document p#`).
 > No personality guesses: if you cannot point to a page, it does not go in.
+> Replace every `<...>` with what the evidence shows.
 
 ## 1. Blueprint
 | Item | Value | Evidence |
 |---|---|---|
-| Problems / questions / points | 9 / 51 / 92 | final-prep p1 |
-| Point mix | 22×1, 18×2, 10×3, 1×4 | final-prep p1 |
-| Time, notes, calculators | 3 h, 4 sheets, none | final-prep p1 |
+| Problems / questions / points | `<n>` / `<n>` / `<n>` | `<doc p#>` |
+| Point mix | `<count>`×`<pts>`, … | `<doc p#>` |
+| Time, notes, calculators | `<time>`, `<notes allowed>`, `<calculator rule>` | `<doc p#>` |
 
 ## 2. Formats
 | Format | Share | Notes | Evidence |
 |---|---|---|---|
-| True/False | 10 items, 1 pt each | one per lecture area | midterm p2 |
-| Single best answer (A–E) | rest | "None of the rest" sometimes correct | midterm p5 |
+| `<format, e.g. true/false>` | `<how many, points each>` | `<where it appears>` | `<doc p#>` |
+| `<format, e.g. single best answer>` | `<share>` | `<special options, e.g. "None of the rest">` | `<doc p#>` |
 
 ## 3. Scenario style
-- One practical scenario per problem, then linked calculations that build on each other. (midterm p3–4)
+- `<how a problem is framed: one shared scenario, standalone items, linked calculations…>` (`<doc p#>`)
 
 ## 4. Distractor catalogue
 | Pattern | What the wrong option does | Example | Evidence |
 |---|---|---|---|
-| byte vs element stride | answers in elements when bytes were asked | "stride 8" vs "stride 64" | midterm p6 |
-| total vs active | uses total parameters where only active ones count | | midterm p7 |
-| first response vs completion | reports time to first token instead of finish | | midterm p8 |
-| averaging averages | merges shard means without weighting by count | | prep 8.b |
-| prefix vs substring | treats a repeated later substring as a cache prefix | | prep 4.b |
-| guessed policy | assumes a scheduling policy the stem did not state | | midterm p9 |
+| `<pattern name>` | `<the misconception it targets>` | `<a real wrong option>` | `<doc p#>` |
+| `<pattern name>` | `<the misconception it targets>` | `<a real wrong option>` | `<doc p#>` |
+| `<pattern name>` | `<the misconception it targets>` | `<a real wrong option>` | `<doc p#>` |
 
 ## 5. Conventions
-- Units: 1 GB = 10^9 bytes unless stated. Rounding: none; answers are exact. (exam cover)
+- Units, rounding, notation: `<what the exam states>` (`<doc p#>`)
 
 ## 6. Scope
-- In: L1–L10 slide content, PA concepts.
-- Out: slides marked optional/enrichment (cite each).
+- In: `<lectures, assignments>`.
+- Out: `<material marked optional or enrichment, each cited>`.
 
 ## 7. Weighting by area
 | Area | Points | Evidence |
 |---|---|---|
+| `<lecture or topic>` | `<points>` | `<doc p#>` |
 
 ## 8. Layout
-- Letter paper, Computer Modern, 1 in margins, bubble options, cover with Name/ID fields, scratch pages. (rendered midterm p1–2)
+- `<paper, font, margins, answer format, cover fields, scratch pages>` (`<rendered doc p#>`)
 
 ## 9. Authoring habits
 - If course material visibly comes from templates or agents: consistent stem phrasing, parametric variants across versions. Record examples.

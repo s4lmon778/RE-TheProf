@@ -10,5 +10,3 @@ Start with [`../AGENTS.md`](../AGENTS.md): hand it to your coding agent (Claude 
 | [`question_generator.py`](templates/question_generator.py) | 5 Generate | Runnable skeleton: seeded, exact, distractors from named misconceptions. `python question_generator.py exam_blueprint.json exams.json` |
 | [`exam_template.tex`](templates/exam_template.tex) | 6 Typeset | Minimal bubble-exam LaTeX layout to adapt to the real exam's look. |
 | [`audit_checklist.md`](templates/audit_checklist.md) | 7 Audit | Grounding, exact arithmetic, key consistency, layout and privacy checks. |
-
-The DSC102 run that produced the showcase used this structure: a 9-problem, 51-question, 92-point blueprint, three versions, 153 generated questions, 272 grounded answers and 95 exact numeric checks, all passing before anything was printed.

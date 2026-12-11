@@ -5,12 +5,12 @@
   "B",
   "C"
  ],
- "base_seed": 10200,
- "time_minutes": 180,
+ "base_seed": 1000,
+ "time_minutes": 120,
  "rules": [
   "single best answer",
   "no partial credit",
-  "1 GB = 10^9 bytes"
+  "<the exam's unit and rounding convention>"
  ],
  "totals": {
   "problems": 3,
@@ -32,34 +32,34 @@
     1
    ],
    "patterns": [
-    "absolute-word trap",
-    "adjacent-concept swap"
+    "<pattern from the profile>",
+    "<pattern from the profile>"
    ],
    "family": "(write a true/false family)"
   },
   {
    "n": 2,
-   "title": "Memory layout",
+   "title": "<Problem 2 topic>",
    "areas": [
     "L1"
    ],
-   "scenario": "one shared array-traversal scenario, linked calculations",
+   "scenario": "<one shared scenario, linked calculations>",
    "points": [
     2,
     2,
     3
    ],
    "patterns": [
-    "byte vs element stride",
-    "row-major vs column-major"
+    "inverted ratio",
+    "unscaled answer"
    ],
-   "family": "stride"
+   "family": "rate"
   },
   {
    "n": 3,
-   "title": "Aggregates over shards",
+   "title": "<Problem 3 topic>",
    "areas": [
-    "L6"
+    "L2"
    ],
    "points": [
     1,
@@ -69,7 +69,7 @@
     "averaging averages",
     "forgetting the count"
    ],
-   "family": "shard_average"
+   "family": "weighted_average"
   }
  ]
 }

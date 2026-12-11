@@ -317,15 +317,15 @@ def build_concepts(chunks: list[dict], cfg: dict) -> dict:
             score *= math.log1p(len(docs_of[g]))  # a concept recurs across documents, not just one
             if df[g] > 0.4 * N or len(docs_of[g]) > 0.6 * n_docs:  # everywhere (course name, filler)
                 score *= 0.3
-            # plain single words are rarely the concept; acronyms (AWS), names (Spark) and
-            # identifiers (EC2, DataFrame) are
+            # plain single words are rarely the concept; acronyms (API), names (Python) and
+            # identifiers (HTTP2, JavaScript) are
             low_share = sum(v for f, v in forms[g].items() if f == f.lower()) / n
             # judged on the usual spelling: one ALL-CAPS slide heading doesn't make "access" an acronym
             special = re.search(r"[A-Z]{2}|\d|[a-z][A-Z]", forms[g].most_common(1)[0][0])
             if k == 1 and low_share > 0.2 and not special:
                 score *= 0.22
             # a capitalised word that is only ever capitalised at the start of a line ("Please",
-            # "Optional") is not a name; a real name is capitalised mid-sentence too ("with Spark")
+            # "Optional") is not a name; a real name is capitalised mid-sentence too ("with Python")
             if k == 1 and low_share <= 0.2 and not special:
                 cap = forms[g].most_common(1)[0][0]
                 mid = sum(len(re.findall(r"[a-z,;:] " + re.escape(cap) + r"\b", b)) for b in (body[i] for i in where[g]))
@@ -539,7 +539,7 @@ def main():
         })
 
     name = cfg.get("course", "Your course")
-    # the course + term tag that goes into every title, e.g. "DSC102 FA2026"
+    # the course + term tag that goes into every title, e.g. "COURSE 101 TERM"
     tag = cfg.get("tag") or " ".join(x for x in (name, cfg.get("term")) if x)
     eyebrow = " · ".join(x for x in (tag, cfg.get("school")) if x)
     n = len(exams_out)
