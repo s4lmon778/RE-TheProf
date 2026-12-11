@@ -35,73 +35,41 @@ then writes new practice exams with every answer tied to the slide it comes from
 
 ## Make one for your course
 
-You need [Node](https://nodejs.org) 22 or newer. Nothing to clone or install.
+The page runs on your own computer. You need [Node](https://nodejs.org) 22 or newer; nothing to clone or install.
 
-**1. Put your course in one folder.** Make a folder anywhere with a `materials` folder inside it, and drop in everything you're allowed to use: slides, assignments, saved course pages, readings, notes, notebooks. Any names, any subfolders.
+**1. Put your files in a folder.** Make a folder for your course. Inside it, make a folder called `materials` and put your course files there: slides, homework, readings, notes, saved web pages. Folders inside it are fine.
 
 ```
 my-course/
   materials/
-    L1-Intro.pdf
-    hw/HW1.pdf
+    Lecture 1.pdf
+    HW1.pdf
     syllabus.html
-    ...
 ```
 
-**2. Run one command in that folder.**
+**2. Run this in your course folder.**
 
 ```sh
-npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz
+npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.1.0.tgz
 ```
 
-It sorts your files, picks the concepts for the word map, indexes every page for search, builds the page into `site/` and opens it in your browser. Added files? Run the same command again.
+The first run takes a minute or two.
 
-| Option | What it does |
-|---|---|
-| `--name "COURSE 101 Fall 2026"` | the course name in every title (default: the folder's name) |
-| `--prof Smith` | calls the page RE-TheSmith (default: RE-TheProf) |
-| `--no-open` | serve the page without opening the browser |
-| `--no-serve` | only build `site/` |
-| `--port 8080` | where to serve it (default 4173, or the next free port) |
+**3. Your page opens** in your browser at `localhost:4173`. Keep the terminal open while you use it, and press Ctrl+C to stop. To open it again, or after adding files, run the same command: it only rebuilds when your files changed.
 
-`--name` and `--prof` are remembered for the next run.
+**Add names.** Put `--name "CSE 150A Fall 2026"` after the command to show your course name, and `--prof Smith` to call the page RE-TheSmith. You only need to do this once. `--help` lists the other options.
 
-**3. Publish `site/`.** It's a plain folder of static files that works at any address. For GitHub Pages, push it to a new repository and turn on Settings → Pages → Deploy from a branch → `main`, `/ (root)`:
+**Files sort themselves** by their names and folders: *lecture* and *slides* go to Lectures, *hw* and *assignment* to Assignments, *syllabus* and saved web pages to Course site, *reading* to Readings, *notes* to Notes, *exam*, *final*, *midterm* and *Test 1* to Exams. A file with *practice* in its name, like `Practice Final A.pdf`, gets its own card on the page; put its answers in a file with *solutions* in the name.
 
-```sh
-cd site
-git init -b main && git add -A && git commit -m "Course page"
-git remote add origin https://github.com/YOU/REPO.git
-git push -u origin main
-```
+## Make practice exams (optional)
 
-Only publish materials you're allowed to share.
-
-### How your files are sorted
-
-By name first, then by the folders they're in:
-
-| Name or folder contains | Goes to |
-|---|---|
-| `lecture`, `slides`, `L3`, `week 2` | Lectures |
-| `hw`, `assignment`, `project`, `lab`, `pset` | Assignments |
-| `syllabus`, `schedule`, or a saved `.html` page | Course site |
-| `reading`, `paper`, `chapter` | Readings |
-| `notes`, or a `.md`, `.txt`, `.ipynb` file | Notes |
-| `exam`, `final`, `midterm`, `quiz` | Exams |
-| `solutions`, `key` (for an exam) | Exams (solutions) |
-
-A PDF whose name gives no hint is sorted by its shape: slide decks go to Lectures, the rest to Readings. Practice exams get their own cards at the bottom of the page when their names include *practice* and *exam*, *final* or *midterm* (`Practice Final A.pdf`); their answers go in a file with *solutions* in its name.
-
-## Generate practice exams (optional)
-
-Start any coding agent (Claude Code, Codex, Cursor) in your course folder and give it this prompt:
+Open an AI agent (Claude Code, Codex or Cursor) in your course folder and paste:
 
 ```
-Read https://s4lmon778.github.io/RE-TheProf/AGENTS.md and follow it. Run phases 1–3 on materials/ and show me the professor profile before generating anything.
+Read https://s4lmon778.github.io/RE-TheProf/AGENTS.md and follow it. Start with phases 1–3 on materials/ and show me the professor profile first.
 ```
 
-Check the professor profile it shows you, then let it finish. Phases 4–7 run on their gates and leave answer-free exams plus worked solutions in `exams/`. At the end it asks whether to add them to your page: say yes, and it copies them into `materials/exams/` and rebuilds the page. The templates for every phase are in [`pipeline/templates/`](pipeline/templates).
+The profile describes how your professor writes exams. If it looks right, let the agent go on: it writes practice exams and answer keys into an `exams` folder, then asks whether to add them to your page. The templates for every phase are in [`pipeline/templates/`](pipeline/templates).
 
 ## What's in this repo
 
@@ -124,6 +92,6 @@ npm run builder:pack    # the command's package into dist/re-theprof-<version>.t
 pip install pymupdf && npm run privacy   # the privacy gate over dist/
 ```
 
-To try the command from your checkout, run `npm run builder:pack`, then `npm install` in `builder/` and `node <path-to-repo>/builder/cli.mjs` in a course folder. Every push to `main` builds both, runs the privacy gate and deploys to GitHub Pages. To release a new version of the command, raise `version` in `builder/package.json` and update the URL everywhere it's shown (the pack script refuses to build until they match): npx caches by URL, so a new version needs a new URL.
+To try the command from your checkout, run `npm run builder:pack`, then `npm install` in `builder/` and `node <path-to-repo>/builder/cli.mjs` in a course folder. Every push to `main` builds both, runs the privacy gate and deploys this repo's website to GitHub Pages. To release a new version of the command, raise `version` in `builder/package.json` and update the URL everywhere it's shown (the pack script refuses to build until they match): npx caches by URL, so a new version needs a new URL.
 
 <sub>Course materials in `public/materials/` belong to their authors, mirrored from the public DSC102 course site; the practice finals are agent-generated and unofficial. Not affiliated with UC San Diego. Doraemon © Fujiko Pro, traced as a non-commercial fan tribute. Shader warm-up from [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion) (MIT). Code outside `public/materials/` and `public/exams/` is [MIT](LICENSE).</sub>

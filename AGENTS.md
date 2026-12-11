@@ -4,7 +4,7 @@ You are an agent helping a student build realistic practice exams for one course
 
 This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below (`templates/…`) are in [`pipeline/templates/`](https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline/templates); fetch the raw files from `https://raw.githubusercontent.com/s4lmon778/RE-TheProf/main/pipeline/templates/<file>`.
 
-**Your job is the practice exams, not the website.** The student's showcase page (word map, search, exam viewer) is built by one command they run in their course folder (`npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz`, into `site/`); it needs no agent. Do not build, edit or restyle the page. Your deliverables are PDFs in `exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
+**Your job is the practice exams, not the website.** The student's showcase page (word map, search, exam viewer) is built by one command they run in their course folder (`npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.1.0.tgz`, into `site/`, opened at localhost); it needs no agent. Do not build, edit or restyle the page. Your deliverables are PDFs in `exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
 
 ### Where things live
 
@@ -12,7 +12,7 @@ You work in the student's course folder: the folder you were started in. Paths a
 
 | Path | What | Who reads it |
 |---|---|---|
-| `materials/` | the course materials the page is built from, in any layout | you, and the page builder (it publishes everything in here) |
+| `materials/` | the course materials the page is built from, in any layout | you, and the page builder (everything in here goes on the page) |
 | `private/` | the student's own work, grades, notes | you only, never quoted in outputs; never put it in `materials/` |
 | `work/` | your catalog, extracted text, profile, blueprint, generators, `exams.json` | you |
 | `exams/` | the finished exam and solution PDFs | the student |
@@ -138,7 +138,7 @@ Once the Phase 7 gate has passed and the files above exist, ask the student exac
 - **Yes**: do only this, then stop.
   1. Check that `materials/` exists. If it does not, the student has not built the page yet (part A of *Run it*): say so and stop; do not build it for them.
   2. Copy the PDFs into `materials/exams/` under names the page builder turns into exam cards: `Practice Final A.pdf`, `Practice Final B.pdf`, … (a name with *practice* and *final*, *exam* or *midterm*, ending in the version letter) and `Practice Finals Solutions.pdf` (a name with *solutions*). Copy nothing else, and never anything from `private/`.
-  3. Run `npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz --no-serve` in the course folder (it reuses the name and title of the student's last build). Report its `Done:` line, which should count the practice exams, and tell the student to run the command themselves to look at the page; the rebuilt `site/` is ready to publish again. If the build fails, show the error and stop.
+  3. Run `npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.1.0.tgz --no-serve` in the course folder (it reuses the name and title of the student's last build). Report its `Done:` line, which should count the practice exams, and tell the student to run the command (without `--no-serve`) to open the page. If the build fails, show the error and stop.
 
 ## Adapting this to your course
 

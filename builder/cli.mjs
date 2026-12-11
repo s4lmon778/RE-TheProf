@@ -1,31 +1,33 @@
 #!/usr/bin/env node
-// RE-TheProf: your course as one showcase page.
+// RE-TheProf: your course as one showcase page, on your own computer.
 //   1. In any folder, put your course files in materials/ (any mix, any subfolders).
-//   2. Run this there. It sorts the files, builds site/ and opens it in your browser.
-import {existsSync, mkdirSync, readdirSync, readFileSync} from 'node:fs';
+//   2. Run this there. It sorts the files, builds the page into site/ and opens it at localhost.
+//   Run it again: it rebuilds only when materials/ changed, otherwise it just opens the page.
+import {existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {basename, join, resolve} from 'node:path';
 import {openBrowser, serve} from './lib/serve.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const HELP = `RE-TheProf ${pkg.version}: your course as one showcase page
 
-Usage (in your course folder, next to a materials/ folder):
-  npx -y ${pkg.homepage}re-theprof-${pkg.version}.tgz [options]
+Run it in your course folder, next to a folder called materials/ with your course files in it
+(slides, homework, readings, notes, saved web pages; folders inside are fine):
+
+  npx -y ${pkg.homepage}re-theprof-${pkg.version}.tgz
+
+It sorts the files, makes the page and opens it in your browser. Run it again to reopen the
+page; it rebuilds only when your files changed.
 
 Options:
-  --name "COURSE 101 Fall 2026"   the course, as it appears in every title (default: the folder's name)
-  --prof NAME                     the page title becomes RE-The<NAME> (default: Prof)
-                                  both are remembered for the next run
-  --no-open                       build and serve, but do not open the browser
-  --no-serve                      only build site/
-  --port N                        where to serve it (default 4173)
-  -h, --help                      this help
-
-Put your course files in materials/: PDFs, HTML pages, Markdown, text or notebooks, in any
-subfolders. The build sorts them into lectures, assignments, course pages, readings, notes and
-exams by their names and content. Practice exams (a name with "practice" and "exam"/"final"/
-"midterm") also get cards at the bottom of the page. The page is written to site/: a static
-folder you can put on GitHub Pages or any other host.`;
+  --name "CSE 150A Fall 2026"   your course name, shown in the titles (default: the folder's name)
+  --prof Smith                  call the page RE-TheSmith (default: RE-TheProf)
+                                both are remembered, so you only give them once
+  --rebuild                     build again even if nothing changed
+  --no-open                     don't open the browser (the page is still at localhost)
+  --no-serve                    only build the page, don't open it
+  --port 8080                   use another port (default 4173, or the next free one)
+  -h, --help                    this help`;
 
 const args = process.argv.slice(2);
 const opt = {serve: true, open: true, port: 4173};
@@ -46,6 +48,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a.startsWith('--prof')) opt.prof = val().trim().replace(/^RE-?The/i, '');
   else if (a.startsWith('--port')) opt.port = Number(val()) || 4173;
   else if (a === '--no-serve') opt.serve = false;
+  else if (a === '--rebuild') opt.rebuild = true;
   else if (a === '--no-open') opt.open = false;
   else fail(`Unknown option ${a}. Run with --help to see the options.`);
 }
@@ -66,15 +69,15 @@ const MARK = '.re-theprof'; // the same marker lib/build.mjs writes
 if (!existsSync(materials)) {
   mkdirSync(materials);
   console.log(`
-Made a materials/ folder here:
+Made a folder called materials here:
   ${materials}
 
-Put your course files in it (PDF slides, assignments, saved course pages, readings, notes,
-notebooks; subfolders are fine), then run the same command again.`);
+Put your course files in it (slides, homework, readings, notes, saved web pages; folders
+inside are fine), then run the same command again.`);
   process.exit(0);
 }
 if (existsSync(out) && !existsSync(join(out, MARK)) && readdirSync(out).length)
-  fail(`There is already a site/ folder here that RE-TheProf did not make:\n  ${out}\nMove or rename it, then run again (RE-TheProf replaces site/ on every run).`);
+  fail(`There's already a folder called site here that RE-TheProf didn't make:\n  ${out}\nRename or move it, then run again. (RE-TheProf keeps your page in site/.)`);
 
 let last = {};
 try {
@@ -82,23 +85,41 @@ try {
 } catch {}
 const name = opt.name || last.name || basename(resolve(here)).replace(/[-_]+/g, ' ').trim() || 'My course';
 const prof = (opt.prof || last.prof || 'Prof').replace(/\s+/g, '');
-console.log(`RE-TheProf ${pkg.version} · building RE-The${prof} for ${name}`);
-let r;
-try {
-  const {build} = await import('./lib/build.mjs'); // after the Node check: the PDF reader needs Node 22.13+
-  r = await build({materials, out, name, prof});
-} catch (err) {
-  fail(err.message || String(err));
+const B = await import('./lib/build.mjs'); // after the Node check: the PDF reader needs Node 22.13+
+
+// what the page was built from: same files, same names, same version -> nothing to rebuild
+const fingerprint = () => {
+  const h = createHash('sha256').update(JSON.stringify([pkg.version, name, prof]));
+  for (const f of B.listFiles(materials)) {
+    const st = statSync(join(materials, ...f.split('/')));
+    h.update(`\n${f}\t${st.size}\t${Math.round(st.mtimeMs)}`);
+  }
+  return h.digest('hex');
+};
+const fp = fingerprint();
+const fresh = !opt.rebuild && last.fp === fp && existsSync(join(out, 'index.html'));
+
+if (fresh) {
+  console.log(`RE-TheProf ${pkg.version} · RE-The${prof} · ${name}\nNothing changed since last time, so here is your page as it is. (Add --rebuild to build it again.)`);
+} else {
+  console.log(`RE-TheProf ${pkg.version} · making RE-The${prof} for ${name}`);
+  let r;
+  try {
+    r = await B.build({materials, out, name, prof});
+  } catch (err) {
+    fail(err.message || String(err));
+  }
+  // remember what it was built from, only once the build is complete
+  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.', name, prof, fp}) + '\n');
+  console.log(`\nDone: ${r.files} files, ${r.chunks} passages, ${r.concepts} concepts${r.exams ? `, ${r.exams} practice exams` : ''}.`);
 }
-console.log(`
-Done: ${r.files} files, ${r.chunks} passages, ${r.concepts} concepts${r.exams ? `, ${r.exams} practice exams` : ''}.
-Your page is in site/ (${r.mb.toFixed(1)} MB): ${out}`);
 if (!opt.serve) {
-  console.log('Publish it by putting the site/ folder on any static host (GitHub Pages: see the RE-TheProf guide).');
+  console.log('Run the command without --no-serve to open the page.');
   process.exit(0);
 }
 const {url} = await serve(out, opt.port);
 console.log(`
-Open ${url} to see it${opt.open ? ' (opening your browser)' : ''}. Press Ctrl+C to stop.
-To publish it, put the site/ folder on any static host: ${pkg.homepage}#run`);
+Your page: ${url}${opt.open ? '   (opening it in your browser)' : ''}
+Keep this window open while you use it. Press Ctrl+C to stop.
+To open it again later, run the same command.`);
 if (opt.open) openBrowser(url);

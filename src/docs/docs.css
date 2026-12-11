@@ -671,8 +671,7 @@ h4 {
   font-size: 12.5px;
   padding: 11px 14px;
 }
-/* wide screens: the header reads across, part A's steps pair up with the long publish step on the
-   right beside the notes, and part B's three steps make one row */
+/* wide screens: the header reads across, and each part's three steps make one row */
 .run-head {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -686,38 +685,19 @@ h4 {
   margin: 0 0 6px;
 }
 .part-a {
-  /* steps 1 and 3 and the notes down the left; step 2, then step 4, down the right */
+  /* three steps in a row, like part B, with the two notes side by side underneath */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 's1 s2' 's3 s4' 'n s4';
   gap: 14px;
-  align-items: start;
   counter-reset: s;
 }
 .steps-a {
-  display: contents;
-}
-.steps-a li:nth-child(1) {
-  grid-area: s1;
-}
-.steps-a li:nth-child(2) {
-  grid-area: s2;
-  align-self: stretch;
-}
-.steps-a li:nth-child(1) pre {
-  line-height: 1.45;
-}
-.steps-a li:nth-child(3) {
-  grid-area: s3;
-}
-.steps-a li:nth-child(4) {
-  grid-area: s4;
-  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); /* room for the command */
+  align-items: stretch;
 }
 .run-notes {
-  grid-area: n;
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
   padding-top: 4px;
 }
 .run-notes .run-note {
@@ -739,8 +719,9 @@ h4 {
   .steps-b {
     grid-template-columns: minmax(0, 1fr);
   }
-  .part-a {
-    grid-template-areas: 's1' 's2' 's3' 's4' 'n';
+  .steps-a,
+  .run-notes {
+    grid-template-columns: minmax(0, 1fr);
   }
   .steps li {
     padding: 14px 14px 14px 44px;
@@ -944,4 +925,13 @@ pre.cmd .copy {
 pre.cmd .copy:hover,
 pre.cmd .copy:focus-visible {
   background: rgba(255, 255, 255, 0.16);
+}
+
+.steps kbd {
+  font: 600 12px var(--mono);
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--paper);
 }

@@ -42,8 +42,7 @@ export async function build({materials, out, name, prof, log = console.log}) {
   const DATA = join(out, 'course-data');
   mkdirSync(join(DATA, 'materials'), {recursive: true});
   // marks the folder as ours (safe to replace) and remembers the options for the next run
-  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt on every run.', name, prof}) + '\n');
-  writeFileSync(join(out, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
+  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.', name, prof}) + '\n');
 
   // ---- read and sort every file
   log(`\nReading ${files.length} files${skipped.length ? ` (skipping ${skipped.length} of other types: ${[...new Set(skipped.map((f) => extname(f).toLowerCase() || basename(f)))].slice(0, 6).join(' ')})` : ''}`);
@@ -124,8 +123,9 @@ export async function build({materials, out, name, prof, log = console.log}) {
       searchEyebrow: `Search engine · ${tag}`,
       searchTitle: `Ask anything about ${tag}.`,
       searchSub: `Search a word, a phrase or a whole concept across all of ${tag}${n || sol ? ', practice exams included' : ''}. Every result opens at the page it comes from.`,
-      examsEyebrow: `The output · ${tag}`,
-      examsTitle: `${count} ${tag} Practice Exam${n === 1 ? '' : 's'}, written in their voice.`,
+      examsEyebrow: `Practice exams · ${tag}`,
+      examsTitle: `${count} practice exam${n === 1 ? '' : 's'} for ${tag}.`,
+      examsSub: `Open one here, or download the PDF.${sol ? ' The answers are in the last card.' : ''}`,
     },
     figures: [{label: 'Cloud', src: null, icon: 'cloud'}],
     exams,

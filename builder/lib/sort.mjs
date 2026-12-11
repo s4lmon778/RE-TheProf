@@ -16,15 +16,18 @@ export const words = (rel) =>
 
 const RULES = [
   ['solution', /\b(solutions?|soln|sols?|answers?|answer key|key|worked)\b/],
-  ['exam', /\b(exams?|finals?|midterms?|mt \d|quiz(zes)?|prelims?)\b/],
+  ['exam', /\b(exams?|finals?|midterms?|mt \d|quiz(zes)?|prelims?|tests? \d+)\b/], // "Test 1", not "test data"
   ['assignment', /\b(hw|homeworks?|assignments?|assign|psets?|problem sets?|ps \d|pa \d|pa|projects?|labs?|worksheets?|discussions?|disc|exercises?|tutorials?)\b/],
   ['reading', /\b(readings?|papers?|articles?|chapters?|ch \d|textbooks?|books?|book chapter)\b/],
-  ['course-page', /\b(syllabus|schedule|policy|policies|logistics|calendar|course info|overview|home|index|about|faq|staff|office hours)\b/],
+  ['course-page', /\b(syllabus|schedule|policy|policies|logistics|calendar|course info|faq|staff|office hours)\b/],
   ['lecture', /\b(lectures?|lec|slides?|l \d+)\b/],
   ['notes', /\b(notes?|handouts?|summary|summaries|guide|cheat ?sheet|review)\b/],
   // a week or module number alone says lecture; "Week 3 notes" is notes
   ['lecture', /\b(week \d+|wk \d+|class \d+|session \d+|module \d+|unit \d+|topic \d+)\b/],
 ];
+// generic words that only decide when nothing in the name or the folders does
+// ("Test 2/Practice/Overview.pdf" is about the test, "Course Site/Home.html" is a course page)
+const WEAK = [['course-page', /\b(overview|home|index|about|welcome|info)\b/]];
 
 const PRACTICE = /\b(practice|mock|sample|generated|prep)\b/;
 const EXAM_WORD = /\b(exams?|finals?|midterms?|quiz(zes)?|tests?)\b/;
@@ -40,8 +43,8 @@ export function kindOf(rel, pdfStats = null) {
   const ext = extname(rel).toLowerCase();
   // the file's own name decides before the folders it sits in ("Lectures/L3-Quiz.pdf" is a quiz)
   const name = words(rel.split('/').pop().replace(/\.[^.]+$/, ''));
-  for (const src of [name, w]) {
-    for (const [k, re] of RULES) {
+  for (const [rules, src] of [[RULES, name], [RULES, w], [WEAK, name], [WEAK, w]]) {
+    for (const [k, re] of rules) {
       if (!re.test(src)) continue;
       if (k === 'exam' && NOT_EXAM.test(src)) continue;
       // a saved course-site page named "assignments.html" or "lectures.html" lists them: it is a course page
@@ -62,10 +65,12 @@ export function kindOf(rel, pdfStats = null) {
   return 'notes';
 }
 
-/** Is this exam file a practice exam to show as a card (not just search)? */
+/** Is this exam file a practice exam to show as a card (not just search)? "practice" (or mock,
+ *  sample) in the file's own name, "exam" (or final, midterm, test) in its name or folders. */
 export const isPracticeExam = (rel) => {
   const w = words(rel.replace(/\.[^.\/]+$/, ''));
-  return PRACTICE.test(w) && EXAM_WORD.test(w);
+  const name = words(rel.split('/').pop().replace(/\.[^.]+$/, ''));
+  return PRACTICE.test(name) && EXAM_WORD.test(w);
 };
 
 /** The version letter of a practice exam: "Practice_Final_B" -> "B"; null when there is none. */

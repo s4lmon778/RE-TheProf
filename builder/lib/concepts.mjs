@@ -34,18 +34,39 @@ const mostCommon = (m) => {
   return best;
 };
 
+const WORD = new RegExp(`^(?:${TOKEN.source})$`);
+
+/** Runs of words a phrase may span: a phrase never crosses a line break, punctuation, or a word
+ *  that is not a word ("150A", "2", "-"), so "CSE 150A/250A: AI: Probabilistic Models" gives no
+ *  "AI Probabilistic Models". */
+function* runs(text) {
+  for (const seg of text.split(/[^A-Za-z0-9+#'\- \t]+/)) {
+    let run = [];
+    for (const w of seg.split(/[ \t]+/)) {
+      const t = w.replace(/^[-']+|[-']+$/g, '');
+      if (t && WORD.test(t)) run.push(t);
+      else if (run.length) yield run, (run = []);
+    }
+    if (run.length) yield run;
+  }
+}
+
 function* grams(text) {
-  const toks = text.match(TOKEN) || [];
-  const low = toks.map((t) => stripQ(t.toLowerCase()));
-  for (const n of [1, 2, 3]) {
-    for (let i = 0; i + n <= toks.length; i++) {
-      const w = low.slice(i, i + n);
-      if (w.some((x) => STOP.has(x) || x.length < 2)) continue;
-      if (n === 1 && w[0].length < 3 && !isUpper(toks[i])) continue;
-      yield [w.join(' '), toks.slice(i, i + n).join(' ')];
+  for (const toks of runs(text)) {
+    const low = toks.map((t) => stripQ(t.toLowerCase()));
+    for (const n of [1, 2, 3]) {
+      for (let i = 0; i + n <= toks.length; i++) {
+        const w = low.slice(i, i + n);
+        if (w.some((x) => STOP.has(x) || x.length < 2)) continue;
+        if (n === 1 && w[0].length < 3 && !isUpper(toks[i])) continue;
+        yield [w.join(' '), toks.slice(i, i + n).join(' ')];
+      }
     }
   }
 }
+
+// a slide title in capitals ("HIDDEN MARKOV MODELS"), as opposed to an acronym ("EM", "HMM")
+const shouted = (form) => form.split(' ').every(isUpper) && Math.max(...form.split(' ').map((w) => w.length)) >= 5;
 
 const natural = (x) => x.split(/(\d+)/).map((t, i) => (i % 2 ? Number(t) : t.toLowerCase()));
 const cmpNatural = (a, b) => {
@@ -55,7 +76,21 @@ const cmpNatural = (a, b) => {
   return A.length - B.length;
 };
 
-const topicLabel = (doc) => {
+// at most 28 characters, cut between words
+const cut = (t, max = 28) => (t.length <= max ? t : t.slice(0, max - 1).replace(/[\s,:;·\-–(]+\S*$/, '') + '…');
+const GENERIC_TITLE = /^(agenda|outline|overview|review|recap|summary|announcements?|logistics|admin|questions?|today|plan|contents|reminders?|q ?& ?a|thank you|thanks|references|introduction)\b/i;
+
+// a file name that says only which one it is ("Lecture_07", "week3", "L12")
+const PLAIN = /^(lecture|lec|week|chapter|unit|module|session|class|l)[\s_\-.]*0*(\d+)$/i;
+
+/** topic label for a lecture: from its file name, or, when the name is only "Lecture 07", from the
+ *  deck's first slide title that is not on other decks too (not "Agenda", "Review", the course header) */
+const topicLabel = (doc, deckTitle = null) => {
+  const plain = doc.match(PLAIN);
+  if (plain) {
+    const n = /^(l|lec|lecture)$/i.test(plain[1]) ? `L${plain[2]}` : `${plain[1][0].toUpperCase()}${plain[1].slice(1).toLowerCase()} ${plain[2]}`;
+    return deckTitle ? cut(`${n} · ${deckTitle}`) : n.replace(/^L(\d)/, 'Lecture $1');
+  }
   let t = doc.replace(/^(?:[Ll](?:ecture)?|[Ww](?:eek)?|[Cc]h(?:apter)?|[Uu]nit)?\s*\d+[\s\-_.:]*/, '') || doc;
   t = t.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
   return (t.slice(0, 1).toUpperCase() + t.slice(1)).slice(0, 28);
@@ -68,14 +103,28 @@ export function buildConcepts(chunks, maxConcepts = 200) {
   const N = chunks.length;
   // topics: each lecture is a topic when there are a handful; otherwise one per kind of material
   const lectDocs = new Set(chunks.filter((c) => c.kind === 'lecture').map((c) => c.doc));
-  const perDoc = lectDocs.size > 0 && lectDocs.size <= 12;
+  const perDoc = lectDocs.size > 0 && lectDocs.size <= 20;
   const groupOf = (c) => (c.kind === 'lecture' && perDoc ? 'doc-' + c.doc.toLowerCase().replace(/\W+/g, '-').replace(/^-+|-+$/g, '') : c.kind === 'solution' ? 'exam' : c.kind);
   const groups = chunks.map(groupOf);
+  // slide titles that several decks share are boilerplate; a deck's first other title names it
+  const normT = (t) => t.trim().toLowerCase().replace(/\s+/g, ' ');
+  const titleDocs = new Map();
+  for (const c of chunks) {
+    const k = normT(c.title);
+    if (!titleDocs.has(k)) titleDocs.set(k, new Set());
+    titleDocs.get(k).add(c.doc);
+  }
+  const deckTitle = new Map();
+  for (const c of chunks) {
+    if (c.kind !== 'lecture' || deckTitle.has(c.doc) || !PLAIN.test(c.doc)) continue;
+    const t = c.title.trim().replace(/\s+/g, ' ');
+    if (t.length >= 4 && t.length <= 60 && /[a-z]{3}/.test(t) && titleDocs.get(normT(t)).size < 3 && !/^(lecture|week|chapter)\b/i.test(t) && !GENERIC_TITLE.test(t)) deckTitle.set(c.doc, t);
+  }
   const topicNames = new Map();
   chunks
     .map((c, i) => [c, groups[i]])
     .sort((a, b) => (a[1].startsWith('doc-') === b[1].startsWith('doc-') ? cmpNatural(a[0].doc, b[0].doc) : a[1].startsWith('doc-') ? -1 : 1))
-    .forEach(([c, g]) => topicNames.has(g) || topicNames.set(g, g.startsWith('doc-') ? topicLabel(c.doc) : LABEL[g] || g[0].toUpperCase() + g.slice(1)));
+    .forEach(([c, g]) => topicNames.has(g) || topicNames.set(g, g.startsWith("doc-") ? topicLabel(c.doc, deckTitle.get(c.doc)) : LABEL[g] || g[0].toUpperCase() + g.slice(1)));
 
   const norm = (line) => line.trim().toLowerCase().replace(/\d+/g, '#');
   const lineDf = new Map();
@@ -121,7 +170,14 @@ export function buildConcepts(chunks, maxConcepts = 200) {
     let lowerN = 0;
     for (const [s, v] of f) if (s === s.toLowerCase()) lowerN += v;
     const lowShare = lowerN / n;
-    const usual = mostCommon(f);
+    // the usual spelling, ignoring slide titles in capitals when the text also spells it normally
+    let usual = mostCommon(f);
+    if (shouted(usual)) {
+      const calm = new Map([...f].filter(([s]) => !shouted(s)));
+      let calmN = 0;
+      for (const v of calm.values()) calmN += v;
+      if (calmN >= 0.15 * n) usual = mostCommon(calm);
+    }
     const special = /[A-Z]{2}|\d|[a-z][A-Z]/.test(usual);
     if (k === 1 && lowShare > 0.2 && !special) score *= 0.22;
     // a word capitalised only at the start of a line ("Please") is not a name

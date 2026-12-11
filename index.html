@@ -132,37 +132,31 @@
           <div class="run-head">
             <div><p class="kicker">Run it yourself</p>
             <h2>Two parts. Only one needs an agent.</h2></div>
-            <p class="run-lede">You get one page: a showcase like RE-TheDoraemonMan, for your course and your professor. One folder of files in, one command, and the page is built and open. An agent is only needed to write the practice exams, and you can do that part later or never.</p>
+            <p class="run-lede">Make the same kind of page for your own course, on your own computer. One folder, one command. Making practice exams is a separate, optional step that needs an AI agent.</p>
           </div>
 
-          <h3 class="run-part"><span>A</span> Build your showcase page <em>no agent · one command</em></h3>
+          <h3 class="run-part"><span>A</span> Make your page <em>no agent · one command</em></h3>
           <div class="part-a">
           <ol class="steps steps-a">
-            <li><b>Put your course in one folder.</b> Make a folder anywhere, and a <code>materials</code> folder inside it. Drop in everything you're allowed to use: slides, assignments, saved course pages, readings, notes, notebooks (PDF, HTML, Markdown, text, <code>.ipynb</code>). Any names, any subfolders.<pre><code>my-course/
+            <li><b>Put your files in a folder.</b> Make a folder for your course. Inside it, make a folder called <code>materials</code> and put your course files there: slides, homework, readings, notes, saved web pages. Folders inside it are fine.<pre><code>my-course/
   materials/
-    L1-Intro.pdf
-    hw/HW1.pdf
-    syllabus.html  …</code></pre></li>
-            <li><b>Run one command in that folder.</b> Needs <a href="https://nodejs.org">Node</a> 22 or newer; nothing to clone or install.<pre class="cmd"><code>npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz</code></pre>Add <code>--name "COURSE 101 Fall 2026"</code> for the course name in every title (default: the folder's name) and <code>--prof Smith</code> to call the page RE-TheSmith. They're remembered for the next run.</li>
-            <li><b>Your page opens.</b> The command sorts your files, picks the concepts for the word map, indexes every page for search and opens the page in your browser. It's saved in <code>site/</code> next to <code>materials/</code>. Added files? Run the same command again.</li>
-            <li><b>Publish it.</b> <code>site/</code> is a plain folder of static files that works at any address. For GitHub Pages, push it to a new repository of yours:<pre><code>cd site
-git init -b main
-git add -A
-git commit -m "Course page"
-git remote add origin https://github.com/YOU/REPO.git
-git push -u origin main</code></pre>Then in that repository: Settings → Pages → Deploy from a branch → <code>main</code>, <code>/ (root)</code>. Only publish materials you're allowed to share.</li>
+    Lecture 1.pdf
+    HW1.pdf
+    syllabus.html</code></pre></li>
+            <li><b>Run this in your course folder.</b> You need <a href="https://nodejs.org">Node</a> 22 or newer.<pre class="cmd"><code>npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.1.0.tgz</code></pre>The first run takes a minute or two.</li>
+            <li><b>Your page opens.</b> It opens in your browser at <code>localhost:4173</code>. Keep the terminal open while you use it, and press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop. To open it again, or after adding files, run the same command.</li>
           </ol>
           <div class="run-notes">
-          <p class="run-note">How files are sorted: by their names and folders. <i>lecture, slides, L3</i> → Lectures; <i>hw, assignment, project, lab</i> → Assignments; <i>syllabus, schedule</i> and saved <code>.html</code> pages → Course site; <i>reading, paper, chapter</i> → Readings; <i>notes</i>, <code>.md</code>, <code>.ipynb</code> → Notes; <i>exam, final, midterm, quiz</i> → Exams. A PDF with no hint in its name goes by its shape: slide decks to Lectures, the rest to Readings.</p>
-          <p class="run-note">Practice exams get their own cards at the bottom of the page: name them with <i>practice</i> and <i>exam</i>, <i>final</i> or <i>midterm</i> (<code>Practice Final A.pdf</code>), and their answers with <i>solutions</i>. On the page, the search can be narrowed to any category or single document under <b>Sources</b>.</p>
+          <p class="run-note"><b>Add names.</b> Put <code>--name "CSE 150A Fall 2026"</code> after the command to show your course name, and <code>--prof Smith</code> to call the page RE-TheSmith. You only need to do this once.</p>
+          <p class="run-note"><b>Files sort themselves</b> by their names: <i>lecture</i>, <i>hw</i>, <i>syllabus</i>, <i>reading</i>, <i>exam</i> and so on. A file with <i>practice</i> in its name, like <code>Practice Final A.pdf</code>, gets its own card on the page.</p>
           </div>
           </div>
 
-          <h3 class="run-part"><span>B</span> Generate practice exams <em>with an agent · optional</em></h3>
+          <h3 class="run-part"><span>B</span> Make practice exams <em>with an AI agent · optional</em></h3>
           <ol class="steps steps-b">
-            <li><b>Start any coding agent in your course folder.</b> Claude Code, Codex, Cursor<pre class="prompt cmd"><code>Read https://s4lmon778.github.io/RE-TheProf/AGENTS.md and follow it. Run phases 1–3 on materials/ and show me the professor profile before generating anything.</code></pre></li>
-            <li><b>Review the profile, then let it finish.</b> The profile is the one thing worth checking by hand. Phases 4–7 run on their gates and leave answer-free exams plus worked solutions in <code>exams/</code>, next to <code>materials/</code>.</li>
-            <li><b>Answer yes to put them on your page.</b> When the exams pass their audit, the agent asks one question: add them to your page? Say <b>yes</b> and it copies the PDFs into <code>materials/exams/</code> and runs the command again; nothing else on the page changes. Say <b>no</b> and they simply stay in <code>exams/</code>.</li>
+            <li><b>Open an AI agent in your course folder.</b> Claude Code, Codex or Cursor. Paste this:<pre class="prompt cmd"><code>Read https://s4lmon778.github.io/RE-TheProf/AGENTS.md and follow it. Start with phases 1–3 on materials/ and show me the professor profile first.</code></pre></li>
+            <li><b>Check the profile, then let it finish.</b> The profile describes how your professor writes exams. If it looks right, let the agent go on. It writes practice exams and answer keys into an <code>exams</code> folder.</li>
+            <li><b>Say yes to add them to your page.</b> The agent asks once. Say yes and it puts the exams on your page. Say no and they just stay in <code>exams</code>.</li>
           </ol>
           <p class="templates">Templates for every phase are in <a href="https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline"><code>pipeline/templates</code></a>: catalog, professor profile, blueprint, a runnable question generator, a LaTeX exam layout and the audit checklist.</p>
         </div>
