@@ -23,11 +23,7 @@ try {
     box.classList.add('empty-card');
     box.innerHTML = `<p class="eyebrow">Nothing built yet</p>
       <h2>Build your course to fill this page.</h2>
-      <p>The word map, search and exams all come from <code>my-course/</code>. In your clone of the repo:</p>
-      <pre><code>cp -r examples/sample-course my-course
-npm run course
-npm run course:preview</code></pre>
-      <p class="fine">Then open <code>http://localhost:4173/</code>. Your page is built into <code>my-site/</code>.</p>
+      <p>Put your course files in a <code>materials/</code> folder, then run the RE-TheProf command next to it. It sorts the files, builds the page into <code>site/</code> and opens it.</p>
       <a class="btn primary" href="https://s4lmon778.github.io/RE-TheProf/#run">How to build yours →</a>`;
   } else {
     box.textContent = 'The course data could not load.';
@@ -80,6 +76,7 @@ if (!EXAMS.length && !SOL) {
 } else {
   // a stack of real pages from the PDF (pre-rendered thumbnails); it fans out on hover and opens
   // the viewer on click. Without thumbnails the card shows its big outlined letter instead.
+  const cardTitle = (f) => [f.name || `Final ${f.v}`, f.title].filter(Boolean).join(' · ');
   const peek = (f, title, ver) =>
     f.thumbs?.length
       ? `<button class="peek" type="button" data-view="${esc(f.href)}" data-title="${esc(title)}" aria-label="Preview ${esc(title)}">
@@ -90,12 +87,12 @@ if (!EXAMS.length && !SOL) {
   $('#cards').innerHTML =
     EXAMS.map(
       (f) => `<article class="card${f.thumbs?.length ? ' has-peek' : ''}">
-      ${peek(f, `${f.name || `Final ${f.v}`} · ${f.title}`, f.v || '')}
-      <h3>${esc(f.name || `Final ${f.v}`)} · ${esc(f.title)}</h3>
+      ${peek(f, cardTitle(f), f.v || '')}
+      <h3>${esc(cardTitle(f))}</h3>
       <p>${esc(f.blurb || '')}</p>
       ${f.meta?.length ? `<div class="meta">${f.meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
       <div class="acts">
-        <button class="btn primary" data-view="${esc(f.href)}" data-title="${esc(f.name || `Final ${f.v}`)} · ${esc(f.title)}">View</button>
+        <button class="btn primary" data-view="${esc(f.href)}" data-title="${esc(cardTitle(f))}">View</button>
         <a class="btn" href="${esc(asset(f.href))}" download>Download PDF</a>
       </div>
     </article>`,

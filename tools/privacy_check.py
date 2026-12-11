@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def known_ok(where: str, ctx: str) -> bool:
 
 # Build products allowed in addition to the manifest.
 BUILD_PREFIXES = ("assets/", "data/", "pipeline/", "fonts/")
-BUILD_FILES = {"index.html", "doraemon/index.html", "course/index.html", "favicon.svg", ".nojekyll", "AGENTS.md", "og.png",
+BUILD_FILES = {"index.html", "doraemon/index.html", "favicon.svg", ".nojekyll", "AGENTS.md", "og.png",
                # the logo and browser icons (tools/brand/)
                "logo.svg", "logo-light.svg", "favicon.ico", "favicon-16.png", "favicon-32.png", "apple-touch-icon.png",
                "icon-192.png", "icon-512.png", "icon-maskable-512.png", "site.webmanifest"}
@@ -101,12 +102,25 @@ def scan_zip(path: Path, rel: str, hits: list):
                 scan_text(z.read(info).decode("latin-1"), f"{rel} :: {info.filename}", hits)
 
 
+def scan_tgz(path: Path, rel: str, hits: list):
+    """The one-line command's npm package: every file name and every file inside."""
+    with tarfile.open(path, "r:gz") as t:
+        for m in t.getmembers():
+            scan_text(m.name, f"{rel} :: name", hits)
+            if m.isfile():
+                scan_text(t.extractfile(m).read().decode("latin-1"), f"{rel} :: {m.name}", hits)
+            if "course-data/" in m.name or "node_modules/" in m.name:
+                hits.append((rel, "course data or dependencies in the package", m.name))
+
+
 def scan_file(path: Path, rel: str, hits: list):
     suffix = path.suffix.lower()
     if suffix == ".pdf":
         scan_pdf(path, rel, hits)
     elif suffix == ".zip":
         scan_zip(path, rel, hits)
+    elif suffix == ".tgz":
+        scan_tgz(path, rel, hits)
     else:
         scan_text(path.read_bytes().decode("utf-8", "replace"), rel, hits)
 
@@ -141,7 +155,7 @@ def main(target: str) -> int:
         rel = path.relative_to(base).as_posix()
         if rel in allowed:
             origin = allowed[rel]["category"]
-        elif rel in BUILD_FILES or rel.startswith(BUILD_PREFIXES):
+        elif rel in BUILD_FILES or rel.startswith(BUILD_PREFIXES) or re.fullmatch(r"re-theprof-\d+\.\d+\.\d+\.tgz", rel):
             origin = "site build product"
         else:
             origin = "NOT ALLOWLISTED"

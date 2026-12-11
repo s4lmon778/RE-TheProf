@@ -4,8 +4,8 @@ source-private/
 __pycache__/
 *.pyc
 tools/ingest-report.json
-# your own course: inputs and the built data stay local unless you choose to publish them
-my-course/
-.course-build/
-my-site/
-public/course-data/
+# the one-line builder: its installed dependencies and the page template are generated
+builder/node_modules/
+builder/package-lock.json
+builder/template/
+.builder-stage/

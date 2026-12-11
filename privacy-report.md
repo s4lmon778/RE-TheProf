@@ -1,6 +1,6 @@
 # Privacy report
 
-Scanned `dist`: 127 files, 97.2 MB.
+Scanned `dist`: 129 files, 104.7 MB.
 
 **Result: PASS** (0 findings)
 
@@ -9,8 +9,9 @@ Scanned `dist`: 127 files, 97.2 MB.
 | File | Origin | Size |
 |---|---|---|
 | `.nojekyll` | site build product | 0 KB |
+| `AGENTS.md` | site build product | 12 KB |
 | `apple-touch-icon.png` | site build product | 8 KB |
-| `assets/doraemon-DP7v4F0C.js` | site build product | 612 KB |
+| `assets/doraemon-CRAlxtXU.js` | site build product | 611 KB |
 | `assets/doraemon-Fwn1cVuH.css` | site build product | 50 KB |
 | `assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2` | site build product | 26 KB |
 | `assets/inter-cyrillic-wght-normal-DqGufNeO.woff2` | site build product | 19 KB |
@@ -37,8 +38,8 @@ Scanned `dist`: 127 files, 97.2 MB.
 | `assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff` | site build product | 10 KB |
 | `assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff` | site build product | 5 KB |
 | `assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff` | site build product | 5 KB |
-| `assets/main-btyqysEs.js` | site build product | 73 KB |
-| `assets/main-EUVolgeG.css` | site build product | 27 KB |
+| `assets/main-BuOE9XoZ.js` | site build product | 73 KB |
+| `assets/main-QouzU4Xu.css` | site build product | 27 KB |
 | `assets/modulepreload-polyfill-P2Xu9kJm.js` | site build product | 1 KB |
 | `assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm` | site build product | 26,862 KB |
 | `assets/oswald-cyrillic-ext-wght-normal-DLWmRmaW.woff2` | site build product | 19 KB |
@@ -134,4 +135,5 @@ Scanned `dist`: 127 files, 97.2 MB.
 | `materials/page-text/PA3/Instructions.txt` | course-material text (extracted from public course pages) | 3 KB |
 | `materials/page-text/PA4/Instructions.txt` | course-material text (extracted from public course pages) | 2 KB |
 | `materials/page-text/PA5/Instructions.txt` | course-material text (extracted from public course pages) | 1 KB |
+| `re-theprof-1.0.0.tgz` | site build product | 7,530 KB |
 | `site.webmanifest` | site build product | 1 KB |

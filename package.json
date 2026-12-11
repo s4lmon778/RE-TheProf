@@ -9,8 +9,7 @@
     "preview": "vite preview",
     "embed": "node tools/embed.mjs",
     "privacy": "python tools/privacy_check.py dist",
-    "course": "node tools/course/run.mjs",
-    "course:preview": "vite preview --config vite.course.config.js"
+    "builder:pack": "node tools/pack-builder.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

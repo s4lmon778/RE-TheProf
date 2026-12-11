@@ -1,0 +1,188 @@
+// The word map's concepts, picked from the course text itself: 1-3 word phrases scored by how
+// often and how widely they recur, how often they head a slide, and whether they read like a name
+// (acronyms, identifiers) rather than a plain word. Boilerplate (slide footers, headers) and code
+// are left out of the counting. Each concept gets a topic (its lecture, or its kind of material) and
+// up to six related concepts (those it shares passages with).
+
+const STOP = new Set(`
+a an the and or of to in on for with by from as at is are was were be been being this that these those it its it's
+we you they he she i me my our your their them us not no yes do does did done can could should would will may might
+must shall if then else when where which who whom what why how than there here also just only very more most much many
+some any all each every both few other such same own so too into over under about after before above below between
+through during out up down off again further once while because until against among per via vs etc e g i e ie eg
+one two three four five six seven eight nine ten first second third new old use used using uses get gets got make makes
+made let lets see seen look like need needs needed take takes way ways thing things lot lots example examples
+today lecture lectures slide slides question questions answer answers course class week quiz pm am http https www com
+org edu html pdf png jpg image figure source sources credit credits recap note notes key idea ideas basic basics simple
+simply typically usually often always never actually really well good bad better best right left part parts set sets
+case cases point points time times number numbers amount kind kinds type types word words call called calls approx
+around within without across along given give gives go goes going want wants page pages section sections chapter
+following follow follows shown show shows assume assumed suppose note true false yes okay ok hello thanks thank
+`.split(/\s+/).filter(Boolean));
+
+const TOKEN = /[A-Za-z][A-Za-z0-9+#'\-]*[A-Za-z0-9+#]|[A-Za-z]/g;
+const isUpper = (s) => s === s.toUpperCase() && s !== s.toLowerCase();
+const stripQ = (s) => s.replace(/^'+|'+$/g, '');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Counter: a Map that keeps first-seen order, so ties break the same way every run. */
+const inc = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
+const mostCommon = (m) => {
+  let best = null;
+  let bn = -1;
+  for (const [k, v] of m) if (v > bn) (best = k), (bn = v);
+  return best;
+};
+
+function* grams(text) {
+  const toks = text.match(TOKEN) || [];
+  const low = toks.map((t) => stripQ(t.toLowerCase()));
+  for (const n of [1, 2, 3]) {
+    for (let i = 0; i + n <= toks.length; i++) {
+      const w = low.slice(i, i + n);
+      if (w.some((x) => STOP.has(x) || x.length < 2)) continue;
+      if (n === 1 && w[0].length < 3 && !isUpper(toks[i])) continue;
+      yield [w.join(' '), toks.slice(i, i + n).join(' ')];
+    }
+  }
+}
+
+const natural = (x) => x.split(/(\d+)/).map((t, i) => (i % 2 ? Number(t) : t.toLowerCase()));
+const cmpNatural = (a, b) => {
+  const A = natural(a);
+  const B = natural(b);
+  for (let i = 0; i < Math.min(A.length, B.length); i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1;
+  return A.length - B.length;
+};
+
+const topicLabel = (doc) => {
+  let t = doc.replace(/^(?:[Ll](?:ecture)?|[Ww](?:eek)?|[Cc]h(?:apter)?|[Uu]nit)?\s*\d+[\s\-_.:]*/, '') || doc;
+  t = t.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+  return (t.slice(0, 1).toUpperCase() + t.slice(1)).slice(0, 28);
+};
+
+const LABEL = {lecture: 'Lectures', assignment: 'Assignments', 'course-page': 'Course site', reading: 'Readings', notes: 'Notes', exam: 'Exams', solution: 'Exams', other: 'Other'};
+
+export function buildConcepts(chunks, maxConcepts = 200) {
+  const texts = chunks.map((c) => `${c.title}\n${c.text}`);
+  const N = chunks.length;
+  // topics: each lecture is a topic when there are a handful; otherwise one per kind of material
+  const lectDocs = new Set(chunks.filter((c) => c.kind === 'lecture').map((c) => c.doc));
+  const perDoc = lectDocs.size > 0 && lectDocs.size <= 12;
+  const groupOf = (c) => (c.kind === 'lecture' && perDoc ? 'doc-' + c.doc.toLowerCase().replace(/\W+/g, '-').replace(/^-+|-+$/g, '') : c.kind === 'solution' ? 'exam' : c.kind);
+  const groups = chunks.map(groupOf);
+  const topicNames = new Map();
+  chunks
+    .map((c, i) => [c, groups[i]])
+    .sort((a, b) => (a[1].startsWith('doc-') === b[1].startsWith('doc-') ? cmpNatural(a[0].doc, b[0].doc) : a[1].startsWith('doc-') ? -1 : 1))
+    .forEach(([c, g]) => topicNames.has(g) || topicNames.set(g, g.startsWith('doc-') ? topicLabel(c.doc) : LABEL[g] || g[0].toUpperCase() + g.slice(1)));
+
+  const norm = (line) => line.trim().toLowerCase().replace(/\d+/g, '#');
+  const lineDf = new Map();
+  for (const t of texts) for (const x of new Set(t.split('\n').filter((x) => x.trim()).map(norm))) inc(lineDf, x);
+  const rep = Math.max(4, Math.floor(0.03 * N));
+  const codeish = /[;{}=<>[\]]|\w\(|^\s*(def|class|import|return|for|if|print)\b|\w_\w/;
+  const prose = (t) => t.split('\n').filter((x) => (lineDf.get(norm(x)) || 0) < rep && !codeish.test(x)).join('\n');
+  const body = texts.map(prose);
+  const titles = chunks.map((c) => ((lineDf.get(norm(c.title)) || 0) < rep ? c.title : ''));
+
+  const tf = new Map();
+  const df = new Map();
+  const titleHits = new Map();
+  const forms = new Map();
+  const where = new Map();
+  const docsOf = new Map();
+  chunks.forEach((c, i) => {
+    const seen = new Set();
+    for (const [g, orig] of grams(body[i])) {
+      inc(tf, g);
+      if (!forms.has(g)) forms.set(g, new Map());
+      inc(forms.get(g), orig);
+      if (!seen.has(g)) {
+        seen.add(g);
+        inc(df, g);
+        if (!where.has(g)) where.set(g, new Set()), docsOf.set(g, new Set());
+        where.get(g).add(i);
+        docsOf.get(g).add(c.doc);
+      }
+    }
+    for (const [g] of grams(titles[i])) inc(titleHits, g);
+  });
+  const nDocs = new Set(chunks.map((c) => c.doc)).size;
+  let cands = [];
+  for (const [g, n] of tf) {
+    if ((df.get(g) || 0) < 2 || n < 3 || /^\d+$/.test(g.replace(/ /g, ''))) continue;
+    const k = g.split(' ').length;
+    let score = Math.log1p(n) * Math.log1p(N / df.get(g)) * (1 + 0.6 * Math.min(titleHits.get(g) || 0, 4)) * [1.0, 1.5, 1.6][k - 1];
+    score *= Math.log1p(docsOf.get(g).size); // a concept recurs across documents, not just one
+    if (df.get(g) > 0.4 * N || docsOf.get(g).size > 0.6 * nDocs) score *= 0.3; // everywhere: course name, filler
+    // plain single words are rarely the concept; acronyms, names and identifiers are
+    const f = forms.get(g);
+    let lowerN = 0;
+    for (const [s, v] of f) if (s === s.toLowerCase()) lowerN += v;
+    const lowShare = lowerN / n;
+    const usual = mostCommon(f);
+    const special = /[A-Z]{2}|\d|[a-z][A-Z]/.test(usual);
+    if (k === 1 && lowShare > 0.2 && !special) score *= 0.22;
+    // a word capitalised only at the start of a line ("Please") is not a name
+    if (k === 1 && lowShare <= 0.2 && !special) {
+      const re = new RegExp(`[a-z,;:] ${esc(usual)}\\b`, 'g');
+      let mid = 0;
+      for (const i of where.get(g)) mid += (body[i].match(re) || []).length;
+      if (mid < 2) score *= 0.35;
+    }
+    if (/^(q|pa|hw|lab|l|p|ex|problem|question)\d+[a-z]?$/.test(g)) continue; // labels, not concepts
+    let form = usual;
+    if (form !== form.toLowerCase() && !form.split(' ').some((w) => isUpper(w) && w.length > 1) && lowerN >= 0.3 * n) form = form.toLowerCase();
+    cands.push({g, t: form, aka: [], hits: [...where.get(g)].sort((a, b) => a - b), score});
+  }
+  cands.sort((a, b) => b.score - a.score || (a.g < b.g ? -1 : a.g > b.g ? 1 : 0));
+  const cap = Math.min(250, maxConcepts);
+  const kept = [];
+  const keys = new Set();
+  const pairs = (w) => new Set(w.slice(1).map((x, i) => `${w[i]} ${x}`));
+  for (const x of cands) {
+    const g = x.g;
+    // a word mostly seen inside a longer kept phrase adds nothing on its own
+    if ([...keys].some((k) => k !== g && (k.split(' ').includes(g) || (g.includes(' ') && k.includes(g))))) {
+      let inside = 0;
+      for (const k of keys) if (k !== g && k.includes(g)) inside += tf.get(k);
+      if (inside > 0.6 * tf.get(g)) continue;
+    }
+    if ((g.endsWith('s') && keys.has(g.slice(0, -1))) || keys.has(g + 's')) continue;
+    const w = g.split(' ');
+    if (w.length > 1) {
+      const pw = pairs(w);
+      if ([...keys].some((k) => k.includes(' ') && [...pairs(k.split(' '))].some((p) => pw.has(p)))) continue;
+    }
+    kept.push(x);
+    keys.add(g);
+    if (kept.length >= cap * 2) break;
+  }
+  cands = kept;
+  for (const x of cands) {
+    const by = new Map();
+    for (const i of x.hits) inc(by, groups[i]);
+    x.topic = mostCommon(by);
+  }
+  cands.sort((a, b) => b.score - a.score || (a.t.toLowerCase() < b.t.toLowerCase() ? -1 : a.t.toLowerCase() > b.t.toLowerCase() ? 1 : 0));
+  cands = cands.slice(0, cap); // the word map's highlight table holds 256
+  const top = cands.length ? Math.max(...cands.map((x) => x.score)) : 1;
+  const sets = cands.map((x) => new Set(x.hits));
+  const terms = cands.map((x, i) => {
+    const rels = [];
+    cands.forEach((o, j) => {
+      if (i === j) return;
+      let inter = 0;
+      for (const h of sets[i]) if (sets[j].has(h)) inter++;
+      if (inter >= 2) {
+        const jac = inter / (sets[i].size + sets[j].size - inter);
+        if (jac > 0.07) rels.push([jac, o.t]);
+      }
+    });
+    rels.sort((a, b) => b[0] - a[0] || (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0));
+    return {t: x.t, aka: x.aka, w: Math.round(Math.max(0.05, (x.score / top) ** 0.6) * 1000) / 1000, n: x.hits.length, topic: x.topic, rel: rels.slice(0, 6).map((r) => r[1])};
+  });
+  const used = new Set(terms.map((t) => t.topic));
+  return {topics: Object.fromEntries([...topicNames].filter(([k]) => used.has(k))), terms};
+}

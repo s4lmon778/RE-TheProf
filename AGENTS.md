@@ -2,19 +2,21 @@
 
 You are an agent helping a student build realistic practice exams for one course. The aim is to learn how this professor's exams are put together from evidence (blueprint, question formats, distractor habits, layout, the scope the course actually teaches), then to write new exams that a student could not tell apart from the real thing, with every answer grounded in a page of the course.
 
-This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below are in `pipeline/templates/`.
+This file is the whole exam pipeline. Work through the phases in order. Each phase ends with a **gate**: a check that has to pass before you move on. Templates referenced below (`templates/…`) are in [`pipeline/templates/`](https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline/templates); fetch the raw files from `https://raw.githubusercontent.com/s4lmon778/RE-TheProf/main/pipeline/templates/<file>`.
 
-**Your job is the practice exams, not the website.** The student's showcase page (word map, search, exam viewer) is built by a script they run themselves (`npm run course`, into `my-site/`); it needs no agent. Do not build, edit or restyle the site. Your deliverables are PDFs in `my-course/exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
+**Your job is the practice exams, not the website.** The student's showcase page (word map, search, exam viewer) is built by one command they run in their course folder (`npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz`, into `site/`); it needs no agent. Do not build, edit or restyle the page. Your deliverables are PDFs in `exams/` (see *What to hand the student*). The one site step you take is at the very end, and only if the student answers yes: adding the finished exams to their site (see *Offer to put them on the site*).
 
 ### Where things live
 
+You work in the student's course folder: the folder you were started in. Paths are relative to it.
+
 | Path | What | Who reads it |
 |---|---|---|
-| `my-course/materials/<kind>/` | public course materials (`lectures/`, `assignments/`, `pages/`, `readings/`, `notes/`) | you, and the site builder |
-| `my-course/private/` | the student's own work, grades, notes | you only, never quoted in outputs; the site builder never reads it |
-| `my-course/work/` | your catalog, extracted text, profile, blueprint, generators, `exams.json` | you |
-| `my-course/exams/` | the finished exam and solution PDFs | the student, and the site builder |
-| `my-course/course.json` | the site's settings (part A of *Run it*) | the site builder; you touch only `"exams"` and `"solutions"`, and only after a yes |
+| `materials/` | the course materials the page is built from, in any layout | you, and the page builder (it publishes everything in here) |
+| `private/` | the student's own work, grades, notes | you only, never quoted in outputs; never put it in `materials/` |
+| `work/` | your catalog, extracted text, profile, blueprint, generators, `exams.json` | you |
+| `exams/` | the finished exam and solution PDFs | the student |
+| `site/` | the built page | nobody edits it: the command rebuilds it from `materials/` |
 
 ---
 
@@ -118,10 +120,10 @@ Run `templates/audit_checklist.md` in full. In short:
 ## What to hand the student
 
 ```
-my-course/exams/
+exams/
   Practice_Final_A.pdf   B   C          # answer-free, real layout
   Practice_Finals_Worked_Solutions.pdf  # every answer with reasoning + lecture link
-my-course/work/
+work/
   exams.json                            # frozen source of truth
   verification.json                     # audit result
 ```
@@ -130,22 +132,13 @@ my-course/work/
 
 Once the Phase 7 gate has passed and the files above exist, ask the student exactly one yes/no question, and wait for the answer:
 
-> The practice exams are ready in `my-course/exams/`. Add them to your course site? (yes/no)
+> The practice exams are ready in `exams/`. Add them to your course page? (yes/no)
 
-- **No** (or no answer): stop. Tell them they can add the exams later by answering yes in a new session, or by hand in `my-course/course.json`.
+- **No** (or no answer): stop. Tell them they can add the exams later by answering yes in a new session.
 - **Yes**: do only this, then stop.
-  1. Check that `my-course/course.json` exists. If it does not, the student has not built the site yet (part A of *Run it*): say so and stop; do not create the site for them.
-  2. In `my-course/course.json`, set `"exams"` to one entry per version and `"solutions"` to the worked-solutions PDF. Paths are relative to `my-course/`. Take the numbers from `exams.json`; write the blurb in plain words (what the version leans on, its scenarios), never anything from `my-course/private/`:
-     ```json
-     "exams": [
-       {"file": "exams/Practice_Final_A.pdf", "name": "Final A", "title": "<what this version leans on>",
-        "blurb": "<one plain sentence about its scenarios>", "meta": ["<n> problems", "<n> questions", "<n> pts"]}
-     ],
-     "solutions": {"file": "exams/Practice_Finals_Worked_Solutions.pdf", "title": "Worked solutions, all versions",
-       "blurb": "Every answer with the reasoning, each linked to the lecture page it comes from."}
-     ```
-     Leave every other key in the file as it is.
-  3. Run `npm run course`. Report its summary line (it should say `exams: 3   solutions: yes`) and tell the student to look at the page with `npm run course:preview` (http://localhost:4173/); the rebuilt `my-site/` is ready to publish again. If the build fails, show the error and stop; do not edit the site's code to make it pass.
+  1. Check that `materials/` exists. If it does not, the student has not built the page yet (part A of *Run it*): say so and stop; do not build it for them.
+  2. Copy the PDFs into `materials/exams/` under names the page builder turns into exam cards: `Practice Final A.pdf`, `Practice Final B.pdf`, … (a name with *practice* and *final*, *exam* or *midterm*, ending in the version letter) and `Practice Finals Solutions.pdf` (a name with *solutions*). Copy nothing else, and never anything from `private/`.
+  3. Run `npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.0.0.tgz --no-serve` in the course folder (it reuses the name and title of the student's last build). Report its `Done:` line, which should count the practice exams, and tell the student to run the command themselves to look at the page; the rebuilt `site/` is ready to publish again. If the build fails, show the error and stop.
 
 ## Adapting this to your course
 

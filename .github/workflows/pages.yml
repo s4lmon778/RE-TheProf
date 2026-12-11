@@ -28,6 +28,8 @@ jobs:
           python-version: '3.11'
       - run: npm ci
       - run: npm run build
+      # the one-line command's package (re-theprof-<version>.tgz), served next to the site
+      - run: npm run builder:pack
       - run: pip install pymupdf
       # The privacy gate: the deploy stops here if anything personal is in the built site.
       - run: python tools/privacy_check.py dist

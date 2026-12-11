@@ -1,0 +1,26 @@
+{
+  "name": "re-theprof",
+  "version": "1.0.0",
+  "description": "Your course as one showcase page: a word map of its concepts, a search engine over every page, and your practice exams.",
+  "homepage": "https://s4lmon778.github.io/RE-TheProf/",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "re-theprof": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "lib",
+    "template",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "@napi-rs/canvas": "1.2.1",
+    "onnxruntime-web": "1.31.1",
+    "pdfjs-dist": "6.5.438"
+  }
+}

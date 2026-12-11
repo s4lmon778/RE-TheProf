@@ -29,6 +29,22 @@ copyBtn.addEventListener('click', async () => {
   setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
 });
 
+// the command and the agent prompt in Run it: a Copy button on each
+for (const pre of document.querySelectorAll('pre.cmd')) {
+  const b = Object.assign(document.createElement('button'), {type: 'button', className: 'copy', textContent: 'Copy'});
+  b.setAttribute('aria-label', 'Copy to the clipboard');
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.querySelector('code').textContent.trim());
+      b.textContent = 'Copied';
+    } catch {
+      b.textContent = 'Select it';
+    }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+  pre.append(b);
+}
+
 // ------------------------------------------------------------------ pipeline walkthrough
 // The strip plays through the eight phases by itself, like the teardown kit's auto tour: the
 // active key lifts out, a hairline under it fills while it dwells, gates already passed fill in and
