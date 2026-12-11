@@ -14,7 +14,7 @@ import {buildAtlas} from './atlas.js';
 import {UNDER_TIERS, cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
 
 const SPAN = 0.42; // fraction of the slider each word spends travelling
-const LENS_R = 0.2; // magnifier radius in figure units
+const LENS_R = 0.28; // magnifier radius in figure units (the push scales with it)
 const UNDER_Z = '0.16'; // how far the under-layer sits behind the front words
 const TIERS = [
   {pr: 2, bloom: true},
