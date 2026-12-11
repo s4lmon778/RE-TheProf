@@ -3,6 +3,7 @@
 Scans every file under the given folder (the built site, normally dist/):
   * PDFs: page text, metadata, XMP, every link URI / file target
   * zips: every member name and every member's bytes
+  * the command's package (re-theprof-<version>.tgz): every file name and every file's bytes
   * everything else: raw bytes decoded as text
 and also checks that every file is either on the allowlist (content-manifest.json)
 or a known build product.
@@ -65,7 +66,7 @@ def known_ok(where: str, ctx: str) -> bool:
 # Build products allowed in addition to the manifest.
 BUILD_PREFIXES = ("assets/", "data/", "pipeline/", "fonts/")
 BUILD_FILES = {"index.html", "doraemon/index.html", "favicon.svg", ".nojekyll", "AGENTS.md", "og.png",
-               # the logo and browser icons (tools/brand/)
+               # the logo and browser icons
                "logo.svg", "logo-light.svg", "favicon.ico", "favicon-16.png", "favicon-32.png", "apple-touch-icon.png",
                "icon-192.png", "icon-512.png", "icon-maskable-512.png", "site.webmanifest"}
 

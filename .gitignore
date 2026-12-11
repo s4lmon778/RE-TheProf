@@ -1,9 +1,11 @@
 node_modules/
 dist/
-source-private/
 __pycache__/
 *.pyc
-tools/ingest-report.json
+# private course files, never published
+source-private/
+# the privacy gate's report (tools/privacy_check.py writes it on every run)
+privacy-report.md
 # the one-line builder: its installed dependencies and the page template are generated
 builder/node_modules/
 builder/package-lock.json

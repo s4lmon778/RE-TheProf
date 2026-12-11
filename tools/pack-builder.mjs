@@ -1,6 +1,6 @@
 // npm run builder:pack -> dist/re-theprof-<version>.tgz, the package behind the one-line command
 //   npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-<version>.tgz
-// Builds the page template (vite.builder.config.js), then packs builder/ with npm pack.
+// Builds the page template (builder/page/), then packs builder/ with npm pack.
 import {spawnSync} from 'node:child_process';
 import {copyFileSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -13,7 +13,7 @@ const STAGE = '.builder-stage/public';
 rmSync('.builder-stage', {recursive: true, force: true});
 mkdirSync(STAGE, {recursive: true});
 for (const f of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'logo-light.svg']) copyFileSync(join('public', f), join(STAGE, f));
-run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--config', 'vite.builder.config.js']);
+run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--config', 'builder/page/vite.config.js']);
 rmSync('.builder-stage', {recursive: true, force: true});
 const {version} = JSON.parse(readFileSync('builder/package.json', 'utf8'));
 // every place that shows the command names this version (npx caches by URL, so the URL carries it)

@@ -1,5 +1,5 @@
 {
- "_doc": "Explicit allowlist. Only these files are published. 'source' is relative to the local course folder passed to tools/ingest.py.",
+ "_doc": "Explicit allowlist: only these files are published, and tools/privacy_check.py fails the deploy on anything else. 'source' is where each file came from in the local course folder.",
  "files": [
   {
    "source": "Course_Info/Home.html",
