@@ -162,7 +162,7 @@ git push -u origin main</code></pre>Then in that repository: Settings → Pages 
           <ol class="steps steps-b">
             <li><b>Start any coding agent in the repo.</b> Claude Code, Codex, Cursor<pre class="prompt"><code>Read AGENTS.md. Run phases 1–3 on my-course/ and show me the professor profile before generating anything.</code></pre></li>
             <li><b>Review the profile, then let it finish.</b> The profile is the one thing worth checking by hand. Phases 4–7 run on their gates and leave answer-free exams plus worked solutions in <code>my-course/exams/</code>.</li>
-            <li><b>Answer yes to put them on your site.</b> When the exams pass their audit, the agent asks one question: add them to the site you built in part A? Say <b>yes</b> and it lists the PDFs in <code>course.json</code> and runs <code>npm run course</code> for you; nothing else on the site changes. Say <b>no</b> and the PDFs simply stay in <code>my-course/exams/</code>.</li>
+            <li><b>Answer yes to put them on your page.</b> When the exams pass their audit, the agent asks one question: add them to the page you built in part A? Say <b>yes</b> and it lists the PDFs in <code>course.json</code> and runs <code>npm run course</code> for you; nothing else on the page changes. Say <b>no</b> and the PDFs simply stay in <code>my-course/exams/</code>.</li>
           </ol>
           <p class="templates">Templates for every phase are in <a href="https://github.com/s4lmon778/RE-TheProf/tree/main/pipeline"><code>pipeline/templates</code></a>: catalog, professor profile, blueprint, a runnable question generator, a LaTeX exam layout and the audit checklist.</p>
         </div>
