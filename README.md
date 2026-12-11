@@ -50,14 +50,14 @@ my-course/
 **2. Run this in your course folder.**
 
 ```sh
-npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.1.0.tgz
+npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.2.0.tgz
 ```
 
 The first run takes a minute or two.
 
 **3. Your page opens** in your browser at `localhost:4173`. Keep the terminal open while you use it, and press Ctrl+C to stop. To open it again, or after adding files, run the same command: it only rebuilds when your files changed.
 
-**Add names.** Put `--name "CSE 150A Fall 2026"` after the command to show your course name, and `--prof Smith` to call the page RE-TheSmith. You only need to do this once. `--help` lists the other options.
+**Names.** The page takes its course name from your files: the course code, plus the term only if your files state one. To choose it yourself, put `--name "CSE 150A"` after the command. `--prof Smith` calls the page RE-TheSmith. Both are remembered. `--help` lists the other options.
 
 **Files sort themselves** by their names and folders: *lecture* and *slides* go to Lectures, *hw* and *assignment* to Assignments, *syllabus* and saved web pages to Course site, *reading* to Readings, *notes* to Notes, *exam*, *final*, *midterm* and *Test 1* to Exams. A file with *practice* in its name, like `Practice Final A.pdf`, gets its own card on the page; put its answers in a file with *solutions* in the name.
 

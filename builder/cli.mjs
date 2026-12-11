@@ -20,7 +20,8 @@ It sorts the files, makes the page and opens it in your browser. Run it again to
 page; it rebuilds only when your files changed.
 
 Options:
-  --name "CSE 150A Fall 2026"   your course name, shown in the titles (default: the folder's name)
+  --name "CSE 150A"             your course name in the titles (default: the course code and term
+                                your files print, else the folder's name)
   --prof Smith                  call the page RE-TheSmith (default: RE-TheProf)
                                 both are remembered, so you only give them once
   --rebuild                     build again even if nothing changed
@@ -83,13 +84,15 @@ let last = {};
 try {
   last = JSON.parse(readFileSync(join(out, MARK), 'utf8')); // the options of the last run
 } catch {}
-const name = opt.name || last.name || basename(resolve(here)).replace(/[-_]+/g, ' ').trim() || 'My course';
+// a name the student gave (now or last time); without one the build reads it from the files
+const name = opt.name || last.name || null;
+const folder = basename(resolve(here));
 const prof = (opt.prof || last.prof || 'Prof').replace(/\s+/g, '');
 const B = await import('./lib/build.mjs'); // after the Node check: the PDF reader needs Node 22.13+
 
 // what the page was built from: same files, same names, same version -> nothing to rebuild
 const fingerprint = () => {
-  const h = createHash('sha256').update(JSON.stringify([pkg.version, name, prof]));
+  const h = createHash('sha256').update(JSON.stringify([pkg.version, name ?? '(from the files)', prof]));
   for (const f of B.listFiles(materials)) {
     const st = statSync(join(materials, ...f.split('/')));
     h.update(`\n${f}\t${st.size}\t${Math.round(st.mtimeMs)}`);
@@ -100,17 +103,17 @@ const fp = fingerprint();
 const fresh = !opt.rebuild && last.fp === fp && existsSync(join(out, 'index.html'));
 
 if (fresh) {
-  console.log(`RE-TheProf ${pkg.version} · RE-The${prof} · ${name}\nNothing changed since last time, so here is your page as it is. (Add --rebuild to build it again.)`);
+  console.log(`RE-TheProf ${pkg.version} · RE-The${prof} · ${name || last.shown || folder}\nNothing changed since last time, so here is your page as it is. (Add --rebuild to build it again.)`);
 } else {
-  console.log(`RE-TheProf ${pkg.version} · making RE-The${prof} for ${name}`);
+  console.log(`RE-TheProf ${pkg.version} · making RE-The${prof}${name ? ` for ${name}` : ''}`);
   let r;
   try {
-    r = await B.build({materials, out, name, prof});
+    r = await B.build({materials, out, name, folder, prof});
   } catch (err) {
     fail(err.message || String(err));
   }
   // remember what it was built from, only once the build is complete
-  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.', name, prof, fp}) + '\n');
+  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.', name, shown: r.name, prof, fp}) + '\n');
   console.log(`\nDone: ${r.files} files, ${r.chunks} passages, ${r.concepts} concepts${r.exams ? `, ${r.exams} practice exams` : ''}.`);
 }
 if (!opt.serve) {

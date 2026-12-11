@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {SUPPORTED, extract, pretty} from './extract.mjs';
 import {kindOf, isPracticeExam, versionOf} from './sort.mjs';
 import {buildConcepts} from './concepts.mjs';
+import {detectName} from './name.mjs';
 import {embedChunks, renderThumbs} from './media.mjs';
 
 const TEMPLATE = fileURLToPath(new URL('../template/', import.meta.url));
@@ -30,7 +31,7 @@ export function listFiles(dir) {
   return out.sort(natural);
 }
 
-export async function build({materials, out, name, prof, log = console.log}) {
+export async function build({materials, out, name, folder = '', prof, log = console.log}) {
   const all = listFiles(materials);
   const files = all.filter((f) => SUPPORTED.has(extname(f).toLowerCase()));
   const skipped = all.filter((f) => !SUPPORTED.has(extname(f).toLowerCase()));
@@ -42,7 +43,7 @@ export async function build({materials, out, name, prof, log = console.log}) {
   const DATA = join(out, 'course-data');
   mkdirSync(join(DATA, 'materials'), {recursive: true});
   // marks the folder as ours (safe to replace) and remembers the options for the next run
-  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.', name, prof}) + '\n');
+  writeFileSync(join(out, MARK), JSON.stringify({note: 'Made by RE-TheProf; rebuilt when materials/ changes.'}) + '\n');
 
   // ---- read and sort every file
   log(`\nReading ${files.length} files${skipped.length ? ` (skipping ${skipped.length} of other types: ${[...new Set(skipped.map((f) => extname(f).toLowerCase() || basename(f)))].slice(0, 6).join(' ')})` : ''}`);
@@ -78,6 +79,12 @@ export async function build({materials, out, name, prof, log = console.log}) {
   log(`  sorted: ${order.filter((k) => counts[k]).map((k) => `${counts[k]} ${NAMES[k]}`).join(', ')}`);
   if (!chunks.length) throw new Error('None of the files had any text to search (scanned PDFs need OCR first).');
   log(`  ${chunks.length} passages to search`);
+  // the course's name: as given, else as the files print it (code, and the term only if stated),
+  // else the folder's name
+  if (!name) {
+    name = detectName(chunks, folder) || folder.replace(/[-_]+/g, ' ').trim() || 'My course';
+    log(`  course: ${name} (from your files; change it with --name)`);
+  }
 
   // ---- concepts for the word map
   // the word map shows the course, so practice exams (instructions, point boxes) stay out of it;
@@ -137,5 +144,5 @@ export async function build({materials, out, name, prof, log = console.log}) {
   writeFileSync(join(DATA, 'concepts.json'), JSON.stringify(concepts));
   writeFileSync(join(DATA, 'site.json'), JSON.stringify(site, null, 1));
   const size = (d) => readdirSync(d, {withFileTypes: true}).reduce((s, e) => s + (e.isDirectory() ? size(join(d, e.name)) : statSync(join(d, e.name)).size), 0);
-  return {files: files.length, chunks: chunks.length, concepts: concepts.terms.length, exams: n, solutions: !!sol, mb: size(out) / 1e6};
+  return {name, files: files.length, chunks: chunks.length, concepts: concepts.terms.length, exams: n, solutions: !!sol, mb: size(out) / 1e6};
 }

@@ -11,7 +11,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {warmComposer} from './kit/warm.js';
 import {buildAtlas} from './atlas.js';
-import {UNDER_TIERS, cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
+import {CLOUD_UNDER, UNDER_TIERS, carve, cloudFigure, layoutCloud, layoutFigure, loadMask, rng} from './layout.js';
 
 const SPAN = 0.42; // fraction of the slider each word spends travelling
 const LENS_R = 0.28; // magnifier radius in figure units (the push scales with it)
@@ -38,7 +38,7 @@ uniform vec2 uScale;
 uniform vec2 uMouse;
 uniform sampler2D uHi;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
-varying float vE, vInA, vInB, vHi, vLens, vLay;
+varying float vE, vInA, vInB, vHi, vLens, vLay, vCloud;
 
 mat2 rot2(float a) {
   float c = cos(a), s = sin(a);
@@ -55,10 +55,11 @@ void main() {
   float local = clamp((uMix - d) / ${SPAN.toFixed(3)}, 0.0, 1.0);
   float e = local * local * (3.0 - 2.0 * local);
   vE = e;
-  vec3 pa = aWA.y > 0.5 ? vec3(aA.xy, -${UNDER_Z} * aLay.x) : dust(aA, aRnd.y);
-  vec3 pb = aWB.y > 0.5 ? vec3(aB.xy, -${UNDER_Z} * aLay.y) : dust(aB, aRnd.z);
+  vec3 pa = aWA.y > 0.5 ? vec3(aA.xy, -${UNDER_Z} * aLay.x * (1.0 - 0.6 * uCloudA)) : dust(aA, aRnd.y); // the cloud's gap words sit close behind
+  vec3 pb = aWB.y > 0.5 ? vec3(aB.xy, -${UNDER_Z} * aLay.y * (1.0 - 0.6 * uCloudB)) : dust(aB, aRnd.z);
   float lay = mix(aLay.x, aLay.y, e);
   vLay = lay;
+  vCloud = mix(uCloudA, uCloudB, e);
   vec3 p = mix(pa, pb, e);
   float hA = aWA.y > 0.5 ? aA.z : 0.022;
   float hB = aWB.y > 0.5 ? aB.z : 0.022;
@@ -85,9 +86,11 @@ void main() {
   // the smallest type grows most, so everything under the lens reads at about the same size
   float grow = 1.0 + lens * clamp(0.075 / h, 1.25, 3.2);
   float hiNow = mix(texture2D(uHi, vec2((aTerm.x + 0.5) / 256.0, 0.5)).r, texture2D(uHi, vec2((aTerm.y + 0.5) / 256.0, 0.5)).r, e);
-  hiNow *= mix(aWA.y, aWB.y, e) * (1.0 - 0.6 * lay); // only words in the figure pop, not the drifting background
+  // only words in the figure pop, not the drifting background; the cloud's gap words light up almost as
+  // much as its concepts, so a topic lights a whole patch of the cloud
+  hiNow *= mix(aWA.y, aWB.y, e) * (1.0 - mix(0.6, 0.15, mix(uCloudA, uCloudB, e)) * lay);
   // highlighted concepts swell (less in the packed word cloud, where they would collide)...
-  grow *= 1.0 + hiNow * mix(0.45, 0.16, mix(uCloudA, uCloudB, e));
+  grow *= 1.0 + hiNow * mix(0.45, 0.3, mix(uCloudA, uCloudB, e));
   p.z += hiNow * 0.18;            // ...and lift toward the viewer
   vLens = lens;
   // angled and vertical words turn level when you look at them: under the magnifier, and when
@@ -114,7 +117,7 @@ uniform float uTime, uHiOn;
 uniform vec2 uLift;
 uniform vec3 uAccent;
 varying vec2 vUvA, vUvB, vFigA, vFigB;
-varying float vE, vInA, vInB, vHi, vLens, vLay;
+varying float vE, vInA, vInB, vHi, vLens, vLay, vCloud;
 
 void main() {
   float g = mix(texture2D(uAtlas, vUvA).a, texture2D(uAtlas, vUvB).a, vE);
@@ -154,8 +157,10 @@ void main() {
   // (bright tones are pulled down most, so white areas don't bloom into solid blobs)
   float lit = dot(col, vec3(0.333));
   vec3 back = mix(vec3(0.07, 0.12, 0.17), col * mix(0.85, 0.5, smoothstep(0.3, 0.9, lit)), 0.68);
-  col = mix(col, back, vLay * (1.0 - vHi));
-  a *= mix(1.0, mix(0.55, 0.22, smoothstep(0.45, 0.85, lit)), vLay);
+  // the layer beneath recedes; in the cloud only half as much, since it is part of the cloud's body
+  float layK = vLay * (1.0 - 0.5 * vCloud);
+  col = mix(col, back, layK * (1.0 - vHi));
+  a *= mix(1.0, mix(0.55, 0.22, smoothstep(0.45, 0.85, lit)), layK);
   // near-white blows out under bloom (teardown rule): keep the paper-white areas below the threshold
   col = mix(col, col * 0.86, smoothstep(0.72, 0.95, dot(col, vec3(0.333))) * (1.0 - vHi));
   gl_FragColor = vec4(min(col, vec3(0.98)), a);
@@ -182,19 +187,51 @@ void main() {
 export async function createWordMap({canvas, concepts, figureA, figureB, scaleA = 1, scaleB = 1, liftA = 1, liftB = 1, layoutA = {}, layoutB = {}, accent = '#5ee7ff'}) {
   const terms = concepts.terms;
   const atlas = await buildAtlas(terms.map((t) => t.t));
-  const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w}));
+  const tinfo = terms.map((t, i) => ({i, aspect: atlas.entries[i].aspect, w: t.w, topic: t.topic}));
 
   // a missing figure (null) is the plain scatter cloud; a single figure is used for both ends
   const load = (src) => (src ? loadMask(src) : Promise.resolve(cloudFigure()));
   const [ma, mb] = await Promise.all([load(figureA), load(figureB === undefined ? figureA : figureB)]);
-  const lay = (fig, seed, x = {}) => (fig.cloud ? layoutCloud(fig, tinfo, {seed}) : layoutFigure(fig, tinfo, {seed, ...x}));
+  const topicOrder = Object.keys(concepts.topics || {});
+  const lay = (fig, seed, x = {}) => (fig.cloud ? layoutCloud(fig, tinfo, {seed, topics: topicOrder}) : layoutFigure(fig, tinfo, {seed, ...x}));
   const slotsA = lay(ma, 11, layoutA);
   const slotsB = lay(mb, 23, layoutB);
   // a second, finer layer of words set back behind the portrait: it fills the gaps between the
   // front words with more of the picture and gives the figure depth (it shifts with the parallax)
-  const under = (fig, seed) => (fig.cloud ? [] : layoutFigure(fig, tinfo, {seed, tiers: UNDER_TIERS, gapK: 0.3, vertical: 0}));
-  const underA = under(ma, 41);
-  const underB = under(mb, 43);
+  // (the cloud's layer fills only the gaps between its concepts, out to its bumpy edge)
+  const under = (fig, seed, front) =>
+    fig.cloud
+      ? layoutFigure(carve(fig, front), tinfo, {seed, tiers: CLOUD_UNDER, gapK: 0.2, vertical: 0.18, even: true})
+      : layoutFigure(fig, tinfo, {seed, tiers: UNDER_TIERS, gapK: 0.3, vertical: 0});
+  const underA = under(ma, 41, slotsA);
+  const underB = under(mb, 43, slotsB);
+  // in the cloud, each small word takes a concept from the same topic as the big word beside it,
+  // so hovering a topic lights its words together with a patch of small ones around each
+  const byTopic = new Map();
+  terms.forEach((t, i) => (byTopic.has(t.topic) ? byTopic.get(t.topic).push(i) : byTopic.set(t.topic, [i])));
+  const patch = (fig, small, front, seed) => {
+    if (!fig.cloud || byTopic.size < 2) return;
+    const R2 = rng(seed);
+    for (const s of small) {
+      let best = null;
+      let bd = Infinity;
+      for (const f of front) {
+        const d = (f.x - s.x) ** 2 + (f.y - s.y) ** 2;
+        if (d < bd) (bd = d), (best = f);
+      }
+      if (!best) continue;
+      // a concept of that topic about as long as the slot (at most as long, at least 60% of it)
+      const fits = byTopic
+        .get(terms[best.term].topic)
+        .filter((i) => tinfo[i].aspect * s.h <= s.w + 1e-9 && tinfo[i].aspect * s.h >= 0.6 * s.w);
+      if (!fits.length) continue;
+      const i = fits[Math.floor(R2() * fits.length)];
+      s.term = i;
+      s.w = tinfo[i].aspect * s.h; // a shorter word, same centre: still clear of its neighbours
+    }
+  };
+  patch(ma, underA, slotsA, 61);
+  patch(mb, underB, slotsB, 67);
   const U = Math.max(underA.length, underB.length);
   const F = Math.max(slotsA.length, slotsB.length);
   const DUST = 420;

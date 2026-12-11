@@ -98,7 +98,14 @@ const topicLabel = (doc, deckTitle = null) => {
 
 const LABEL = {lecture: 'Lectures', assignment: 'Assignments', 'course-page': 'Course site', reading: 'Readings', notes: 'Notes', exam: 'Exams', solution: 'Exams', other: 'Other'};
 
-export function buildConcepts(chunks, maxConcepts = 200) {
+// course admin and campus words: true on every syllabus, never the course's subject
+const ADMIN = new Set(`university college school department engineering california san diego campus prof professor
+instructor ta tas tutor office hours grace period late policy please pts points grade grading deadline due canvas piazza
+gradescope zoom email syllabus agenda appendix overview summary motivation outline prerequisites`.split(/\s+/));
+// variables and indices ("s0", "ot", "st-1", "r1"), not words
+const NOTATION = /^[a-z]{1,2}(\d+|t|t[-+]\d)?$/;
+
+export function buildConcepts(chunks, maxConcepts = 250) {
   const texts = chunks.map((c) => `${c.title}\n${c.text}`);
   const N = chunks.length;
   // topics: each lecture is a topic when there are a handful; otherwise one per kind of material
@@ -188,6 +195,15 @@ export function buildConcepts(chunks, maxConcepts = 200) {
       if (mid < 2) score *= 0.35;
     }
     if (/^(q|pa|hw|lab|l|p|ex|problem|question)\d+[a-z]?$/.test(g)) continue; // labels, not concepts
+    const ws = g.split(' ');
+    if (ws.every((w) => ADMIN.has(w)) || ws.filter((w) => NOTATION.test(w) && !/^[a-z]{2}$/.test(w)).length * 2 >= ws.length) continue;
+    // course codes ("CSE150A", "UCSD CSE150A") and notation fragments ("S2", "T1", "OT+1") are not concepts
+    if (g.split(' ').some((w) => /^[a-z]{2,5}\d{2,3}[a-z]{0,2}$/.test(w)) || (k === 1 && usual.length <= 4 && /[\d+]/.test(usual))) continue;
+    // logistics (office hours, the TAs' names, Canvas) live on the course-site pages, not in the lectures
+    const onSite = [...where.get(g)].filter((i) => chunks[i].kind === 'course-page').length;
+    if (onSite >= 0.6 * where.get(g).size) score *= 0.25;
+    // the university or course header printed on every slide
+    if (docsOf.get(g).size > 0.75 * nDocs) continue;
     let form = usual;
     if (form !== form.toLowerCase() && !form.split(' ').some((w) => isUpper(w) && w.length > 1) && lowerN >= 0.3 * n) form = form.toLowerCase();
     cands.push({g, t: form, aka: [], hits: [...where.get(g)].sort((a, b) => a - b), score});
@@ -222,7 +238,16 @@ export function buildConcepts(chunks, maxConcepts = 200) {
     x.topic = mostCommon(by);
   }
   cands.sort((a, b) => b.score - a.score || (a.t.toLowerCase() < b.t.toLowerCase() ? -1 : a.t.toLowerCase() > b.t.toLowerCase() ? 1 : 0));
-  cands = cands.slice(0, cap); // the word map's highlight table holds 256
+  // the word map's highlight table holds 256. Every topic first gets its own best few, so hovering
+  // any topic lights a real patch of the map (a short lecture's concepts would otherwise lose out
+  // to the long ones'); the rest go by score.
+  const byTopic = new Map();
+  for (const x of cands) byTopic.has(x.topic) ? byTopic.get(x.topic).push(x) : byTopic.set(x.topic, [x]);
+  const share = Math.max(4, Math.min(14, Math.floor((cap * 0.8) / Math.max(1, byTopic.size))));
+  const picked = new Set();
+  for (const list of byTopic.values()) list.slice(0, share).forEach((x) => picked.add(x));
+  for (const x of cands) if (picked.size < cap) picked.add(x);
+  cands = cands.filter((x) => picked.has(x)).slice(0, cap);
   const top = cands.length ? Math.max(...cands.map((x) => x.score)) : 1;
   const sets = cands.map((x) => new Set(x.hits));
   const terms = cands.map((x, i) => {
