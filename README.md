@@ -35,7 +35,7 @@ then writes new practice exams with every answer tied to the slide it comes from
 
 ## Make one for your course
 
-The page runs on your own computer. You need [Node](https://nodejs.org) 22 or newer; nothing to clone or install.
+The page runs on your own computer. You need [Node](https://nodejs.org) 22.13 or newer; nothing to clone or install.
 
 **1. Put your files in a folder.** Make a folder for your course. Inside it, make a folder called `materials` and put your course files there: slides, homework, readings, notes, saved web pages. Folders inside it are fine.
 
@@ -50,7 +50,7 @@ my-course/
 **2. Run this in your course folder.**
 
 ```sh
-npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.2.0.tgz
+npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-1.2.1.tgz
 ```
 
 The first run takes a minute or two.

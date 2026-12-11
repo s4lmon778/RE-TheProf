@@ -1,6 +1,8 @@
 % Minimal bubble-exam template. Match the real exam: paper, font, margins, cover, bubbles.
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}% so < > and other symbols print as typed
+\setlength{\headheight}{14pt}
 \usepackage{enumitem,tikz,fancyhdr,lastpage}
 \pagestyle{fancy}\fancyhf{}
 \lhead{COURSE-CODE Practice Final}\rhead{Version \VERSION}\cfoot{Page \thepage\ of \pageref{LastPage}}
@@ -11,7 +13,7 @@
 
 \begin{document}
 \thispagestyle{empty}
-\begin{center}{\LARGE COURSE-CODE --- Practice Final Exam}\[4pt]Term Year\end{center}
+\begin{center}{\LARGE COURSE-CODE --- Practice Final Exam}\\[4pt]Term Year\end{center}
 \vspace{1em}
 Name: \rule{6cm}{0.4pt}\qquad ID: \rule{4cm}{0.4pt}\qquad Version: \textbf{\VERSION}
 \vspace{1em}

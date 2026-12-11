@@ -2,7 +2,7 @@
 //   npx -y https://s4lmon778.github.io/RE-TheProf/re-theprof-<version>.tgz
 // Builds the page template (builder/page/), then packs builder/ with npm pack.
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
+import {copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 const run = (cmd, args, opts = {}) => {
@@ -26,5 +26,12 @@ if (stale.length) {
   process.exit(1);
 }
 mkdirSync('dist', {recursive: true});
-run('npm', ['pack', '--silent', '--pack-destination', '../dist'], {cwd: 'builder', shell: process.platform === 'win32'});
+// the package carries the repo's MIT licence (its code part; npm includes a LICENSE file by itself)
+const lic = readFileSync('LICENSE', 'utf8');
+writeFileSync('builder/LICENSE', 'MIT License\n\n' + lic.slice(lic.indexOf('Copyright')));
+try {
+  run('npm', ['pack', '--silent', '--pack-destination', '../dist'], {cwd: 'builder', shell: process.platform === 'win32'});
+} finally {
+  rmSync('builder/LICENSE', {force: true});
+}
 console.log(`packed dist/re-theprof-${version}.tgz`);

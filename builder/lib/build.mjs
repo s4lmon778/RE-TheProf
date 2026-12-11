@@ -1,6 +1,6 @@
 // materials/ -> site/: the whole build, in order. Every step is deterministic: the same files give
 // the same page.
-import {cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {basename, extname, join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {SUPPORTED, extract, pretty} from './extract.mjs';
@@ -31,14 +31,34 @@ export function listFiles(dir) {
   return out.sort(natural);
 }
 
-export async function build({materials, out, name, folder = '', prof, log = console.log}) {
+// The page is made in a folder beside site/ and swapped in only when it is complete, so a run that
+// fails (no text, a crash, Ctrl+C) leaves the last good page as it was.
+export async function build(opts) {
+  const tmp = `${opts.out}.building`;
+  rmSync(tmp, {recursive: true, force: true});
+  try {
+    const r = await buildInto({...opts, out: tmp});
+    rmSync(opts.out, {recursive: true, force: true});
+    try {
+      renameSync(tmp, opts.out);
+    } catch {
+      cpSync(tmp, opts.out, {recursive: true}); // a folder held open (e.g. on a synced drive) cannot be renamed
+      rmSync(tmp, {recursive: true, force: true});
+    }
+    return r;
+  } catch (err) {
+    rmSync(tmp, {recursive: true, force: true});
+    throw err;
+  }
+}
+
+async function buildInto({materials, out, name, folder = '', prof, log = console.log}) {
   const all = listFiles(materials);
   const files = all.filter((f) => SUPPORTED.has(extname(f).toLowerCase()));
   const skipped = all.filter((f) => !SUPPORTED.has(extname(f).toLowerCase()));
   if (!files.length) throw new Error(`No course files found in ${materials}\nPut PDFs, HTML pages, Markdown, text or notebooks there (subfolders are fine) and run the command again.`);
 
-  // a fresh site/ from the page template; only a folder this tool made is ever replaced
-  if (existsSync(out)) rmSync(out, {recursive: true, force: true});
+  // a fresh page from the template (cli.mjs only lets us replace a site/ this tool made)
   cpSync(TEMPLATE, out, {recursive: true});
   const DATA = join(out, 'course-data');
   mkdirSync(join(DATA, 'materials'), {recursive: true});

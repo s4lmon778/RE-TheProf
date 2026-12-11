@@ -35,7 +35,7 @@
     "<pattern from the profile>",
     "<pattern from the profile>"
    ],
-   "family": "(write a true/false family)"
+   "family": "true_false"
   },
   {
    "n": 2,

@@ -15,6 +15,7 @@ Usage:  python tools/privacy_check.py dist
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -26,29 +27,63 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Identifiers and fragments of the author's own work that must never ship.
-# Kept as plain strings joined at runtime so this file does not trip itself
-# when the repo itself is scanned.
-_J = "".join
+# What must never ship. Generic shapes (local paths, email domains, PIDs) and the file names of
+# the author's private documents are plain patterns. The author's identifiers (name, usernames,
+# emails) and personal results are stored only as salted hashes, so this public file does not
+# itself reveal them: text is cut into words, and each word (plus its first 5-6 letters), each run
+# of 2-3 words and each fraction like "a / b" is hashed and looked up.
 DENY = [
-    ("<removed>", "author name / Windows user"),
-    ("<removed>", "university username"),
-    ("<removed>", "personal email"),
     (r"gmail\.com", "personal email domain"),
-    ("<removed>", "classmate email"),
     (r"C:[/\\]Users", "local Windows path"),
     (r"C%3A", "URL-encoded local path"),
     (r"file:///", "local file link"),
-    (_J(["Graded", "midterm"]), "graded midterm"),
-    (r"<removed>", "midterm score"),
-    ("<removed>", "personal cheat-sheet section"),
-    ("<removed>", "personal cheat-sheet section"),
-    (_J(["Cheat_", "Sheet"]), "personal cheat sheet"),
-    (_J(["Final-Study", "-Guide"]), "self-made study guide"),
-    (_J(["Final-Prep", "-solutions"]), "Canvas-only prep sheet"),
-    (_J(["Mid-", "solutions"]), "Canvas-only midterm key"),
+    (r"Graded_?midterm", "graded midterm"),
+    (r"Cheat_Sheet", "personal cheat sheet"),
+    (r"Final-Study-Guide", "self-made study guide"),
+    (r"Final-Prep-solutions", "Canvas-only prep sheet"),
+    (r"Mid-solutions", "Canvas-only midterm key"),
     (r"(?<![0-9A-Fa-f])A1\d{7}(?![0-9A-Fa-f])", "student PID pattern"),
 ]
+SALT = "re-theprof/privacy:"
+DENY_HASH = {
+    "10e72b273300b8350602": "author name / Windows user",
+    "2d89b7fcc505bd6855cb": "personal email",
+    "b862b45a807664713e2d": "university username",
+    "1b81148b3f67bf29e373": "classmate email",
+    "4cbab16916c2c9dcf688": "midterm score",
+    "f0b4a49521754680bcc6": "personal cheat-sheet section",
+    "ebcd98f2265c81f937a2": "personal cheat-sheet section",
+}
+
+
+def _h(s: str) -> str:
+    return hashlib.sha256((SALT + s).encode()).hexdigest()[:20]
+
+
+_WORD = re.compile(r"[a-z0-9]+")
+_FRAC = re.compile(r"(?<![\d/])(\d{1,3})\s*/\s*(\d{1,3})(?![\d/])")
+
+
+def hashed_hits(text: str):
+    """(start, end, reason) of every hashed identifier in text."""
+    low = text.lower()
+    words = [(m.start(), m.end(), m.group()) for m in _WORD.finditer(low)]
+    for i, (s, e, w) in enumerate(words):
+        for cand in {w, w[:5], w[:6]}:
+            why = DENY_HASH.get(_h(cand))
+            if why:
+                yield s, e, why
+        for n in (2, 3):
+            if i + n <= len(words):
+                why = DENY_HASH.get(_h(" ".join(x[2] for x in words[i:i + n])))
+                if why:
+                    yield s, words[i + n - 1][1], why
+    for m in _FRAC.finditer(low):
+        why = DENY_HASH.get(_h(f"{m.group(1)}/{m.group(2)}"))
+        if why:
+            yield m.start(), m.end(), why
+
+
 DENY_RE = [(re.compile(p, re.I), why) for p, why in DENY]
 
 # Reviewed false positives inside the professor's own published materials.
@@ -76,6 +111,9 @@ def scan_text(text: str, where: str, hits: list):
         for m in rx.finditer(text):
             s = max(0, m.start() - 40)
             hits.append((where, why, text[s:m.end() + 40].replace("\n", " ")))
+    for s0, e0, why in hashed_hits(text):
+        s = max(0, s0 - 40)
+        hits.append((where, why, text[s:e0 + 40].replace("\n", " ")))
 
 
 def scan_pdf(path: Path, rel: str, hits: list):

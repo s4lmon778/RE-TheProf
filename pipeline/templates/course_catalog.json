@@ -19,7 +19,7 @@
       "notes": "Announces <n> problems / <n> questions / <n> points"
     },
     {
-      "path": "Private/graded-midterm.pdf",
+      "path": "private/graded-midterm.pdf",
       "url": null,
       "sha256": "<hex>",
       "category": "private",

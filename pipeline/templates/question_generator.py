@@ -6,7 +6,7 @@ misconception in the professor profile, so each wrong option is wrong for a reas
 
     python question_generator.py exam_blueprint.json exams.json
 
-The two families below are generic examples; replace them with your course's.
+The three families below are generic examples; replace them with your course's.
 """
 from __future__ import annotations
 
@@ -86,7 +86,35 @@ def weighted_average_question(rng: Random, qid: str, points: int) -> dict:
     )
 
 
-FAMILIES = {"rate": rate_question, "weighted_average": weighted_average_question}
+def true_false_question(rng: Random, qid: str, points: int) -> dict:
+    """True/false: the statement is built from a misconception half the time, so it is false for a reason."""
+    while True:
+        sizes = [rng.randint(2, 9) * 10 for _ in range(3)]
+        means = [F(rng.randint(10, 60)) for _ in range(3)]
+        mean = sum(n * m for n, m in zip(sizes, means)) / sum(sizes)
+        if means[0] != mean:  # otherwise the false version would be true
+            break
+    k = rng.choice([2, 3, 5])
+    truth = rng.random() < 0.5
+    who = "every group's size" if truth else "only the first group's size"
+    return {
+        "id": qid,
+        "stem": (f"Groups of {sizes[0]}, {sizes[1]} and {sizes[2]} have means {means[0]}, {means[1]} and {means[2]}. "
+                 f"True or false: multiplying {who} by {k} leaves the combined mean unchanged."),
+        "options": ["True", "False"],
+        "correct": 0 if truth else 1,
+        "answer": "True" if truth else "False",
+        "numeric_answer": "",
+        "points": points,
+        "detail": ("Scaling every count by the same factor cancels in Σ nᵢ·meanᵢ / Σ nᵢ." if truth else
+                   "Scaling one group's count shifts the weights toward that group's mean, so the combined mean moves."),
+        "takeaway": "The combined mean depends on the counts' proportions, not their totals.",
+        "trap": "" if truth else "treating the counts as irrelevant",
+        "ref": "L2|<pages>",
+    }
+
+
+FAMILIES = {"rate": rate_question, "weighted_average": weighted_average_question, "true_false": true_false_question}
 
 
 # --------------------------------------------------------------------------- driver
